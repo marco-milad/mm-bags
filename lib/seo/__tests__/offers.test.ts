@@ -28,12 +28,10 @@ describe("buildOffers", () => {
     expect(o.availability).toBe("https://schema.org/InStock");
   });
 
-  it("emits an AggregateOffer with the real range when sizes differ (the 1150-vs-1999 bug)", () => {
+  it("never emits an AggregateOffer (merchant listings require an Offer); mixed prices fall back to the lowest", () => {
     const o = buildOffers({ ...base, variants: [{ price_override: 1999, stock_qty: 2 }, { price_override: 2499, stock_qty: 0 }], base: 1500, sale: 1150 });
-    expect(o["@type"]).toBe("AggregateOffer");
-    expect(o.lowPrice).toBe("1999.00");
-    expect(o.highPrice).toBe("2499.00");
-    expect(o.offerCount).toBe(2);
+    expect(o["@type"]).toBe("Offer");
+    expect(o.price).toBe("1999.00");
   });
 
   it("is OutOfStock only when no size has stock", () => {

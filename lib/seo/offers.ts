@@ -112,8 +112,46 @@ export function returnPolicy(
 }
 
 /**
- * One Offer when every size costs the same, otherwise an AggregateOffer with
- * the real low/high range. Availability = any size in stock.
+ * Shipping and return nodes defined ONCE per page and referenced by `@id`
+ * from every variant's Offer — the pattern Google's product-variants
+ * examples use, so a 44-variant product doesn't repeat nine shipping tiers
+ * 44 times. `refsFor(price)` mirrors shippingDetails(): free nationwide
+ * from the threshold, otherwise every area tier; undefined when no areas
+ * are known (no shipping claim). Only referenced nodes are emitted.
+ */
+export function offerPolicies(
+  baseId: string,
+  zones: ReadonlyArray<Pick<ShippingZone, "governorate_code" | "fee">>,
+) {
+  const used = new Map<string, Record<string, unknown>>();
+  const tiers = (shippingDetails(0, zones) ?? []).map((t) => ({
+    "@id": `${baseId}#shipping-area-${(t.shippingRate as { value: number }).value}`,
+    ...t,
+  }));
+  const free = { "@id": `${baseId}#shipping-free`, ...detail(0) };
+  const ret = { "@id": `${baseId}#return-policy`, ...returnPolicy(zones) };
+  const ref = (node: Record<string, unknown>) => {
+    used.set(node["@id"] as string, node);
+    return { "@id": node["@id"] };
+  };
+  return {
+    shippingRefs(price: number): Array<{ "@id": unknown }> | undefined {
+      if (price >= FREE_SHIPPING_THRESHOLD) return [ref(free)];
+      return tiers.length > 0 ? tiers.map(ref) : undefined;
+    },
+    returnRef: () => ref(ret),
+    /** The nodes referenced so far — append them to the page's @graph. */
+    nodes: () => [...used.values()],
+  };
+}
+
+/**
+ * The Offer for a single-variant (or variant-less) product. Products whose
+ * sizes/colours differ are emitted as a ProductGroup with one Offer per
+ * variant instead (lib/seo/jsonld.ts): Google's merchant listings require
+ * an Offer, not an AggregateOffer. If prices still differ here (should not
+ * happen — callers route multi-variant products to the group), the lowest
+ * price is used, matching the "from" price on product cards.
  */
 export function buildOffers(opts: {
   url: string;
@@ -126,7 +164,6 @@ export function buildOffers(opts: {
 }): Record<string, unknown> {
   const prices = variantPrices(opts.variants, opts.base, opts.sale);
   const low = Math.min(...prices);
-  const high = Math.max(...prices);
   const inStock = opts.variants.length === 0 || opts.variants.some((v) => (v.stock_qty ?? 0) > 0);
   const common = {
     url: opts.url,
@@ -137,12 +174,8 @@ export function buildOffers(opts: {
     shippingDetails: shippingDetails(low, opts.zones),
     hasMerchantReturnPolicy: returnPolicy(opts.zones),
   };
-  if (low === high) return { "@type": "Offer", price: money(low), ...common };
-  return {
-    "@type": "AggregateOffer",
-    lowPrice: money(low),
-    highPrice: money(high),
-    offerCount: prices.length,
-    ...common,
-  };
+  return { "@type": "Offer", price: money(low), ...common };
 }
+
+/** Exported for the ProductGroup builder: same number format as buildOffers. */
+export const offerPrice = money;

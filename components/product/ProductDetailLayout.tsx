@@ -50,6 +50,7 @@ export function ProductDetailLayout({
   name,
   whatsappNumber,
   header,
+  initialVariantId = null,
 }: {
   product: ProductWithVariants;
   /** Slug of the product's parent collection (joined from the
@@ -63,6 +64,8 @@ export function ProductDetailLayout({
   /** Server-rendered breadcrumb-like header block placed above the
       ProductActions buy-box (h1, collection chip, review stars). */
   header: React.ReactNode;
+  /** From ?variant= — the buy box opens on this colour/size. */
+  initialVariantId?: string | null;
 }) {
   const useCompactLayout =
     collectionSlug !== null && COMPACT_COLLECTION_SLUGS.has(collectionSlug);
@@ -123,6 +126,7 @@ export function ProductDetailLayout({
           whatsappNumber={whatsappNumber}
           onColorHover={setHoveredColor}
           compact={useCompactLayout}
+          initialVariantId={initialVariantId}
         />
 
         <ProductAccordion product={product} locale={locale} />

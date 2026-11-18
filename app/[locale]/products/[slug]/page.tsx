@@ -9,6 +9,7 @@ import {
 import {
   breadcrumbSchema,
   productSchema,
+  VARIANT_PARAM,
 } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ViewItemTracker } from "@/components/analytics/ViewItemTracker";
@@ -63,8 +64,14 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/products/[slug]">) {
   const { locale, slug } = await params;
+  // ?variant={id} preselects a colour/size — each ProductGroup variant in
+  // the JSON-LD links here (Google requires a URL that preselects it).
+  // The canonical stays the bare product URL (localeAlternates).
+  const requested = (await searchParams)[VARIANT_PARAM];
+  const initialVariantId = typeof requested === "string" ? requested : null;
   if (!hasLocale(locale)) notFound();
 
   const product = await getProductBySlug(slug);
@@ -166,6 +173,7 @@ export default async function ProductDetailPage({
         locale={locale}
         name={name}
         whatsappNumber={whatsappNumber}
+        initialVariantId={initialVariantId}
         header={
           <header className="flex flex-col gap-2">
             {collectionName && (

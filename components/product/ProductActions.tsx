@@ -18,9 +18,16 @@ import { Ruler } from "lucide-react";
 
 type Color = { hex: string; ar: string; en: string };
 
-function pickInitialVariant(variants: ProductVariant[]): ProductVariant | null {
+function pickInitialVariant(
+  variants: ProductVariant[],
+  requestedId: string | null,
+): ProductVariant | null {
   if (variants.length === 0) return null;
-  return variants.find((v) => (v.stock_qty ?? 0) > 0) ?? variants[0];
+  // A requested variant (?variant=, the URL each JSON-LD variant links to)
+  // wins even when sold out, so the page shows exactly what the link
+  // described; otherwise the first variant in stock.
+  const requested = requestedId ? variants.find((v) => v.id === requestedId) : undefined;
+  return requested ?? variants.find((v) => (v.stock_qty ?? 0) > 0) ?? variants[0];
 }
 
 function variantPrice(
@@ -40,6 +47,7 @@ export function ProductActions({
   whatsappNumber,
   onColorHover,
   compact = false,
+  initialVariantId = null,
 }: {
   product: ProductWithVariants;
   locale: Locale;
@@ -56,9 +64,11 @@ export function ProductActions({
       behind a scroll affordance hurts conversion). All other products
       render byte-identically to today. */
   compact?: boolean;
+  /** ?variant= from the URL; see pickInitialVariant. */
+  initialVariantId?: string | null;
 }) {
   const variants = product.product_variants;
-  const initial = pickInitialVariant(variants);
+  const initial = pickInitialVariant(variants, initialVariantId);
   const [selectedColor, setSelectedColor] = useState<string | null>(
     initial?.color_hex ?? null,
   );

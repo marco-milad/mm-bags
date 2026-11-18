@@ -8,7 +8,7 @@ import {
   SOCIAL_LINKS,
   absoluteUrl,
 } from "./site";
-import { buildOffers, type OfferVariant } from "./offers";
+import { buildOffers, offerPolicies, offerPrice, variantPrices, type OfferVariant } from "./offers";
 import type { ShippingZone } from "@/lib/shipping/shared";
 
 /**
@@ -122,8 +122,8 @@ export type ProductSchemaInput = {
   images: string[];
   basePrice: number;
   salePrice: number | null;
-  /** Per-size prices/stock — the offer is built from these (same rule as the buy box). */
-  variants: ReadonlyArray<OfferVariant>;
+  /** Per-variant prices/stock — offers are built from these (same rule as the buy box). */
+  variants: ReadonlyArray<SchemaVariant>;
   sku?: string | null;
   averageRating?: number | null;
   reviewCount?: number;
@@ -131,8 +131,116 @@ export type ProductSchemaInput = {
   shippingZones?: ReadonlyArray<Pick<ShippingZone, "governorate_code" | "fee">>;
 };
 
+/** A variant as the PDP loads it; the identity fields feed the ProductGroup. */
+export type SchemaVariant = OfferVariant & {
+  id?: string;
+  sku?: string | null;
+  color_hex?: string | null;
+  color_ar?: string | null;
+  color_en?: string | null;
+  size_inches?: number | null;
+  size_label_ar?: string | null;
+  is_set?: boolean;
+};
+
+/** The buy box's own query parameter: /products/{slug}?variant={id}
+ *  preselects that colour/size (ProductActions). */
+export const VARIANT_PARAM = "variant";
+
+function aggregateRating(p: ProductSchemaInput): Record<string, unknown> | undefined {
+  if (!(p.averageRating && p.reviewCount && p.reviewCount > 0)) return undefined;
+  return {
+    "@type": "AggregateRating",
+    ratingValue: p.averageRating.toFixed(1),
+    reviewCount: p.reviewCount,
+    bestRating: 5,
+    worstRating: 1,
+  };
+}
+
+/**
+ * Products with 2+ variants → a ProductGroup with one Product + Offer per
+ * colour/size. Google's merchant listings require an Offer (not the
+ * AggregateOffer we used to emit for mixed-price sizes), and variants are
+ * described with ProductGroup/hasVariant/variesBy. Each variant has its own
+ * URL that preselects it; the group URL is the canonical page. Shipping
+ * and returns are separate nodes referenced by @id, all in one @graph so
+ * the references resolve inside a single JSON-LD block.
+ */
+function productGroupSchema(p: ProductSchemaInput, url: string): Record<string, unknown> {
+  const isAr = p.locale === "ar";
+  const policies = offerPolicies(url, p.shippingZones ?? []);
+  const prices = variantPrices(p.variants, p.basePrice, p.salePrice);
+  // Same colour → image rule as the PDP gallery (ProductDetailLayout):
+  // the n-th distinct colour owns images[n] when that image exists.
+  const colorOrder: string[] = [];
+  for (const v of p.variants) {
+    if (v.color_hex && !colorOrder.includes(v.color_hex)) colorOrder.push(v.color_hex);
+  }
+  const colorName = (v: SchemaVariant) =>
+    (isAr ? v.color_ar || v.color_en : v.color_en || v.color_ar) || null;
+  const sizeName = (v: SchemaVariant) =>
+    typeof v.size_inches === "number"
+      ? isAr && v.size_label_ar
+        ? v.size_label_ar
+        : `${v.size_inches}"`
+      : null;
+  const distinct = (f: (v: SchemaVariant) => unknown) =>
+    new Set(p.variants.map(f).filter((x) => x !== null && x !== undefined)).size;
+  const variesBy = [
+    ...(distinct((v) => v.color_hex) > 1 ? ["https://schema.org/color"] : []),
+    ...(distinct((v) => v.size_inches) > 1 ? ["https://schema.org/size"] : []),
+  ];
+
+  const hasVariant = p.variants.map((v, i) => {
+    const price = prices[i];
+    const color = colorName(v);
+    const size = sizeName(v);
+    const set = v.is_set ? (isAr ? "طقم" : "set") : null;
+    const imgIdx = v.color_hex ? colorOrder.indexOf(v.color_hex) : -1;
+    const image = p.images[imgIdx] ?? p.images[0];
+    const variantUrl = v.id ? `${url}?${VARIANT_PARAM}=${v.id}` : url;
+    return {
+      "@type": "Product",
+      sku: v.sku || (v.id ? `${p.slug}-${v.id.slice(0, 8)}` : `${p.slug}-${i + 1}`),
+      name: [p.name, [color, size, set].filter(Boolean).join(" · ")].filter(Boolean).join(" — "),
+      ...(image ? { image } : {}),
+      ...(color ? { color } : {}),
+      ...(size ? { size } : {}),
+      offers: {
+        "@type": "Offer",
+        url: variantUrl,
+        price: offerPrice(price),
+        priceCurrency: "EGP",
+        availability:
+          (v.stock_qty ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        itemCondition: "https://schema.org/NewCondition",
+        seller: { "@type": "Organization", name: SITE_NAME },
+        shippingDetails: policies.shippingRefs(price),
+        hasMerchantReturnPolicy: policies.returnRef(),
+      },
+    };
+  });
+
+  const group: Record<string, unknown> = {
+    "@type": "ProductGroup",
+    "@id": `${url}#product`,
+    name: p.name,
+    description: p.description,
+    url,
+    productGroupID: p.sku ?? p.slug,
+    brand: { "@type": "Brand", name: SITE_NAME },
+    ...(variesBy.length > 0 ? { variesBy } : {}),
+    hasVariant,
+  };
+  const rating = aggregateRating(p);
+  if (rating) group.aggregateRating = rating;
+  return { "@context": "https://schema.org", "@graph": [group, ...policies.nodes()] };
+}
+
 export function productSchema(p: ProductSchemaInput): Record<string, unknown> {
   const url = absoluteUrl(`/${p.locale}/products/${p.slug}`);
+  if (p.variants.length >= 2) return productGroupSchema(p, url);
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -152,15 +260,8 @@ export function productSchema(p: ProductSchemaInput): Record<string, unknown> {
       zones: p.shippingZones ?? [],
     }),
   };
-  if (p.averageRating && p.reviewCount && p.reviewCount > 0) {
-    schema.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: p.averageRating.toFixed(1),
-      reviewCount: p.reviewCount,
-      bestRating: 5,
-      worstRating: 1,
-    };
-  }
+  const rating = aggregateRating(p);
+  if (rating) schema.aggregateRating = rating;
   return schema;
 }
 
