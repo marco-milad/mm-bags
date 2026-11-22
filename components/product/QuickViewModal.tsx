@@ -12,6 +12,12 @@ import { cn, formatPriceEGP } from "@/lib/utils";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { useCartStore } from "@/store/cart";
 import {
+  optionKey,
+  namedOptionLabels,
+  resolveOptionForColor,
+  variantOptions,
+} from "@/lib/product/variant-selection";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -72,8 +78,9 @@ export function QuickViewModal({
   const [selectedColor, setSelectedColor] = useState<string | null>(
     initial?.color_hex ?? null,
   );
-  const [selectedSize, setSelectedSize] = useState<number | null>(
-    initial?.size_inches ?? null,
+  // Size in inches OR a named option (set / large / small) — see optionKey.
+  const [selectedOption, setSelectedOption] = useState<string | null>(
+    initial ? optionKey(initial) : null,
   );
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
@@ -99,23 +106,19 @@ export function QuickViewModal({
     return [...map.values()];
   }, [variants]);
 
-  const sizes: number[] = useMemo(() => {
-    const set = new Set<number>();
-    for (const v of variants) {
-      if (typeof v.size_inches === "number") set.add(v.size_inches);
-    }
-    return [...set].sort((a, b) => a - b);
-  }, [variants]);
+  const options = useMemo(() => variantOptions(variants), [variants]);
+  const hasInches = options.some((o) => o.inches !== null);
+  const hasNamed = options.some((o) => o.inches === null);
 
   const selectedVariant = useMemo(() => {
     return (
       variants.find(
         (v) =>
           v.color_hex === selectedColor &&
-          (sizes.length === 0 || v.size_inches === selectedSize),
+          (options.length === 0 || optionKey(v) === selectedOption),
       ) ?? null
     );
-  }, [variants, selectedColor, selectedSize, sizes.length]);
+  }, [variants, selectedColor, selectedOption, options.length]);
 
   const stock = selectedVariant?.stock_qty ?? 0;
   const isOOS = !selectedVariant || stock === 0;
@@ -138,20 +141,23 @@ export function QuickViewModal({
   const variantHasStock = (predicate: (v: ProductVariant) => boolean) =>
     variants.some((v) => predicate(v) && (v.stock_qty ?? 0) > 0);
 
-  const lineFor = (variant: ProductVariant) => ({
-    variantId: variant.id,
-    productId: product.id,
-    productSlug: product.slug,
-    name_ar: product.name_ar,
-    name_en: product.name_en,
-    image: product.images?.[0] ?? null,
-    color_hex: variant.color_hex,
-    color_ar: variant.color_ar,
-    color_en: variant.color_en,
-    size_inches: variant.size_inches,
-    unitPrice: price,
-    stock,
-  });
+  const lineFor = (variant: ProductVariant) => {
+    return {
+      variantId: variant.id,
+      productId: product.id,
+      productSlug: product.slug,
+      name_ar: product.name_ar,
+      name_en: product.name_en,
+      image: product.images?.[0] ?? null,
+      color_hex: variant.color_hex,
+      color_ar: variant.color_ar,
+      color_en: variant.color_en,
+      size_inches: variant.size_inches,
+      ...namedOptionLabels(variant),
+      unitPrice: price,
+      stock,
+    };
+  };
 
   const onAdd = () => {
     if (!selectedVariant || isOOS) return;
@@ -300,15 +306,22 @@ export function QuickViewModal({
                     const stockedForColor = variantHasStock(
                       (v) =>
                         v.color_hex === c.hex &&
-                        (sizes.length === 0 ||
-                          v.size_inches === selectedSize),
+                        (options.length === 0 ||
+                          optionKey(v) === selectedOption),
                     );
                     const isActive = c.hex === selectedColor;
                     return (
                       <button
                         key={c.hex}
                         type="button"
-                        onClick={() => setSelectedColor(c.hex)}
+                        onClick={() => {
+                          setSelectedColor(c.hex);
+                          // Same guard as the PDP: never land on a
+                          // colour×option pair that doesn't exist.
+                          setSelectedOption((prev) =>
+                            resolveOptionForColor(variants, c.hex, prev),
+                          );
+                        }}
                         aria-label={colorLabel(c)}
                         aria-pressed={isActive ? "true" : "false"}
                         className={cn(
@@ -330,35 +343,47 @@ export function QuickViewModal({
               </div>
             )}
 
-            {/* Size picker */}
-            {sizes.length > 0 && (
+            {/* Size / set picker */}
+            {options.length > 0 && (
               <div className="flex flex-col gap-2">
                 <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-                  {isRTL ? "المقاس" : "Size"}
+                  {hasInches && hasNamed
+                    ? isRTL ? "المقاس أو الطقم" : "Size or set"
+                    : hasInches
+                      ? isRTL ? "المقاس" : "Size"
+                      : isRTL ? "الاختيار" : "Option"}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {sizes.map((s) => {
-                    const stockedForSize = variantHasStock(
+                  {options.map((o) => {
+                    const existsForColor = variants.some(
                       (v) =>
-                        v.size_inches === s &&
+                        optionKey(v) === o.key &&
                         (selectedColor ? v.color_hex === selectedColor : true),
                     );
-                    const isActive = s === selectedSize;
+                    const stockedForOption = variantHasStock(
+                      (v) =>
+                        optionKey(v) === o.key &&
+                        (selectedColor ? v.color_hex === selectedColor : true),
+                    );
+                    const isActive = o.key === selectedOption;
                     return (
                       <button
-                        key={s}
+                        key={o.key}
                         type="button"
-                        onClick={() => setSelectedSize(s)}
+                        onClick={() => setSelectedOption(o.key)}
+                        disabled={!existsForColor}
                         aria-pressed={isActive ? "true" : "false"}
                         className={cn(
-                          "rounded-lg border px-3.5 py-1.5 font-mono text-sm transition",
+                          "rounded-lg border px-3.5 py-1.5 text-sm transition",
+                          o.inches !== null && "font-mono",
                           isActive
                             ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                             : "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-accent)]",
-                          !stockedForSize && "line-through opacity-40",
+                          !stockedForOption && "line-through opacity-40",
+                          !existsForColor && "cursor-not-allowed",
                         )}
                       >
-                        {s}&quot;
+                        {isRTL ? o.ar : o.en}
                       </button>
                     );
                   })}

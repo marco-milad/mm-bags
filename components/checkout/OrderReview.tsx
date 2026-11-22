@@ -61,7 +61,11 @@ export function OrderReview({
                   <p className="text-xs text-[var(--color-text-secondary)]">
                     {[
                       colorLabel,
-                      item.size_inches ? `${item.size_inches}"` : null,
+                      item.size_inches
+                        ? `${item.size_inches}"`
+                        : (locale === "ar"
+                            ? item.size_label_ar ?? item.size_label_en
+                            : item.size_label_en ?? item.size_label_ar) ?? null,
                       `× ${item.qty}`,
                     ]
                       .filter(Boolean)

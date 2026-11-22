@@ -30,6 +30,7 @@ export type CatalogCardVariant = Pick<
   | "color_ar"
   | "color_en"
   | "size_inches"
+  | "size_label_ar"
   | "stock_qty"
   | "price_override"
 >;
@@ -90,6 +91,7 @@ export function toCatalogCardProduct(p: ProductWithVariants): CatalogCardProduct
       color_ar: v.color_ar,
       color_en: v.color_en,
       size_inches: v.size_inches,
+      size_label_ar: v.size_label_ar,
       stock_qty: v.stock_qty,
       price_override: v.price_override,
     })),

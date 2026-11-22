@@ -25,6 +25,10 @@ export type CartItem = {
   color_ar: string | null;
   color_en: string | null;
   size_inches: number | null;
+  /** Named option when there is no size in inches ("طقم ٣ قطع" / "3-piece
+   *  set"). Optional: lines persisted before this field have none. */
+  size_label_ar?: string | null;
+  size_label_en?: string | null;
   unitPrice: number;
   qty: number;
   /** Last known stock for this variant. Optional: lines persisted before

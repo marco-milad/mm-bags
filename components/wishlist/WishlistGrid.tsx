@@ -1,12 +1,13 @@
 "use client";
 
+import { namedOptionLabels } from "@/lib/product/variant-selection";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Loader2, ShoppingBag, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n-config";
 import type { ProductWithVariants } from "@/lib/catalog-shared";
-import { effectivePrice, totalStock } from "@/lib/catalog-shared";
+import { effectivePrice, effectiveWebPrice, totalStock } from "@/lib/catalog-shared";
 import { formatPriceEGP, cn } from "@/lib/utils";
 import {
   useWishlistHydrated,
@@ -148,7 +149,9 @@ function WishlistCard({
       color_ar: firstInStock.color_ar,
       color_en: firstInStock.color_en,
       size_inches: firstInStock.size_inches,
-      unitPrice: price,
+      ...namedOptionLabels(firstInStock),
+      // The added variant's own price, not the card's "from" price.
+      unitPrice: effectiveWebPrice(product, firstInStock),
       // Lets the cart cap this line at what's actually in stock.
       stock: firstInStock.stock_qty,
     });

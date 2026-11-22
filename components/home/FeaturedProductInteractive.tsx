@@ -1,5 +1,6 @@
 "use client";
 
+import { namedOptionLabels } from "@/lib/product/variant-selection";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,7 +8,7 @@ import { ShoppingBag } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n-config";
 import type { CatalogCardProduct } from "@/lib/catalog-shared";
-import { effectivePrice, totalStock } from "@/lib/catalog-shared";
+import { effectiveWebPrice, totalStock } from "@/lib/catalog-shared";
 import { useCartStore } from "@/store/cart";
 import { cn } from "@/lib/utils";
 
@@ -91,7 +92,9 @@ export function FeaturedProductInteractive({
       color_ar: selectedVariant.color_ar,
       color_en: selectedVariant.color_en,
       size_inches: selectedVariant.size_inches,
-      unitPrice: effectivePrice(product),
+      ...namedOptionLabels(selectedVariant),
+      // The variant's own price (a set can cost 4x the single case).
+      unitPrice: effectiveWebPrice(product, selectedVariant),
       stock: variantStock,
     });
     openDrawer();

@@ -26,7 +26,9 @@ export function CartItem({
   const isAr = locale === "ar";
   const name = isAr ? item.name_ar : item.name_en;
   const colorLabel = pickLocalized(item.color_ar, item.color_en, isAr) || null;
-  const sizeLabel = item.size_inches ? `${item.size_inches}"` : null;
+  const sizeLabel = item.size_inches
+    ? `${item.size_inches}"`
+    : pickLocalized(item.size_label_ar ?? null, item.size_label_en ?? null, isAr) || null;
   const lineTotal = item.unitPrice * item.qty;
   // Stock is optional (old persisted lines) — unknown stock shows no stock
   // note and only the absolute MAX_QTY caps "+".
@@ -90,11 +92,15 @@ export function CartItem({
                 {colorLabel}
               </span>
             )}
-            {sizeLabel && (
-              <span className="font-mono">
-                {locale === "ar" ? "مقاس" : "Size"} {sizeLabel}
-              </span>
-            )}
+            {sizeLabel &&
+              (item.size_inches ? (
+                <span className="font-mono">
+                  {locale === "ar" ? "مقاس" : "Size"} {sizeLabel}
+                </span>
+              ) : (
+                // A set / named piece reads as itself ("طقم ٣ قطع").
+                <span>{sizeLabel}</span>
+              ))}
           </div>
         )}
 

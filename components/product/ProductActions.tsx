@@ -9,7 +9,12 @@ import type { ProductWithVariants } from "@/lib/catalog-shared";
 import type { ProductVariant } from "@/lib/supabase/types";
 import { cn, formatPriceEGP } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
-import { resolveSizeForColor } from "@/lib/product/variant-selection";
+import {
+  optionKey,
+  namedOptionLabels,
+  resolveOptionForColor,
+  variantOptions,
+} from "@/lib/product/variant-selection";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { WishlistButton } from "./WishlistButton";
 import { BackInStockForm } from "./BackInStockForm";
@@ -72,8 +77,9 @@ export function ProductActions({
   const [selectedColor, setSelectedColor] = useState<string | null>(
     initial?.color_hex ?? null,
   );
-  const [selectedSize, setSelectedSize] = useState<number | null>(
-    initial?.size_inches ?? null,
+  // Size in inches OR a named option (set / large / small) — see optionKey.
+  const [selectedOption, setSelectedOption] = useState<string | null>(
+    initial ? optionKey(initial) : null,
   );
   // Progressive disclosure for dense colour rails. Gated behind
   // `compact` (currently slug-scoped to bs-milano-classic) AND a hard
@@ -103,23 +109,19 @@ export function ProductActions({
     return [...map.values()];
   }, [variants]);
 
-  const sizes: number[] = useMemo(() => {
-    const set = new Set<number>();
-    for (const v of variants) {
-      if (typeof v.size_inches === "number") set.add(v.size_inches);
-    }
-    return [...set].sort((a, b) => a - b);
-  }, [variants]);
+  const options = useMemo(() => variantOptions(variants), [variants]);
+  const hasInches = options.some((o) => o.inches !== null);
+  const hasNamed = options.some((o) => o.inches === null);
 
   const selectedVariant = useMemo(() => {
     return (
       variants.find(
         (v) =>
           v.color_hex === selectedColor &&
-          (sizes.length === 0 || v.size_inches === selectedSize),
+          (options.length === 0 || optionKey(v) === selectedOption),
       ) ?? null
     );
-  }, [variants, selectedColor, selectedSize, sizes.length]);
+  }, [variants, selectedColor, selectedOption, options.length]);
 
   const stock = selectedVariant?.stock_qty ?? 0;
   const isOOS = !selectedVariant || stock === 0;
@@ -135,7 +137,8 @@ export function ProductActions({
   const variantHasStock = (predicate: (v: ProductVariant) => boolean) =>
     variants.some((v) => predicate(v) && (v.stock_qty ?? 0) > 0);
 
-  const lineFor = (variant: ProductVariant) => ({
+  const lineFor = (variant: ProductVariant) => {
+    return {
     variantId: variant.id,
     productId: product.id,
     productSlug: product.slug,
@@ -146,9 +149,11 @@ export function ProductActions({
     color_ar: variant.color_ar,
     color_en: variant.color_en,
     size_inches: variant.size_inches,
+    ...namedOptionLabels(variant),
     unitPrice: price,
     stock,
-  });
+    };
+  };
 
   const onBuyNow = () => {
     if (!selectedVariant || isOOS) return;
@@ -237,7 +242,7 @@ export function ProductActions({
               const stockedForColor = variantHasStock(
                 (v) =>
                   v.color_hex === c.hex &&
-                  (sizes.length === 0 || v.size_inches === selectedSize),
+                  (options.length === 0 || optionKey(v) === selectedOption),
               );
               const isActive = c.hex === selectedColor;
               return (
@@ -250,8 +255,8 @@ export function ProductActions({
                     // fall back to a size that actually exists for it, so the
                     // selection never resolves to a null variant (H1). The
                     // functional updater avoids depending on a stale closure.
-                    setSelectedSize((prev) =>
-                      resolveSizeForColor(variants, c.hex, prev),
+                    setSelectedOption((prev) =>
+                      resolveOptionForColor(variants, c.hex, prev),
                     );
                     // Mobile tap: phones don't fire pointer-leave/blur
                     // reliably after a tap, so we keep the previewed image
@@ -297,58 +302,65 @@ export function ProductActions({
         );
       })()}
 
-      {/* Size picker */}
-      {sizes.length > 0 && (
+      {/* Size / set picker */}
+      {options.length > 0 && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <p className="text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-              {locale === "ar" ? "المقاس" : "Size"}
+              {hasInches && hasNamed
+                ? locale === "ar" ? "المقاس أو الطقم" : "Size or set"
+                : hasInches
+                  ? locale === "ar" ? "المقاس" : "Size"
+                  : locale === "ar" ? "الاختيار" : "Option"}
             </p>
-            <SizeGuideModal locale={locale}>
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] underline-offset-4 hover:underline"
-              >
-                <Ruler className="h-3.5 w-3.5" />
-                {locale === "ar" ? "دليل المقاسات" : "Size guide"}
-              </button>
-            </SizeGuideModal>
+            {hasInches && (
+              <SizeGuideModal locale={locale}>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] underline-offset-4 hover:underline"
+                >
+                  <Ruler className="h-3.5 w-3.5" />
+                  {locale === "ar" ? "دليل المقاسات" : "Size guide"}
+                </button>
+              </SizeGuideModal>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {sizes.map((s) => {
-              // Whether this size exists at all for the selected colour.
-              // A struck-through-but-existing size (out of stock) stays
-              // selectable so the shopper can reach Notify-me; a size that
+            {options.map((o) => {
+              // Whether this option exists at all for the selected colour.
+              // A struck-through-but-existing option (out of stock) stays
+              // selectable so the shopper can reach Notify-me; one that
               // doesn't exist for the colour is disabled so a click can't
-              // resolve to a null variant (the H1 dead-end via the size axis).
-              const existsForColor = selectedColor
-                ? variants.some(
-                    (v) => v.size_inches === s && v.color_hex === selectedColor,
-                  )
-                : variants.some((v) => v.size_inches === s);
-              const stockedForSize = variantHasStock(
+              // resolve to a null variant (the H1 dead-end via this axis).
+              const existsForColor = variants.some(
                 (v) =>
-                  v.size_inches === s &&
+                  optionKey(v) === o.key &&
                   (selectedColor ? v.color_hex === selectedColor : true),
               );
-              const isActive = s === selectedSize;
+              const stockedForOption = variantHasStock(
+                (v) =>
+                  optionKey(v) === o.key &&
+                  (selectedColor ? v.color_hex === selectedColor : true),
+              );
+              const isActive = o.key === selectedOption;
               return (
                 <button
-                  key={s}
+                  key={o.key}
                   type="button"
-                  onClick={() => setSelectedSize(s)}
+                  onClick={() => setSelectedOption(o.key)}
                   disabled={!existsForColor}
                   aria-pressed={isActive ? "true" : "false"}
                   className={cn(
-                    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border px-4 py-2 text-sm font-mono transition",
+                    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border px-4 py-2 text-sm transition",
+                    o.inches !== null && "font-mono",
                     isActive
                       ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                       : "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-accent)]",
-                    !stockedForSize && "line-through opacity-40",
+                    !stockedForOption && "line-through opacity-40",
                     !existsForColor && "cursor-not-allowed",
                   )}
                 >
-                  {s}&quot;
+                  {locale === "ar" ? o.ar : o.en}
                 </button>
               );
             })}

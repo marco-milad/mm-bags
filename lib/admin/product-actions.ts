@@ -306,13 +306,23 @@ export async function saveProduct(
   // (e.g. cdn.shopify.com from the original CK / Milano imports) aren't
   // silently dropped on a re-save. New inserts get an empty existing set.
   let existingImages: string[] = [];
+  // The form doesn't edit search_keywords (curated by imports/SQL), so read
+  // them back: rebuilding search_blob without them would silently drop those
+  // synonyms from storefront search on every admin save.
+  let existingKeywords: string[] = [];
   if (id) {
-    const { data: imgRow } = await admin
+    const { data } = await admin
       .from("products")
-      .select("images")
+      .select("images, search_keywords")
       .eq("id", id)
       .maybeSingle();
-    existingImages = (imgRow?.images as string[] | null) ?? [];
+    // Generated types predate migration 0020 (products.search_keywords).
+    const imgRow = data as unknown as {
+      images: string[] | null;
+      search_keywords: string[] | null;
+    } | null;
+    existingImages = imgRow?.images ?? [];
+    existingKeywords = imgRow?.search_keywords ?? [];
   }
   const resolvedImages = resolveImagesForSave(images_json, existingImages);
 
@@ -328,6 +338,7 @@ export async function saveProduct(
       name_en: rest.name_en,
       slug: rest.slug,
       tags: tagList,
+      search_keywords: existingKeywords,
     }),
     // sale_price = 0 means "no sale" by convention; null it out.
     sale_price:
