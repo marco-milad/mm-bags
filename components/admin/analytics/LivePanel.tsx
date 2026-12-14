@@ -12,8 +12,11 @@ const LABEL: Record<string, { ar: string; en: string }> = {
   purchase: { ar: "اشترى 🎉", en: "Purchased 🎉" },
 };
 
-function timeAgo(iso: string, isAr: boolean): string {
-  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+/** Measured against the moment the data was read, never the clock at render
+ *  time: the server and the browser render at different seconds, and "12s"
+ *  vs "13s" broke hydration (React #418). Each 10-second poll moves it on. */
+function timeAgo(iso: string, asOf: string, isAr: boolean): string {
+  const s = Math.max(0, Math.round((Date.parse(asOf) - Date.parse(iso)) / 1000));
   if (s < 60) return isAr ? `${s} ث` : `${s}s`;
   return isAr ? `${Math.round(s / 60)} د` : `${Math.round(s / 60)}m`;
 }
@@ -119,7 +122,7 @@ export function LivePanel({ initial, isAr }: { initial: Live; isAr: boolean }) {
               </span>
             )}
             <span className="ms-auto shrink-0 font-mono text-xs text-[var(--color-text-secondary)]">
-              {timeAgo(e.occurred_at, isAr)}
+              {timeAgo(e.occurred_at, live.asOf, isAr)}
             </span>
           </li>
         ))}

@@ -52,7 +52,13 @@ export type LiveEvent = {
   occurred_at: string;
 };
 
-export type Live = { activeNow: number; events: LiveEvent[] };
+export type Live = {
+  activeNow: number;
+  events: LiveEvent[];
+  /** When this was read (ISO). "12s ago" counts from here, so the server
+   *  render and the browser's first render print the same text. */
+  asOf: string;
+};
 
 export type RangeKey = "7d" | "30d" | "all";
 
@@ -106,7 +112,7 @@ export async function getLive(): Promise<Live> {
     "analytics_live" as any,
   );
   if (error) throw new Error(`analytics_live failed: ${error.message}`);
-  return data as unknown as Live;
+  return { ...(data as unknown as Omit<Live, "asOf">), asOf: new Date().toISOString() };
 }
 
 export type DemandRow = {
