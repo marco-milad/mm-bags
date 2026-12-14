@@ -57,6 +57,15 @@ describe("channelFrom", () => {
     expect(channelFrom({ referrerDomain: "t.co" })).toBe("social");
     expect(channelFrom({ referrerDomain: "blog.example.com" })).toBe("referral");
   });
+  it("gives AI assistants their own channel, by referrer or ChatGPT's utm_source", () => {
+    expect(channelFrom({ referrerDomain: "chatgpt.com" })).toBe("ai");
+    expect(channelFrom({ utmSource: "chatgpt.com" })).toBe("ai");
+    expect(channelFrom({ referrerDomain: "www.perplexity.ai" })).toBe("ai");
+    expect(channelFrom({ referrerDomain: "copilot.microsoft.com" })).toBe("ai");
+    // Not Google search, even though the host ends in google.com.
+    expect(channelFrom({ referrerDomain: "gemini.google.com" })).toBe("ai");
+    expect(channelFrom({ referrerDomain: "max.ai" })).toBe("referral");
+  });
   it("an explicit UTM medium beats the referrer", () => {
     expect(channelFrom({ referrerDomain: "www.facebook.com", utmMedium: "cpc" })).toBe("paid");
     expect(channelFrom({ utmMedium: "email" })).toBe("email");

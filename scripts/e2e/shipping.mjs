@@ -135,7 +135,11 @@ export async function run(browser, base) {
       const { ctx, page } = await newPage(browser);
       await page.goto(`${base}/ar/shipping-policy`, { waitUntil: "networkidle2", timeout: 120000 });
       const t = await text(page);
-      r.check("shipping policy lists area prices", t.includes("أسعار الشحن") && t.includes("مرسى علم") && t.includes("28–36"));
+      r.check("shipping policy lists area prices", t.includes("أسعار الشحن") && t.includes("مرسى علم"));
+      r.check(
+        "policy promises under 48 h for Cairo and Giza and 28–36 h elsewhere",
+        t.includes("القاهرة والجيزة") && !t.includes("والجيزة والقليوبية") && t.includes("أقل من 48 ساعة") && t.includes("28–36"),
+      );
       r.check("policy page has no horizontal overflow at 390px", (await overflowPx(page)) <= 0);
       await ctx.close();
     }

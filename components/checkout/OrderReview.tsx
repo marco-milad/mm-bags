@@ -8,12 +8,7 @@ import { isSoldOut } from "@/lib/cart/qty";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { formatPriceEGP } from "@/lib/utils";
 import type { CartItem } from "@/store/cart";
-import {
-  DELIVERY_HOURS_MAX,
-  DELIVERY_HOURS_MIN,
-  type ShippingZone,
-  zoneName,
-} from "@/lib/shipping/shared";
+import { type ShippingZone, deliveryPromise, zoneName } from "@/lib/shipping/shared";
 
 export function OrderReview({
   values,
@@ -137,9 +132,7 @@ export function OrderReview({
             .join(" — ")}
         </p>
         <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-          {locale === "ar"
-            ? `بيوصلك خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من تسليم الطلب لشركة الشحن، بعد ما نأكده معاك.`
-            : `Arrives ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after we hand it to the courier, once we've confirmed it with you.`}
+          {deliveryPromise(values.governorate, locale === "ar")}
         </p>
         {values.notes && (
           <p className="mt-2 rounded-md bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">

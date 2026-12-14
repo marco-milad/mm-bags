@@ -82,6 +82,7 @@ export default async function AdminDashboard() {
               year: "numeric",
               month: "long",
               day: "numeric",
+              timeZone: "Africa/Cairo",
             })}
           </p>
         </div>
@@ -529,6 +530,7 @@ function formatClockTime(iso: string, locale: AdminLocale): string {
   return new Date(iso).toLocaleTimeString(locale === "ar" ? "ar-EG" : "en-US", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Africa/Cairo",
   });
 }
 

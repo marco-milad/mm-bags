@@ -301,6 +301,9 @@ function Result({
       <p className="mx-auto max-w-sm text-sm text-[var(--color-text-secondary)]">
         {locale === "ar" ? recommendation.reason_ar : recommendation.reason_en}
       </p>
+      <p className="mx-auto max-w-sm rounded-lg bg-[var(--color-surface)] px-4 py-3 text-sm leading-relaxed text-[var(--color-text)]">
+        {locale === "ar" ? recommendation.facts_ar : recommendation.facts_en}
+      </p>
 
       <div className="mt-2 flex flex-col gap-2">
         <Link
@@ -310,6 +313,17 @@ function Result({
         >
           {locale === "ar" ? "اشتري دلوقتي" : "Shop now"}
         </Link>
+        {recommendation.alt && (
+          <Link
+            href={`/${locale}/catalog${recommendation.alt.filter}`}
+            onClick={onClose}
+            className="rounded-full border border-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/5"
+          >
+            {locale === "ar"
+              ? `شوف مقاس ${recommendation.alt.inches} بوصة`
+              : `See ${recommendation.alt.inches}-inch cases`}
+          </Link>
+        )}
         <button
           type="button"
           onClick={onReset}

@@ -239,6 +239,7 @@ export default async function NotificationsPage({
                           isAr ? "ar-EG" : "en-US",
                           {
                             dateStyle: "medium",
+                            timeZone: "Africa/Cairo",
                           },
                         )}
                       </span>

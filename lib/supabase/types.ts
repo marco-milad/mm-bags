@@ -23,6 +23,7 @@ export type OrderStatus =
 export type PaymentMethod = "card" | "cod" | "instapay";
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 export type SubscriberStatus = "pending" | "approved" | "rejected";
+export type CouponRequestStatus = "pending" | "approved" | "rejected";
 export type NotificationChannel = "email" | "whatsapp";
 
 // ─── ERP enums (see supabase/migrations/0003_erp_schema.sql) ──────────────
@@ -739,7 +740,7 @@ export type Database = {
         Relationships: [];
       };
 
-      // ─── Subscriber coupons (0029) ──────────────────────────────────
+      // ─── Coupons (0029, 0033) ──────────────────────────────────
       coupons: {
         Row: {
           id: string;
@@ -752,6 +753,9 @@ export type Database = {
           expires_at: string | null;
           used_at: string | null;
           order_id: string | null;
+          /** First-order codes only (0033): last 10 digits of the mobile. */
+          phone: string | null;
+          source: "newsletter" | "first_order";
         };
         Insert: {
           id?: string;
@@ -764,6 +768,8 @@ export type Database = {
           expires_at?: string | null;
           used_at?: string | null;
           order_id?: string | null;
+          phone?: string | null;
+          source?: "newsletter" | "first_order";
         };
         Update: {
           id?: string;
@@ -776,6 +782,8 @@ export type Database = {
           expires_at?: string | null;
           used_at?: string | null;
           order_id?: string | null;
+          phone?: string | null;
+          source?: "newsletter" | "first_order";
         };
         Relationships: [
           {
@@ -790,6 +798,58 @@ export type Database = {
             columns: ["order_id"];
             isOneToOne: false;
             referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+
+      // ─── First-order coupon requests (0033) ────────────────────
+      coupon_requests: {
+        Row: {
+          id: string;
+          /** Last 10 digits of the mobile. */
+          phone: string;
+          locale: "ar" | "en";
+          /** Asked from this product's page; null = the homepage. */
+          product_id: string | null;
+          status: CouponRequestStatus;
+          requested_at: string;
+          reviewed_at: string | null;
+          coupon_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          phone: string;
+          locale?: "ar" | "en";
+          product_id?: string | null;
+          status?: CouponRequestStatus;
+          requested_at?: string;
+          reviewed_at?: string | null;
+          coupon_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          phone?: string;
+          locale?: "ar" | "en";
+          product_id?: string | null;
+          status?: CouponRequestStatus;
+          requested_at?: string;
+          reviewed_at?: string | null;
+          coupon_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coupon_requests_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coupon_requests_coupon_id_fkey";
+            columns: ["coupon_id"];
+            isOneToOne: false;
+            referencedRelation: "coupons";
             referencedColumns: ["id"];
           },
         ];

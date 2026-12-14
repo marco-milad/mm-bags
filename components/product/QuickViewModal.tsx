@@ -14,6 +14,7 @@ import { useCartStore } from "@/store/cart";
 import {
   optionKey,
   namedOptionLabels,
+  optionSwitchNote,
   resolveOptionForColor,
   variantOptions,
 } from "@/lib/product/variant-selection";
@@ -82,6 +83,8 @@ export function QuickViewModal({
   const [selectedOption, setSelectedOption] = useState<string | null>(
     initial ? optionKey(initial) : null,
   );
+  // Set when picking a colour moved the shopper off a sold-out option.
+  const [switchNote, setSwitchNote] = useState<string | null>(null);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   const addItem = useCartStore((s) => s.addItem);
@@ -303,12 +306,7 @@ export function QuickViewModal({
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {colors.map((c) => {
-                    const stockedForColor = variantHasStock(
-                      (v) =>
-                        v.color_hex === c.hex &&
-                        (options.length === 0 ||
-                          optionKey(v) === selectedOption),
-                    );
+                    const stockedForColor = variantHasStock((v) => v.color_hex === c.hex);
                     const isActive = c.hex === selectedColor;
                     return (
                       <button
@@ -316,10 +314,15 @@ export function QuickViewModal({
                         type="button"
                         onClick={() => {
                           setSelectedColor(c.hex);
-                          // Same guard as the PDP: never land on a
-                          // colour×option pair that doesn't exist.
-                          setSelectedOption((prev) =>
-                            resolveOptionForColor(variants, c.hex, prev),
+                          // Same rule as the PDP: never land on a missing
+                          // or sold-out colour×option pair while the colour
+                          // has another in stock, and say when we switched.
+                          const next = resolveOptionForColor(variants, c.hex, selectedOption);
+                          setSelectedOption(next);
+                          setSwitchNote((prev) =>
+                            c.hex === selectedColor && next === selectedOption
+                              ? prev
+                              : optionSwitchNote(variants, c.hex, selectedOption, next, isRTL),
                           );
                         }}
                         aria-label={colorLabel(c)}
@@ -370,7 +373,10 @@ export function QuickViewModal({
                       <button
                         key={o.key}
                         type="button"
-                        onClick={() => setSelectedOption(o.key)}
+                        onClick={() => {
+                          setSelectedOption(o.key);
+                          setSwitchNote(null);
+                        }}
                         disabled={!existsForColor}
                         aria-pressed={isActive ? "true" : "false"}
                         className={cn(
@@ -393,6 +399,11 @@ export function QuickViewModal({
 
             {/* Stock status */}
             <div aria-live="polite" className="min-h-5">
+              {switchNote && (
+                <p className="mb-2 rounded-lg bg-[var(--color-accent)]/10 px-3 py-2 text-sm text-[var(--color-text)]">
+                  {switchNote}
+                </p>
+              )}
               {isOOS ? (
                 <p className="text-sm font-medium text-[var(--color-error)]">
                   {isRTL ? "غير متوفر حالياً" : "Out of stock"}

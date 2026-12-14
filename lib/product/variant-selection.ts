@@ -1,4 +1,5 @@
 import type { ProductVariant } from "@/lib/supabase/types";
+import { toLatinDigits } from "./digits";
 
 /**
  * A variant is purchasable when it exists and has stock. Product-level
@@ -34,12 +35,10 @@ export type VariantOption = {
   en: string;
 };
 
-const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-
 /** English for the Arabic option labels the catalogue uses; unknown labels
  *  are returned as-is rather than guessed. */
 export function optionLabelEn(labelAr: string): string {
-  const s = labelAr.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).trim();
+  const s = toLatinDigits(labelAr).trim();
   if (/^طقم\s*قطعتين$/.test(s)) return "2-piece set";
   const set = s.match(/^طقم\s*(\d+)\s*قطع$/);
   if (set) return `${set[1]}-piece set`;
@@ -49,7 +48,18 @@ export function optionLabelEn(labelAr: string): string {
   return labelAr.trim();
 }
 
-/** Display order: named options (sets first, as listed) then inches ascending. */
+/** Small → medium → large for pieces sized by name; 0 keeps listing order. */
+const NAMED_SIZES = [/الصغيرة/, /الوسط/, /الكبيرة/];
+function namedRank(labelAr: string): number {
+  const i = NAMED_SIZES.findIndex((re) => re.test(labelAr));
+  return i + 1;
+}
+
+/**
+ * Display order: named options as listed (sets), then the ones sized by name
+ * small to large (the database returns variants added together in no fixed
+ * order), then inches ascending.
+ */
 export function variantOptions(variants: ReadonlyArray<OptionFields>): VariantOption[] {
   const named = new Map<string, VariantOption>();
   const sized = new Map<number, VariantOption>();
@@ -66,7 +76,10 @@ export function variantOptions(variants: ReadonlyArray<OptionFields>): VariantOp
       named.set(key, { key, inches: null, ar, en: optionLabelEn(ar) });
     }
   }
-  return [...named.values(), ...[...sized.values()].sort((a, b) => a.inches! - b.inches!)];
+  return [
+    ...[...named.values()].sort((a, b) => namedRank(a.ar) - namedRank(b.ar)),
+    ...[...sized.values()].sort((a, b) => a.inches! - b.inches!),
+  ];
 }
 
 /**
@@ -77,13 +90,16 @@ export function variantOptions(variants: ReadonlyArray<OptionFields>): VariantOp
  *
  * Rules, in order:
  *  1. The colour has no variants → keep `current`.
- *  2. The current option still exists for the new colour → keep it, respecting
- *     the shopper's intent. This holds even when that specific combination is
- *     out of stock: the variant still exists, so the Notify-me form shows
- *     instead of a dead-end.
- *  3. Otherwise the first option, in picker order, that is in stock for the
- *     colour — or, only when the colour is entirely sold out, the first one
- *     that exists (so a valid variant is still selected and Notify-me shows).
+ *  2. The current option is in stock for the new colour → keep it.
+ *  3. Otherwise an option that is in stock for the colour. Staying on a
+ *     sold-out one read as "this colour is gone" while its other set was on
+ *     the shelf. Same kind first (a set for a set, a single case for a single
+ *     case, the closest size), then picker order. The page says it switched
+ *     (optionSwitchNote), and the sold-out option stays tappable for
+ *     Notify-me.
+ *  4. The colour is entirely sold out → keep the current option when it
+ *     exists, else the first that does, so a valid variant is still selected
+ *     and Notify-me shows.
  */
 export function resolveOptionForColor(
   variants: ReadonlyArray<OptionFields & Pick<ProductVariant, "color_hex" | "stock_qty">>,
@@ -92,16 +108,51 @@ export function resolveOptionForColor(
 ): string | null {
   const forColor = variants.filter((v) => v.color_hex === colorHex);
   if (forColor.length === 0) return current;
-  if (forColor.some((v) => optionKey(v) === current)) return current;
+  const exists = forColor.some((v) => optionKey(v) === current);
+  if (forColor.some((v) => optionKey(v) === current && isVariantPurchasable(v))) return current;
 
-  const order = variantOptions(variants).map((o) => o.key);
-  const keysOf = (list: ReadonlyArray<OptionFields>) =>
-    order.filter((k) => list.some((v) => optionKey(v) === k));
+  const options = variantOptions(variants);
+  const offered = (list: ReadonlyArray<OptionFields>) =>
+    options.filter((o) => list.some((v) => optionKey(v) === o.key));
 
-  const inStock = keysOf(forColor.filter(isVariantPurchasable));
-  if (inStock.length > 0) return inStock[0];
-  const any = keysOf(forColor);
-  return any.length > 0 ? any[0] : optionKey(forColor[0]);
+  const inStock = offered(forColor.filter(isVariantPurchasable));
+  if (inStock.length > 0) {
+    const from = options.find((o) => o.key === current);
+    if (!from) return inStock[0].key;
+    const sameKind = inStock.filter((o) => (o.inches === null) === (from.inches === null));
+    if (sameKind.length === 0) return inStock[0].key;
+    if (from.inches === null) return sameKind[0].key;
+    const gap = (o: VariantOption) => Math.abs(o.inches! - from.inches!);
+    return sameKind.reduce((best, o) => (gap(o) < gap(best) ? o : best)).key;
+  }
+  if (exists) return current;
+  const any = offered(forColor);
+  return any.length > 0 ? any[0].key : optionKey(forColor[0]);
+}
+
+/**
+ * The line shown when picking a colour moved the shopper to another option
+ * (see resolveOptionForColor); null when nothing was switched.
+ */
+export function optionSwitchNote(
+  variants: ReadonlyArray<OptionFields & Pick<ProductVariant, "color_hex">>,
+  colorHex: string,
+  from: string | null,
+  to: string | null,
+  isAr: boolean,
+): string | null {
+  if (from === to) return null;
+  const options = variantOptions(variants);
+  const a = options.find((o) => o.key === from);
+  const b = options.find((o) => o.key === to);
+  if (!a || !b) return null;
+  const soldOut = variants.some((v) => v.color_hex === colorHex && optionKey(v) === from);
+  if (isAr) {
+    const name = (o: VariantOption) => (o.inches !== null ? `مقاس ${o.inches}` : o.ar);
+    return `${name(a)} ${soldOut ? "خلصان" : "مش موجود"} في اللون ده، فاخترنالك ${name(b)}`;
+  }
+  const name = (o: VariantOption) => (o.inches !== null ? `${o.inches}-inch` : o.en);
+  return `The ${name(a)} ${soldOut ? "is sold out" : "doesn't come"} in this colour, so we picked the ${name(b)}`;
 }
 
 /** Cart-line labels for a named option (no inches); both null otherwise. */

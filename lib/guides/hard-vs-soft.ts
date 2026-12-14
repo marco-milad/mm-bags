@@ -188,6 +188,7 @@ export const hardVsSoft: Guide = {
     },
   ],
   related: [
+    { href: "/guides/umrah-gulf-luggage", label: { ar: "شنطة العمرة والسفر للخليج", en: "Luggage for Umrah and the Gulf" } },
     { href: "/guides/luggage-materials", label: { ar: "الفرق بين خامات شنط السفر", en: "Suitcase materials compared" } },
     { href: "/guides/luggage-size-guide", label: { ar: "دليل مقاسات شنط السفر", en: "Suitcase size guide" } },
     { href: "/guides/cabin-bag-size-by-airline", label: { ar: "مقاس ووزن شنطة الكابينة", en: "Cabin bag size and weight" } },

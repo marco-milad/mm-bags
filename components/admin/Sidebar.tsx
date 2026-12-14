@@ -9,6 +9,7 @@ import { ADMIN_NAV, navForRole, type EffectiveRole } from "@/lib/admin/nav";
 import { adminSignOut } from "@/lib/admin/actions";
 import type { AdminLocale } from "@/lib/admin/locale";
 import { AdminLocaleSwitcher } from "@/components/admin/AdminLocaleSwitcher";
+import { ArrivalBanner, useOrderWatch } from "@/components/admin/orders/NewOrderAlert";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,9 +37,23 @@ export function AdminSidebar({
   const isAr = locale === "ar";
   const sections = navForRole(role);
   const finalSections = sections.length > 0 ? sections : ADMIN_NAV;
+  const { pendingOrders, pendingCoupons, fresh, dismiss } = useOrderWatch(isAr);
+  const pending = pendingOrders + pendingCoupons;
+  const badges: Record<string, { count: number; title: string } | undefined> = {
+    "/admin/orders": {
+      count: pendingOrders,
+      title: isAr ? "طلبات مستنية تأكيدك" : "Orders waiting for confirmation",
+    },
+    "/admin/coupons": {
+      count: pendingCoupons,
+      title: isAr ? "طلبات خصم مستنية ردك" : "Discount requests waiting for a reply",
+    },
+  };
 
   return (
     <>
+      {fresh && <ArrivalBanner arrival={fresh} isAr={isAr} onDismiss={dismiss} />}
+
       {/* Mobile hamburger — pinned to inline-start so it follows the
           sidebar across LTR/RTL. */}
       <button
@@ -48,6 +63,11 @@ export function AdminSidebar({
         className="fixed top-3 start-3 z-30 inline-flex h-10 w-10 items-center justify-center rounded-md bg-navy-900 text-brass-300 shadow-lg md:hidden"
       >
         <Menu className="h-5 w-5" />
+        {pending > 0 && (
+          <span className="absolute -top-1 -end-1 min-w-5 rounded-full bg-brass-500 px-1 text-center font-mono text-[10px] font-semibold leading-5 text-navy-900">
+            {pending}
+          </span>
+        )}
       </button>
 
       {/* Backdrop (mobile only) — closes the sidebar on click. */}
@@ -105,6 +125,7 @@ export function AdminSidebar({
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = isActiveHref(pathname, item.href);
+                  const badge = badges[item.href];
                   return (
                     <li key={item.href}>
                       <Link
@@ -128,9 +149,18 @@ export function AdminSidebar({
                         <span className="flex-1">
                           {isAr ? item.label_ar : item.label_en}
                         </span>
-                        <span className="font-mono text-[10px] text-paper/40 group-hover:text-paper/60">
-                          {isAr ? item.label_en : item.label_ar}
-                        </span>
+                        {badge && badge.count > 0 ? (
+                          <span
+                            className="rounded-full bg-brass-500 px-2 py-0.5 font-mono text-[10px] font-semibold text-navy-900"
+                            title={badge.title}
+                          >
+                            {badge.count}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[10px] text-paper/40 group-hover:text-paper/60">
+                            {isAr ? item.label_en : item.label_ar}
+                          </span>
+                        )}
                       </Link>
                     </li>
                   );

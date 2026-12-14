@@ -12,10 +12,14 @@ import { useCartStore } from "@/store/cart";
 import {
   optionKey,
   namedOptionLabels,
+  optionSwitchNote,
   resolveOptionForColor,
   variantOptions,
 } from "@/lib/product/variant-selection";
+import { optionHint, type LuggageFacts } from "@/lib/product/luggage";
+import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
 import { pickLocalized } from "@/lib/i18n/pick";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import { WishlistButton } from "./WishlistButton";
 import { BackInStockForm } from "./BackInStockForm";
 import { SizeGuideModal } from "@/components/size-guide/SizeGuideModal";
@@ -53,6 +57,7 @@ export function ProductActions({
   onColorHover,
   compact = false,
   initialVariantId = null,
+  luggage = null,
 }: {
   product: ProductWithVariants;
   locale: Locale;
@@ -71,6 +76,8 @@ export function ProductActions({
   compact?: boolean;
   /** ?variant= from the URL; see pickInitialVariant. */
   initialVariantId?: string | null;
+  /** Sizes and set pieces, for the line under the size picker. */
+  luggage?: LuggageFacts | null;
 }) {
   const variants = product.product_variants;
   const initial = pickInitialVariant(variants, initialVariantId);
@@ -81,6 +88,8 @@ export function ProductActions({
   const [selectedOption, setSelectedOption] = useState<string | null>(
     initial ? optionKey(initial) : null,
   );
+  // Set when picking a colour moved the shopper off a sold-out option.
+  const [switchNote, setSwitchNote] = useState<string | null>(null);
   // Progressive disclosure for dense colour rails. Gated behind
   // `compact` (currently slug-scoped to bs-milano-classic) AND a hard
   // count threshold so products with ≤ 6 colours show every swatch
@@ -166,6 +175,15 @@ export function ProductActions({
     openDrawer();
   };
 
+  const sizeHint = optionHint(
+    luggage,
+    options.find((o) => o.key === selectedOption) ?? null,
+    locale === "ar",
+  );
+  const sizeHintLine = sizeHint && (
+    <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{sizeHint}</p>
+  );
+
   const productName = locale === "ar" ? product.name_ar : product.name_en;
   const colorLabel = (c: Color) => (locale === "ar" ? c.ar : c.en);
 
@@ -198,10 +216,10 @@ export function ProductActions({
       </div>
 
       {/* Only payment options checkout really offers (no instalments). */}
-      <p className="rounded-lg bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+      <p className="rounded-lg bg-[var(--color-surface)] px-3 py-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">
         {locale === "ar"
-          ? "الدفع عند الاستلام أو InstaPay · توصيل لكل مصر خلال 2–3 أيام"
-          : "Cash on delivery or InstaPay · Delivered across Egypt in 2–3 days"}
+          ? `الدفع عند الاستلام أو InstaPay · بيوصل ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة، وباقي المحافظات خلال 2–3 أيام`
+          : `Cash on delivery or InstaPay · Under ${FAST_DELIVERY_HOURS} hours to ${FAST_AREA_EN}, 2–3 days to the rest of Egypt`}
       </p>
 
       {/* Color picker */}
@@ -239,11 +257,9 @@ export function ProductActions({
             )}
           >
             {visibleColors.map((c) => {
-              const stockedForColor = variantHasStock(
-                (v) =>
-                  v.color_hex === c.hex &&
-                  (options.length === 0 || optionKey(v) === selectedOption),
-              );
+              // Struck through only when nothing in this colour is left: a
+              // colour sold out in the chosen set may still have another one.
+              const stockedForColor = variantHasStock((v) => v.color_hex === c.hex);
               const isActive = c.hex === selectedColor;
               return (
                 <button
@@ -251,12 +267,17 @@ export function ProductActions({
                   type="button"
                   onClick={() => {
                     setSelectedColor(c.hex);
-                    // Keep the chosen size if this color offers it; otherwise
-                    // fall back to a size that actually exists for it, so the
-                    // selection never resolves to a null variant (H1). The
-                    // functional updater avoids depending on a stale closure.
-                    setSelectedOption((prev) =>
-                      resolveOptionForColor(variants, c.hex, prev),
+                    // Keep the chosen size if this color has it in stock;
+                    // otherwise move to one it does have and say so, so the
+                    // selection never resolves to a null variant (H1) or
+                    // reads as sold out while another size is available.
+                    const next = resolveOptionForColor(variants, c.hex, selectedOption);
+                    setSelectedOption(next);
+                    setSwitchNote((prev) =>
+                      // Tapping the active swatch again keeps its note.
+                      c.hex === selectedColor && next === selectedOption
+                        ? prev
+                        : optionSwitchNote(variants, c.hex, selectedOption, next, locale === "ar"),
                     );
                     // Mobile tap: phones don't fire pointer-leave/blur
                     // reliably after a tap, so we keep the previewed image
@@ -347,7 +368,10 @@ export function ProductActions({
                 <button
                   key={o.key}
                   type="button"
-                  onClick={() => setSelectedOption(o.key)}
+                  onClick={() => {
+                    setSelectedOption(o.key);
+                    setSwitchNote(null);
+                  }}
                   disabled={!existsForColor}
                   aria-pressed={isActive ? "true" : "false"}
                   className={cn(
@@ -365,11 +389,19 @@ export function ProductActions({
               );
             })}
           </div>
+          {sizeHintLine}
         </div>
       )}
+      {/* Sets with nothing to pick still say which sizes are inside. */}
+      {options.length === 0 && sizeHintLine}
 
       {/* Stock status */}
       <div aria-live="polite" className="min-h-5">
+        {switchNote && (
+          <p className="mb-2 rounded-lg bg-[var(--color-accent)]/10 px-3 py-2 text-sm text-[var(--color-text)]">
+            {switchNote}
+          </p>
+        )}
         {isOOS ? (
           <p className="text-sm font-medium text-[var(--color-error)]">
             {locale === "ar" ? "غير متوفر حالياً" : "Out of stock"}
@@ -430,15 +462,15 @@ export function ProductActions({
             image: product.images?.[0] ?? null,
           }}
         />
-        <a
+        <WhatsAppLink
           href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
+          placement="product"
+          productId={product.id}
           className="flex items-center justify-center gap-2 rounded-full border border-[var(--color-border)] px-6 py-3 text-sm font-medium text-[var(--color-text)] transition hover:border-[var(--color-accent)]"
         >
           <MessageCircle className="h-4 w-4" />
           {locale === "ar" ? "اسأل عن المنتج" : "Ask about this product"}
-        </a>
+        </WhatsAppLink>
       </div>
 
       {/* Trust badges */}

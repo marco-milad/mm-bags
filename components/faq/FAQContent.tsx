@@ -2,6 +2,7 @@
 
 import { ChevronDown, MessageCircle, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import type { Locale } from "@/lib/i18n-config";
 import {
   FAQ_CATEGORIES,
@@ -156,15 +157,14 @@ export function FAQContent({ locale }: { locale: Locale }) {
             ? "تواصل معانا على WhatsApp وهنرد عليك في أسرع وقت."
             : "Message us on WhatsApp and we'll get back to you ASAP."}
         </p>
-        <a
+        <WhatsAppLink
+          placement="faq"
           href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
           className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 text-sm font-semibold text-[var(--color-primary)] shadow-lg shadow-black/10 transition hover:scale-[1.02] hover:bg-[var(--color-accent-light)]"
         >
           <MessageCircle className="h-4 w-4" />
           {isRTL ? "تواصل معنا" : "Contact us"}
-        </a>
+        </WhatsAppLink>
       </div>
     </section>
   );

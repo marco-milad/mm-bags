@@ -116,6 +116,7 @@ export default async function OrderDetailPage({
                 {
                   dateStyle: "medium",
                   timeStyle: "short",
+                  timeZone: "Africa/Cairo",
                 },
               )}
             </p>
@@ -399,7 +400,7 @@ export default async function OrderDetailPage({
                       <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-text-secondary)]">
                         {new Date(r.createdAt).toLocaleString(
                           isAr ? "ar-EG" : "en-US",
-                          { dateStyle: "medium", timeStyle: "short" },
+                          { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" },
                         )}
                       </span>
                       <span className="font-mono text-sm font-semibold text-[var(--color-primary)]">

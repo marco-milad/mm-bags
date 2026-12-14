@@ -7,13 +7,7 @@ import type { Locale } from "@/lib/i18n-config";
 import { EG_GOVERNORATES } from "@/lib/checkout/governorates";
 import type { CheckoutValues } from "@/lib/checkout/schema";
 import { checkoutFieldMessage } from "@/lib/checkout/error-messages";
-import {
-  DELIVERY_HOURS_MAX,
-  DELIVERY_HOURS_MIN,
-  type ShippingZone,
-  zoneName,
-  zonesFor,
-} from "@/lib/shipping/shared";
+import { type ShippingZone, deliveryPromise, zoneName, zonesFor } from "@/lib/shipping/shared";
 import { cn, formatPriceEGP } from "@/lib/utils";
 
 export function ShippingForm({
@@ -195,9 +189,7 @@ export function ShippingForm({
               {freeShipping ? (isAr ? "مجاني" : "free") : formatPriceEGP(zone.fee, locale)}
             </span>
             <span className="block text-xs text-[var(--color-text-secondary)]">
-              {isAr
-                ? `بيوصلك خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من تسليم الطلب لشركة الشحن، بعد ما نأكده معاك.`
-                : `Arrives ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after we hand it to the courier, once we've confirmed it with you.`}
+              {deliveryPromise(governorate, isAr)}
             </span>
           </span>
         </p>

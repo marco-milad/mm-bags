@@ -4,7 +4,24 @@
  *
  * Keep new categories in sync with the FAQ_CATEGORIES order — the page tabs
  * render in this order.
+ *
+ * Suitcase numbers come from lib/product/size-specs.ts and delivery times from
+ * lib/shipping/shared.ts; don't type either here.
  */
+import { ALL_CM, ALL_KG, ALL_TRIPS, spec } from "@/lib/guides/sizes";
+import {
+  AIRLINE_MAX_BAG_KG,
+  CHECKED_LINEAR_CM,
+  COMMON_ALLOWANCE_KG,
+  linearCm,
+} from "@/lib/product/size-specs";
+import {
+  DELIVERY_HOURS_MAX,
+  DELIVERY_HOURS_MIN,
+  FAST_AREA_AR,
+  FAST_AREA_EN,
+  FAST_DELIVERY_HOURS,
+} from "@/lib/shipping/shared";
 
 export type FAQCategoryId =
   | "shipping"
@@ -41,15 +58,15 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     category: "shipping",
     qAr: "كام يوم التوصيل؟",
     qEn: "How long does delivery take?",
-    aAr: "بعد ما نأكد طلبك معاك (خلال 24 ساعة) ونسلّمه لشركة الشحن، بيوصلك خلال 28–36 ساعة لأي محافظة. يعني في الغالب خلال 2–3 أيام من الطلب.",
-    aEn: "Once we've confirmed your order with you (within 24 hours) and handed it to the courier, it arrives within 28–36 hours anywhere in Egypt, usually 2–3 days from ordering.",
+    aAr: `${FAST_AREA_AR}: في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، لأن لينا مكتب توزيع في القاهرة. باقي المحافظات: 2–3 أيام من الطلب، يعني ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من ما شركة الشحن تستلمه. وبنكلمك نأكد الطلب خلال 24 ساعة.`,
+    aEn: `${FAST_AREA_EN}: under ${FAST_DELIVERY_HOURS} hours from when we confirm the order, because we have a distribution office in Cairo. Everywhere else in Egypt: 2–3 days from ordering, which is ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after the courier picks it up. We call to confirm every order within 24 hours.`,
   },
   {
     category: "shipping",
     qAr: "بتوصلوا لكل المحافظات؟",
     qEn: "Do you ship to every governorate?",
-    aAr: "آه، بنوصل لكل 27 محافظة في مصر.",
-    aEn: "Yes — we deliver to all 27 governorates across Egypt.",
+    aAr: `آه، بنوصل لكل 27 محافظة في مصر. ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، وباقي المحافظات خلال 2–3 أيام من الطلب.`,
+    aEn: `Yes — we deliver to all 27 governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from confirmation, and the rest of Egypt in 2–3 days from ordering.`,
   },
   {
     category: "shipping",
@@ -62,8 +79,8 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     category: "shipping",
     qAr: "M.M Bags مقرها فين؟",
     qEn: "Where is M.M Bags based?",
-    aAr: "M.M Bags متجر مصري من سوهاج من سنة 1998، ليه فرعين في مدينة طما (شارع الشهداء وشارع العزراء) مفتوحين يوميًا من 11 الصبح لـ 10 بالليل، وبيشحن أونلاين لكل محافظات مصر.",
-    aEn: "M.M Bags is an Egyptian store from Sohag, founded in 1998, with two branches in Tama (Shohada Street and Al-Ozraa Street) open daily 11 AM – 10 PM, and it ships online to every governorate in Egypt.",
+    aAr: "M.M Bags متجر مصري من سوهاج من سنة 1998، ليه فرعين في مدينة طما (شارع الشهداء وشارع العزراء) مفتوحين يوميًا من 11 الصبح لـ 10 بالليل، وبيشحن أونلاين لكل محافظات مصر. ولينا مكتب توزيع في القاهرة بيسرّع الشحن، وده للتوصيل بس مش فرع للبيع.",
+    aEn: "M.M Bags is an Egyptian store from Sohag, founded in 1998, with two branches in Tama (Shohada Street and Al-Ozraa Street) open daily 11 AM – 10 PM, and it ships online to every governorate in Egypt. A distribution office in Cairo speeds up delivery; it handles shipping only and isn't a shop.",
   },
 
   // ─── Payment ────────────────────────────────────────────────────────
@@ -122,6 +139,27 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
   // ─── Products ───────────────────────────────────────────────────────
   {
     category: "products",
+    qAr: "كل مقاس شنطة بيشيل كام كيلو؟",
+    qEn: "How many kilos does each suitcase size hold?",
+    aAr: `تقريبًا: ${ALL_KG.ar}. في الطيارة راجع تذكرتك: تذاكر كتير بتسمح بـ ${COMMON_ALLOWANCE_KG} كيلو للشنطة، وأقصى وزن بيتقبل للشنطة الواحدة غالبًا ${AIRLINE_MAX_BAG_KG} كيلو، والاتنين شاملين وزن الشنطة نفسها.`,
+    aEn: `Roughly: ${ALL_KG.en}. When you fly, check your ticket: many allow ${COMMON_ALLOWANCE_KG} kg per bag, and the most any single bag can weigh is usually ${AIRLINE_MAX_BAG_KG} kg. Both limits include the case itself.`,
+  },
+  {
+    category: "products",
+    qAr: "مقاسات شنط السفر كام سنتيمتر؟",
+    qEn: "What are suitcase sizes in centimetres?",
+    aAr: `الأبعاد التقريبية (الطول × العرض × العمق) شاملة العجل: ${ALL_CM.ar}. ممكن تفرق حوالي 2 سم من موديل للتاني. الحد الشائع لمجموع أبعاد الشنطة المشحونة ${CHECKED_LINEAR_CM} سم، ومن المقاسات دي الـ 30 بوصة بس اللي بتعدّيه.`,
+    aEn: `Approximate height × width × depth, wheels included: ${ALL_CM.en}. Models can differ by about 2 cm. The common limit for a checked bag's three sides added together is ${CHECKED_LINEAR_CM} cm, and only the 30-inch goes over it.`,
+  },
+  {
+    category: "products",
+    qAr: "إيه الفرق بين طقم 20/24/28 وطقم 22/26/30؟",
+    qEn: "What's the difference between a 20/24/28 and a 22/26/30 set?",
+    aAr: `طقم 20/24/28 فيه شنطة كابينة (الـ 20 بوصة)، وقطعه بتشيل لحد ${spec(20).maxKg} و${spec(24).maxKg} و${spec(28).maxKg} كيلو تقريبًا. طقم 22/26/30 أكبر درجة في كل قطعة: لحد ${spec(22).maxKg} و${spec(26).maxKg} و${spec(30).maxKg} كيلو، بس الـ 22 غالبًا بتتشحن مش بتطلع الكابينة. لو سفرك بالطيارة خد 20/24/28، لأن الـ 30 بوصة مجموع أبعادها حوالي ${linearCm(spec(30))} سم والحد الشائع في الطيران ${CHECKED_LINEAR_CM} سم. لو بالعربية أو محتاج مساحة أكبر خد 22/26/30.`,
+    aEn: `A 20/24/28 set includes a cabin case (the 20-inch), and its pieces take up to about ${spec(20).maxKg}, ${spec(24).maxKg} and ${spec(28).maxKg} kg. A 22/26/30 set is one step bigger in every piece, up to ${spec(22).maxKg}, ${spec(26).maxKg} and ${spec(30).maxKg} kg, but the 22 usually has to be checked in. If you fly, choose 20/24/28: a 30-inch adds up to about ${linearCm(spec(30))} cm, over the common ${CHECKED_LINEAR_CM} cm airline limit. For car trips or extra room, choose 22/26/30.`,
+  },
+  {
+    category: "products",
     // Not "100% original": the CK / LV collections are inspired designs
     // (owner, 2026-10-28), and this answer is also in the FAQPage JSON-LD.
     qAr: "المنتجات مضمونة؟",
@@ -133,8 +171,8 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     category: "products",
     qAr: "في مقاسات مختلفة؟",
     qEn: "Do you offer different sizes?",
-    aAr: "آه — المقاسات بتختلف حسب الموديل، والمقاسات المتاحة لكل شنطة مكتوبة في صفحتها، بالإضافة لطواقم كاملة.",
-    aEn: "Yes — sizes vary by model; each bag's page lists the sizes it comes in, plus full luggage sets.",
+    aAr: `آه، شنط السفر عندنا 6 مقاسات: 20 و22 و24 و26 و28 و30 بوصة، من شنطة كابينة بتشيل لحد ${spec(20).maxKg} كيلو لشنطة كبيرة بتشيل لحد ${spec(30).maxKg} كيلو تقريبًا. في موديلات بتتباع شنطة لوحدها وموديلات طقم، والمقاسات المتاحة لكل موديل مكتوبة في صفحته.`,
+    aEn: `Yes — our suitcases come in six sizes: 20, 22, 24, 26, 28 and 30 inch, from a cabin case that takes up to ${spec(20).maxKg} kg to a large one that takes about ${spec(30).maxKg} kg. Some models are sold as single cases and some as sets; each model's page lists the sizes it comes in.`,
   },
   {
     category: "products",
@@ -148,8 +186,8 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     category: "products",
     qAr: "إزاي أختار المقاس المناسب؟",
     qEn: "How do I pick the right size?",
-    aAr: "استخدم دليل المقاسات الذكي على صفحة كل منتج سفر.",
-    aEn: "Use the smart Size Guide on any travel-bag product page.",
+    aAr: `حسب مدة السفر: ${ALL_TRIPS.ar}. لو مسافر بالطيارة شوف الوزن المسموح في تذكرتك كمان: شنطة 24 بوصة أنسب لتذكرة ${COMMON_ALLOWANCE_KG} كيلو. ولو لسه محتار، دليل المقاسات في الموقع بيسألك 3 أسئلة ويرشحلك المقاس.`,
+    aEn: `Go by trip length: ${ALL_TRIPS.en}. If you're flying, check the weight on your ticket too: a 24-inch is the easiest fit for a ${COMMON_ALLOWANCE_KG} kg allowance. Still unsure? The size guide on the site asks three questions and suggests a size.`,
   },
 
   // ─── Orders ─────────────────────────────────────────────────────────

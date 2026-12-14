@@ -197,6 +197,7 @@ export const materials: Guide = {
     },
   ],
   related: [
+    { href: "/guides/luggage-prices-egypt", label: { ar: "أسعار شنط السفر في مصر", en: "Suitcase prices in Egypt" } },
     { href: "/guides/hard-vs-soft-luggage", label: { ar: "شنطة هارد ولا سوفت؟", en: "Hard-shell or soft luggage?" } },
     { href: "/guides/luggage-size-guide", label: { ar: "دليل مقاسات شنط السفر", en: "Suitcase size guide" } },
   ],

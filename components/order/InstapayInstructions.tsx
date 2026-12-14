@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check, Copy, MessageCircle, Smartphone } from "lucide-react";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import type { Locale } from "@/lib/i18n-config";
 import { formatPriceEGP } from "@/lib/utils";
 import {
@@ -305,17 +306,16 @@ export function InstapayInstructions({
       </ol>
 
       {/* WhatsApp CTA */}
-      <a
+      <WhatsAppLink
+        placement="instapay"
         href={waHref}
-        target="_blank"
-        rel="noopener noreferrer"
         className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-light)]"
       >
         <MessageCircle className="h-4 w-4" />
         {isRTL
           ? "ابعت صورة الإيصال على واتساب"
           : "Send receipt on WhatsApp"}
-      </a>
+      </WhatsAppLink>
 
       <p className="mt-3 text-center text-[11px] text-[var(--color-text-secondary)]">
         {isRTL

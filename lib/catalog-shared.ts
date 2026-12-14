@@ -46,6 +46,8 @@ export type CatalogCardProduct = Pick<
   | "images"
   | "image_fit"
   | "material_type"
+  | "material_ar"
+  | "material_en"
   | "dimensions"
   | "weight_kg"
   | "laptop_inches"
@@ -77,6 +79,8 @@ export function toCatalogCardProduct(p: ProductWithVariants): CatalogCardProduct
     images: p.images,
     image_fit: p.image_fit,
     material_type: p.material_type,
+    material_ar: p.material_ar,
+    material_en: p.material_en,
     dimensions: p.dimensions,
     weight_kg: p.weight_kg,
     laptop_inches: p.laptop_inches,

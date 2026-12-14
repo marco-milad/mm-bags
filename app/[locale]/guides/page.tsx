@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/guides">
   return {
     title: isAr ? "أدلة شراء شنط السفر" : "Luggage buying guides",
     description: isAr
-      ? "أدلة عملية من M.M Bags: مقاسات شنط السفر، مقاس شنطة الكابينة لكل شركة طيران، هارد ولا سوفت، وخامات الشنط."
-      : "Practical guides from M.M Bags: suitcase sizes, cabin bag size by airline, hard-shell vs soft, and suitcase materials.",
+      ? "أدلة عملية من M.M Bags: كل مقاس شنطة بيشيل كام كيلو، أسعار شنط السفر، شنطة العمرة والخليج، طقم العروسة، ومقاس الكابينة لكل شركة طيران."
+      : "Practical guides from M.M Bags: how many kilos each suitcase size holds, current prices, luggage for Umrah and the Gulf, bridal sets, and cabin size by airline.",
     alternates: localeAlternates("/guides", locale),
   };
 }

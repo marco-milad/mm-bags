@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sizeSpec } from "@/lib/product/size-specs";
 import { productSchema, VARIANT_PARAM, type ProductSchemaInput } from "../jsonld";
 
 const zones = [
@@ -71,6 +72,56 @@ describe("productSchema", () => {
       // 4,200 ≥ free-shipping threshold → only the free node; others → area tiers.
       expect((offer(1).shippingDetails as Node[]).map((r) => r["@id"])).toEqual([`${group.url}#shipping-free`]);
       expect((offer(0).shippingDetails as Node[])).toHaveLength(2);
+    });
+
+    it("claims no weight or dimensions unless the page lists the sizes", () => {
+      expect(JSON.stringify(s)).not.toContain("additionalProperty");
+    });
+  });
+
+  describe("sets told apart by their label (the Milano shape)", () => {
+    const variants = [
+      { id: "set5-navy", color_hex: "#00f", color_ar: "كحلي", color_en: "Navy", size_inches: null, size_label_ar: "طقم ٥ قطع", is_set: true, price_override: 4299, stock_qty: 1 },
+      { id: "set3-navy", color_hex: "#00f", color_ar: "كحلي", color_en: "Navy", size_inches: null, size_label_ar: "طقم ٣ قطع", is_set: true, price_override: 3299, stock_qty: 1 },
+      { id: "case26-navy", color_hex: "#00f", color_ar: "كحلي", color_en: "Navy", size_inches: 26, size_label_ar: "الشنطة الوسط ٢٦", is_set: false, price_override: 1349, stock_qty: 1 },
+    ];
+    const luggageSizes = [22, 26, 30].map((i) => sizeSpec(i)!);
+    const variantsIn = (locale: "ar" | "en", list: ProductSchemaInput["variants"] = variants) => {
+      const [group] = graph(productSchema({ ...base, name: "Milano 309", locale, variants: list, luggageSizes }));
+      return { group, hv: group.hasVariant as Node[] };
+    };
+
+    it("uses the set's label as size and in the variant name, once", () => {
+      const en = variantsIn("en").hv;
+      expect(en[0].size).toBe("5-piece set");
+      expect(en[0].name).toBe("Milano 309 — Navy · 5-piece set");
+      expect(en[1].name).toBe("Milano 309 — Navy · 3-piece set");
+      const ar = variantsIn("ar").hv;
+      expect(ar[1].size).toBe("طقم ٣ قطع");
+      expect(ar[1].name).toBe("Milano 309 — كحلي · طقم ٣ قطع");
+    });
+
+    it("still says \"set\" for a set without a label", () => {
+      const list = [
+        { ...variants[0], size_label_ar: null },
+        { ...variants[0], id: "x", color_hex: "#f0a", color_en: "Pink", size_label_ar: null },
+      ];
+      expect(variantsIn("en", list).hv[0].name).toBe("Milano 309 — Navy · set");
+    });
+
+    it("varies by size when only the labels differ", () => {
+      expect(variantsIn("en", variants.slice(0, 2)).group.variesBy).toEqual(["https://schema.org/size"]);
+    });
+
+    it("gives single cases their approximate weight and dimensions, and sets none", () => {
+      const { hv } = variantsIn("en");
+      expect(hv[0].additionalProperty).toBeUndefined();
+      expect(hv[1].additionalProperty).toBeUndefined();
+      const props = hv[2].additionalProperty as Node[];
+      expect(props.map((x) => x["@type"])).toEqual(["PropertyValue", "PropertyValue"]);
+      expect(props[0]).toMatchObject({ value: 25, unitCode: "KGM" });
+      expect(props[1]).toMatchObject({ value: "69 × 43 × 29", unitCode: "CMT" });
+      expect(props.every((x) => /approximate/.test(x.name as string))).toBe(true);
     });
   });
 });

@@ -208,7 +208,7 @@ export async function getProducts(opts: {
 
 const CATALOG_CARD_SELECT =
   "id, slug, name_ar, name_en, base_price, sale_price, images, image_fit, " +
-  "material_type, dimensions, weight_kg, laptop_inches, capacity_liters, " +
+  "material_type, material_ar, material_en, dimensions, weight_kg, laptop_inches, capacity_liters, " +
   "wheel_type, lock_type, is_water_resistant, is_expandable, " +
   "product_variants(id, color_hex, color_ar, color_en, size_inches, size_label_ar, stock_qty, price_override)";
 

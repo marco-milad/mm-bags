@@ -9,6 +9,7 @@ import type {
 } from "@/lib/catalog-shared";
 import { effectivePrice } from "@/lib/catalog-shared";
 import { pickLocalized } from "@/lib/i18n/pick";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import { CollectionFilter } from "./CollectionFilter";
 import { CatalogToolbar } from "./CatalogToolbar";
 import { CatalogCards } from "./CatalogCards";
@@ -228,15 +229,14 @@ function EmptyState({ locale, hasFilter }: { locale: Locale; hasFilter: boolean 
           ? "بتدوّر على حاجة معينة؟ ابعتلنا على واتساب اللي محتاجه ولو عندنا هنقولك."
           : "Looking for something specific? Message us on WhatsApp — if we have it, we'll get it to you."}
       </p>
-      <a
+      <WhatsAppLink
         href={whatsappHref}
-        target="_blank"
-        rel="noopener noreferrer"
+        placement="catalog"
         className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-light)]"
       >
         <MessageCircle className="h-4 w-4" />
         {locale === "ar" ? "ابعتلنا على واتساب" : "Message us on WhatsApp"}
-      </a>
+      </WhatsAppLink>
     </div>
   );
 }
@@ -322,15 +322,14 @@ function NoResultsState({
           <LayoutGrid className="h-4 w-4" />
           {isAr ? "شوف كل المنتجات" : "See all products"}
         </Link>
-        <a
+        <WhatsAppLink
           href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
+          placement="catalog"
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-light)]"
         >
           <MessageCircle className="h-4 w-4" />
           {isAr ? "قولّنا بتدوّر على إيه" : "Tell us what you're looking for"}
-        </a>
+        </WhatsAppLink>
       </div>
     </div>
   );

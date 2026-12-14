@@ -109,6 +109,7 @@ export default async function AdminReviewsPage() {
                     {
                       dateStyle: "medium",
                       timeStyle: "short",
+                      timeZone: "Africa/Cairo",
                     },
                   )}
                 </span>

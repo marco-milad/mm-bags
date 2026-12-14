@@ -8,6 +8,7 @@
  * No Node built-ins here: this is imported from Server Actions, route handlers
  * and (eventually) the search path, and must stay portable.
  */
+import { aiAssistantName } from "./ai-sources";
 
 /** Harakat (U+064B–U+0652), superscript alef (U+0670), tatweel (U+0640). */
 const DIACRITICS = /[ً-ْٰـ]/g;
@@ -114,6 +115,8 @@ export function osFrom(userAgent: string): string {
 
 export type AnalyticsChannel =
   | "direct"
+  /** ChatGPT, Perplexity, Gemini… (0033). */
+  | "ai"
   | "organic_search"
   | "social"
   | "referral"
@@ -131,6 +134,9 @@ export function channelFrom(opts: {
   utmMedium?: string | null;
   utmSource?: string | null;
 }): AnalyticsChannel {
+  // First: gemini.google.com would otherwise read as Google search, and
+  // ChatGPT's app sends no referrer, only utm_source=chatgpt.com.
+  if (aiAssistantName(opts.referrerDomain) || aiAssistantName(opts.utmSource)) return "ai";
   const medium = (opts.utmMedium ?? "").toLowerCase();
   if (medium) {
     if (/cpc|ppc|paid|display|cpm|banner|retargeting/.test(medium)) return "paid";

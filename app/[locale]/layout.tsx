@@ -18,6 +18,7 @@ import { direction, hasLocale, locales } from "@/lib/i18n-config";
 import { getDictionary } from "@/lib/i18n";
 import { getTopLevelCategoriesWithCounts } from "@/lib/queries/categories";
 import { getMegaFeaturedItems } from "@/lib/queries/catalog";
+import { SITE_DESCRIPTION_AR } from "@/lib/seo/site";
 import "../globals.css";
 
 // Fonts are served from app/fonts, not fetched from Google at build time.
@@ -92,8 +93,7 @@ export const metadata: Metadata = {
     default: "M.M Bags مصر — شنط سفر وشنط ضهر | سوهاج وشحن لكل المحافظات",
     template: "%s · M.M Bags",
   },
-  description:
-    "M.M Bags متجر شنط سفر وضهر ولاب توب من سوهاج من 1998. شحن لكل 27 محافظة خلال 2–3 أيام، الدفع عند الاستلام أو InstaPay، إرجاع خلال 14 يوم وضمان سنة.",
+  description: SITE_DESCRIPTION_AR,
   applicationName: "M.M Bags",
   authors: [{ name: "Marco Milad" }],
   creator: "Marco Milad",

@@ -80,7 +80,7 @@ export default async function PurchaseOrderDetailPage({
             {isAr ? "تم الإنشاء " : "Created "}
             {new Date(po.created_at).toLocaleString(
               isAr ? "ar-EG" : "en-US",
-              { dateStyle: "medium", timeStyle: "short" },
+              { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" },
             )}
           </p>
         </div>

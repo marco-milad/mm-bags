@@ -10,6 +10,8 @@ import {
 } from "./site";
 import { buildOffers, offerPolicies, offerPrice, variantPrices, type OfferVariant } from "./offers";
 import type { ShippingZone } from "@/lib/shipping/shared";
+import { dimsText, type SizeSpec } from "@/lib/product/size-specs";
+import { optionKey, optionLabelEn } from "@/lib/product/variant-selection";
 
 /**
  * JSON-LD builders. Each returns a plain object that the `<JsonLd>`
@@ -129,6 +131,9 @@ export type ProductSchemaInput = {
   reviewCount?: number;
   /** Active shipping areas (prices per governorate for shippingDetails). */
   shippingZones?: ReadonlyArray<Pick<ShippingZone, "governorate_code" | "fee">>;
+  /** The suitcase sizes the page's own table lists (luggageFacts); leave out
+   *  for anything else, so no weight or size is claimed that isn't shown. */
+  luggageSizes?: ReadonlyArray<SizeSpec>;
 };
 
 /** A variant as the PDP loads it; the identity fields feed the ProductGroup. */
@@ -146,6 +151,32 @@ export type SchemaVariant = OfferVariant & {
 /** The buy box's own query parameter: /products/{slug}?variant={id}
  *  preselects that colour/size (ProductActions). */
 export const VARIANT_PARAM = "variant";
+
+/** Weight and dimensions of a suitcase sold on its own, worded as approximate
+ *  like the page's table. Sets get none: one figure can't describe them. */
+function sizeProperties(v: SchemaVariant, p: ProductSchemaInput): Record<string, unknown>[] {
+  const s = v.is_set ? undefined : p.luggageSizes?.find((x) => x.inches === v.size_inches);
+  if (!s) return [];
+  const isAr = p.locale === "ar";
+  return [
+    {
+      "@type": "PropertyValue",
+      name: isAr ? "بتشيل لحد (تقريبًا)" : "Packs up to (approximate)",
+      value: s.maxKg,
+      unitCode: "KGM",
+      unitText: isAr ? "كيلو" : "kg",
+    },
+    {
+      "@type": "PropertyValue",
+      name: isAr
+        ? "الأبعاد: ارتفاع × عرض × عمق، شاملة العجل (تقريبًا)"
+        : "Dimensions: height × width × depth, including wheels (approximate)",
+      value: dimsText(s),
+      unitCode: "CMT",
+      unitText: isAr ? "سم" : "cm",
+    },
+  ];
+}
 
 function aggregateRating(p: ProductSchemaInput): Record<string, unknown> | undefined {
   if (!(p.averageRating && p.reviewCount && p.reviewCount > 0)) return undefined;
@@ -179,24 +210,31 @@ function productGroupSchema(p: ProductSchemaInput, url: string): Record<string, 
   }
   const colorName = (v: SchemaVariant) =>
     (isAr ? v.color_ar || v.color_en : v.color_en || v.color_ar) || null;
-  const sizeName = (v: SchemaVariant) =>
-    typeof v.size_inches === "number"
-      ? isAr && v.size_label_ar
-        ? v.size_label_ar
-        : `${v.size_inches}"`
-      : null;
+  // Inches, or the set / named option's label ("طقم ٣ قطع" → "3-piece set"):
+  // without it, a model's 3- and 5-piece sets read as the same variant.
+  const sizeName = (v: SchemaVariant) => {
+    const label = v.size_label_ar?.trim();
+    if (typeof v.size_inches === "number") return isAr && label ? label : `${v.size_inches}"`;
+    if (!label) return null;
+    return isAr ? label : optionLabelEn(label);
+  };
+  const option = (v: SchemaVariant) =>
+    optionKey({ size_inches: v.size_inches ?? null, size_label_ar: v.size_label_ar ?? null });
   const distinct = (f: (v: SchemaVariant) => unknown) =>
     new Set(p.variants.map(f).filter((x) => x !== null && x !== undefined)).size;
   const variesBy = [
     ...(distinct((v) => v.color_hex) > 1 ? ["https://schema.org/color"] : []),
-    ...(distinct((v) => v.size_inches) > 1 ? ["https://schema.org/size"] : []),
+    ...(distinct(option) > 1 ? ["https://schema.org/size"] : []),
   ];
 
   const hasVariant = p.variants.map((v, i) => {
     const price = prices[i];
     const color = colorName(v);
     const size = sizeName(v);
-    const set = v.is_set ? (isAr ? "طقم" : "set") : null;
+    // "طقم ٣ قطع" already says it's a set.
+    const setWord = isAr ? "طقم" : "set";
+    const set = v.is_set && !size?.includes(setWord) ? setWord : null;
+    const properties = sizeProperties(v, p);
     const imgIdx = v.color_hex ? colorOrder.indexOf(v.color_hex) : -1;
     const image = p.images[imgIdx] ?? p.images[0];
     const variantUrl = v.id ? `${url}?${VARIANT_PARAM}=${v.id}` : url;
@@ -207,6 +245,7 @@ function productGroupSchema(p: ProductSchemaInput, url: string): Record<string, 
       ...(image ? { image } : {}),
       ...(color ? { color } : {}),
       ...(size ? { size } : {}),
+      ...(properties.length > 0 ? { additionalProperty: properties } : {}),
       offers: {
         "@type": "Offer",
         url: variantUrl,

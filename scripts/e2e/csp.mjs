@@ -84,7 +84,7 @@ export async function run(browser, base) {
       const host = new URL(base).hostname;
       await page.setCookie(...(await sessionCookies(env.ADMIN_EMAIL, base)), { name: "admin_locale", value: "ar", domain: host, path: "/" });
       const bad = [];
-      for (const p of ["/admin", "/admin/orders", "/admin/products", "/admin/analytics", "/admin/newsletter", "/admin/reports", "/admin/pos", "/admin/stock"]) {
+      for (const p of ["/admin", "/admin/orders", "/admin/products", "/admin/analytics", "/admin/newsletter", "/admin/coupons", "/admin/reports", "/admin/pos", "/admin/stock"]) {
         const res = await visit(page, `${base}${p}`, 3000);
         if (res.violations.length || res.brokenImages.length) bad.push(`${p}: ${[...res.violations, ...res.brokenImages].join(", ")}`);
       }

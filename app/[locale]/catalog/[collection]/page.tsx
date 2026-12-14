@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n-config";
 import { CatalogView } from "@/components/catalog/CatalogView";
+import { LuggagePriceTable } from "@/components/catalog/LuggagePriceTable";
 import { isCatalogSort } from "@/lib/catalog-shared";
 import {
   absoluteUrl,
@@ -12,6 +13,9 @@ import {
 } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getCollectionBySlug, getProducts } from "@/lib/queries/catalog";
+import { getLuggagePriceRows } from "@/lib/queries/luggage-prices";
+import { isLuggageCollection } from "@/lib/product/size-specs";
+import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
 import {
   getSubCollections,
   getTopLevelCategoriesWithCounts,
@@ -40,8 +44,8 @@ export async function generateMetadata({
   // ungrammatical in Arabic.
   const own = (isAr ? collection.description_ar : collection.description_en)?.trim();
   const description = isAr
-    ? `${own || `تسوق ${name} من M.M Bags.`} شحن لكل محافظات مصر خلال 2–3 أيام، والدفع عند الاستلام أو InstaPay.`
-    : `${own || `Shop ${name} at M.M Bags.`} Delivery to all of Egypt in 2–3 days, cash on delivery or InstaPay.`;
+    ? `${own || `تسوق ${name} من M.M Bags.`} توصيل ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة وباقي مصر خلال 2–3 أيام، والدفع عند الاستلام أو InstaPay.`
+    : `${own || `Shop ${name} at M.M Bags.`} Delivery in under ${FAST_DELIVERY_HOURS} hours to ${FAST_AREA_EN}, 2–3 days to the rest of Egypt. Cash on delivery or InstaPay.`;
   return {
     title: `${name}`,
     description,
@@ -135,12 +139,17 @@ export default async function CollectionPage({
     label: locale === "ar" ? collection.name_ar : collection.name_en,
   });
 
-  const products = await getProducts({
-    collectionIds,
-    sort,
-    sizeInches,
-    setOnly,
-  });
+  // The price list ignores the grid's filters: it answers "what does this
+  // collection cost", and it's fetched alongside the grid, not after it.
+  const [products, priceRows] = await Promise.all([
+    getProducts({
+      collectionIds,
+      sort,
+      sizeInches,
+      setOnly,
+    }),
+    isLuggageCollection(collection.slug) ? getLuggagePriceRows(collection.slug) : [],
+  ]);
 
   // Show the Compare CTA only on Milano (the design brief). Other
   // collections can opt in later by extending this allow-list; we keep
@@ -192,6 +201,16 @@ export default async function CollectionPage({
           en: `Compare ${collection.name_en} models`,
         }}
       />
+      {priceRows.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-12 md:px-6 md:pb-16">
+          <h2 className="mb-4 font-display text-2xl md:mb-6 md:text-3xl">
+            {locale === "ar"
+              ? `أسعار ومقاسات ${localizedName}`
+              : `${localizedName}: prices and sizes`}
+          </h2>
+          <LuggagePriceTable locale={locale} collectionSlug={collection.slug} />
+        </section>
+      )}
     </>
   );
 }

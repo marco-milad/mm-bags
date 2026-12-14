@@ -11,6 +11,9 @@ import {
   COD_FEE_STEP,
   DELIVERY_HOURS_MAX,
   DELIVERY_HOURS_MIN,
+  FAST_AREA_AR,
+  FAST_AREA_EN,
+  FAST_DELIVERY_HOURS,
   zoneName,
 } from "@/lib/shipping/shared";
 import { formatPriceEGP } from "@/lib/utils";
@@ -40,8 +43,8 @@ export async function generateMetadata({
       ? "سياسة الشحن والتوصيل | M.M Bags"
       : "Shipping & Delivery Policy | M.M Bags",
     description: isAr
-      ? "M.M Bags بتشحن لكل 27 محافظة في مصر: التوصيل خلال 28–36 ساعة من تسليم الطلب لشركة الشحن، أسعار الشحن لكل منطقة، ومجاني من 4,000 ج.م."
-      : "M.M Bags ships to all 27 Egyptian governorates: delivered 28–36 hours after courier pickup, shipping prices for every area, free from LE 4,000.",
+      ? `M.M Bags بتشحن لكل 27 محافظة: ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، والباقي خلال 2–3 أيام. أسعار الشحن لكل منطقة، ومجاني من 4,000 ج.م.`
+      : `M.M Bags ships to all 27 Egyptian governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from confirmation, the rest in 2–3 days. Shipping prices for every area, free from LE 4,000.`,
     alternates: localeAlternates("/shipping-policy", locale),
   };
 }
@@ -65,7 +68,7 @@ export default async function ShippingPolicyPage({
             ? "بنوصل لكل 27 محافظة في مصر — هنا التفاصيل اللي محتاج تعرفها."
             : "We ship to every governorate in Egypt — here's what to expect."
         }
-        updated={isAr ? "آخر تحديث: نوفمبر 2026" : "Last updated: November 2026"}
+        updated={isAr ? "آخر تحديث: ديسمبر 2026" : "Last updated: December 2026"}
       />
 
       <div className="mx-auto max-w-3xl space-y-10 px-4 pb-20 md:px-6 md:pb-24">
@@ -78,8 +81,13 @@ export default async function ShippingPolicyPage({
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
-                ? `بعد ما نأكد طلبك معاك ونسلّمه لشركة الشحن، بيوصلك خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة لأي محافظة.`
-                : `Once we've confirmed your order with you and handed it to the courier, it arrives within ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours, anywhere in Egypt.`}
+                ? `${FAST_AREA_AR}: بيوصلك في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب معاك.`
+                : `${FAST_AREA_EN}: it arrives in under ${FAST_DELIVERY_HOURS} hours from when we confirm the order with you.`}
+            </Bullet>
+            <Bullet isAr={isAr}>
+              {isAr
+                ? `باقي المحافظات: خلال 2–3 أيام من الطلب، يعني ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من ما شركة الشحن تستلمه مننا.`
+                : `Every other governorate: 2–3 days from ordering, which is ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after the courier picks it up from us.`}
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
@@ -105,8 +113,13 @@ export default async function ShippingPolicyPage({
         <Section title={isAr ? "مدة التوصيل" : "Delivery time"}>
           <Body isAr={isAr}>
             {isAr
-              ? `التوصيل خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة لكل المحافظات، والمدة بتبدأ من ساعة ما شركة الشحن تستلم الطلب مننا، مش من ساعة ما تطلبه. شركة الشحن بتكلّمك قبل ما توصل عشان تنسّق معاك ميعاد الاستلام.`
-              : `Delivery takes ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours to every governorate, counted from when the courier picks the order up from us, not from when you place it. The courier calls you beforehand to arrange the handover.`}
+              ? `لينا مكتب توزيع في القاهرة، فطلبات ${FAST_AREA_AR} بتوصل في أقل من ${FAST_DELIVERY_HOURS} ساعة من ساعة ما نأكد الطلب معاك. المكتب ده للتوصيل بس، مش فرع للبيع.`
+              : `We have a distribution office in Cairo, so orders to ${FAST_AREA_EN} arrive in under ${FAST_DELIVERY_HOURS} hours from when we confirm the order with you. The office handles delivery only; it isn't a shop.`}
+          </Body>
+          <Body isAr={isAr}>
+            {isAr
+              ? `في باقي المحافظات التوصيل خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة، والمدة بتبدأ من ساعة ما شركة الشحن تستلم الطلب مننا، مش من ساعة ما تطلبه. شركة الشحن بتكلّمك قبل ما توصل عشان تنسّق معاك ميعاد الاستلام.`
+              : `In every other governorate delivery takes ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours, counted from when the courier picks the order up from us, not from when you place it. The courier calls you beforehand to arrange the handover.`}
           </Body>
         </Section>
 

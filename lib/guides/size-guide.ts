@@ -1,31 +1,82 @@
-import type { Guide } from "./types";
+import {
+  AIRLINE_MAX_BAG_KG,
+  COMMON_ALLOWANCE_KG,
+  dimsText,
+  type LuggageInches,
+} from "@/lib/product/size-specs";
+import { inchCell, kgCell, spec, tripCell } from "./sizes";
+import type { Bi, Guide } from "./types";
+
+const s20 = spec(20);
+const s24 = spec(24);
+const s28 = spec(28);
+const CHECKED_BAG: Bi = { ar: "بتتشحن", en: "Checked" };
 
 /**
- * Typical ranges, not promises: compiled from the size guides of Delsey,
- * Samsonite (UK + Australia) and American Tourister UK (see `sources`),
- * checked 2026-10-14. Each brand measures a little differently, so every
- * figure is a range.
+ * Typical ranges, not promises: heights and litres compiled from the size
+ * guides of Delsey, Samsonite (UK + Australia) and American Tourister UK (see
+ * `sources`), checked 2026-10-14. Each brand measures a little differently,
+ * so every figure is a range. Kilos and trip length come from size-specs.ts.
  */
+const RANGES: ReadonlyArray<{ inches: LuggageInches; height: Bi; capacity: Bi; place: Bi }> = [
+  {
+    inches: 20,
+    height: { ar: "55–56 سم", en: "55–56 cm" },
+    capacity: { ar: "30–45 لتر", en: "30–45 L" },
+    place: { ar: "كابينة (حسب الشركة)", en: "Cabin (airline-dependent)" },
+  },
+  {
+    inches: 22,
+    height: { ar: "حوالي 56 سم أو أكتر", en: "About 56 cm or more" },
+    capacity: { ar: "40–45 لتر", en: "40–45 L" },
+    place: { ar: "غالبًا أكبر من حد الكابينة، فبتتشحن", en: "Usually over cabin limits, so checked" },
+  },
+  {
+    inches: 24,
+    height: { ar: "61–70 سم", en: "61–70 cm" },
+    capacity: { ar: "60–80 لتر", en: "60–80 L" },
+    place: CHECKED_BAG,
+  },
+  {
+    inches: 26,
+    height: { ar: "66–72 سم", en: "66–72 cm" },
+    capacity: { ar: "60–80 لتر", en: "60–80 L" },
+    place: CHECKED_BAG,
+  },
+  {
+    inches: 28,
+    height: { ar: "71–79 سم", en: "71–79 cm" },
+    capacity: { ar: "75–110 لتر", en: "75–110 L" },
+    place: CHECKED_BAG,
+  },
+  {
+    inches: 30,
+    height: { ar: "76–82 سم", en: "76–82 cm" },
+    capacity: { ar: "90–120 لتر", en: "90–120 L" },
+    place: { ar: "بتتشحن — راجع حد 158 سم", en: "Checked — mind the 158 cm limit" },
+  },
+];
+
 export const sizeGuide: Guide = {
   slug: "luggage-size-guide",
   published: "2026-10-26",
-  updated: "2026-10-26",
+  updated: "2026-12-14",
   title: {
     ar: "دليل مقاسات شنط السفر: 20 و24 و28 بوصة بالسنتيمتر واللتر",
     en: "Suitcase size guide: 20, 24 and 28 inch in cm and litres",
   },
   description: {
-    ar: "جدول مقاسات شنط السفر من 20 لـ 30 بوصة: الطول بالسنتيمتر، السعة باللتر، وتكفي سفر كام يوم — وإمتى تتشحن وإمتى تدخل الكابينة.",
-    en: "A suitcase size chart from 20 to 30 inches: height in cm, capacity in litres and how many days each one suits — and which go in the cabin or the hold.",
+    ar: "جدول مقاسات شنط السفر من 20 لـ 30 بوصة: الطول بالسنتيمتر، بتشيل كام كيلو وكام لتر، وتكفي سفر كام يوم — وإمتى تتشحن وإمتى تدخل الكابينة.",
+    en: "A suitcase size chart from 20 to 30 inches: height in cm, weight in kilos, capacity in litres and how many days each one suits — and which go in the cabin or the hold.",
   },
   summary: {
-    ar: "شنطة 20 بوصة (حوالي 55 سم، 30–45 لتر) للكابينة ورحلة لحد 4 أيام. شنطة 24 بوصة (60–70 سم، 60–80 لتر) لأسبوع. شنطة 28 بوصة (71–79 سم، 75–110 لتر) لأسبوع لأسبوعين. أكبر من كده لأكتر من أسبوعين — وراجع حد الوزن ومجموع الأبعاد في شركة الطيران.",
-    en: "A 20-inch case (about 55 cm, 30–45 L) is for the cabin and trips of up to 4 days. A 24-inch (60–70 cm, 60–80 L) covers a week. A 28-inch (71–79 cm, 75–110 L) covers one to two weeks. Bigger is for more than two weeks — and check your airline's weight and size limits.",
+    ar: `شنطة 20 بوصة (طولها حوالي ${s20.heightCm} سم، وبتشيل لحد ${s20.maxKg} كيلو تقريبًا) للكابينة ورحلة لحد 4 أيام. شنطة 24 بوصة (حوالي ${s24.heightCm} سم، لحد ${s24.maxKg} كيلو) لأسبوع. شنطة 28 بوصة (حوالي ${s28.heightCm} سم، لحد ${s28.maxKg} كيلو) لأسبوع لأسبوعين. أكبر من كده لأكتر من أسبوعين، وراجع حد الوزن ومجموع الأبعاد في شركة الطيران.`,
+    en: `A 20-inch case (about ${s20.heightCm} cm tall, up to about ${s20.maxKg} kg) is for the cabin and trips of up to 4 days. A 24-inch (about ${s24.heightCm} cm, up to ${s24.maxKg} kg) covers a week. A 28-inch (about ${s28.heightCm} cm, up to ${s28.maxKg} kg) covers one to two weeks. Bigger is for more than two weeks, and check your airline's weight and size limits.`,
   },
   sections: [
     {
       id: "chart",
-      title: { ar: "جدول المقاسات", en: "The size chart" },
+      title: { ar: "جدول مقاسات شنط السفر", en: "The size chart" },
       blocks: [
         {
           kind: "table",
@@ -33,64 +84,30 @@ export const sizeGuide: Guide = {
           head: [
             { ar: "المقاس", en: "Size" },
             { ar: "الطول برا (بالعجل)", en: "Outside height (with wheels)" },
+            { ar: "بتشيل (تقريبًا)", en: "Takes (approx.)" },
             { ar: "السعة", en: "Capacity" },
             { ar: "تكفي", en: "Trip length" },
             { ar: "بتتحط فين", en: "Where it goes" },
           ],
-          rows: [
-            [
-              { ar: "20 بوصة", en: "20\"" },
-              { ar: "55–56 سم", en: "55–56 cm" },
-              { ar: "30–45 لتر", en: "30–45 L" },
-              { ar: "1–4 أيام", en: "1–4 days" },
-              { ar: "كابينة (حسب الشركة)", en: "Cabin (airline-dependent)" },
-            ],
-            [
-              { ar: "22 بوصة", en: "22\"" },
-              { ar: "حوالي 56 سم أو أكتر", en: "About 56 cm or more" },
-              { ar: "40–45 لتر", en: "40–45 L" },
-              { ar: "3–4 أيام", en: "3–4 days" },
-              { ar: "غالبًا أكبر من حد الكابينة — بتتشحن", en: "Usually over cabin limits — checked" },
-            ],
-            [
-              { ar: "24 بوصة", en: "24\"" },
-              { ar: "61–70 سم", en: "61–70 cm" },
-              { ar: "60–80 لتر", en: "60–80 L" },
-              { ar: "4–7 أيام", en: "4–7 days" },
-              { ar: "بتتشحن", en: "Checked" },
-            ],
-            [
-              { ar: "26 بوصة", en: "26\"" },
-              { ar: "66–72 سم", en: "66–72 cm" },
-              { ar: "60–80 لتر", en: "60–80 L" },
-              { ar: "أسبوع لأسبوعين", en: "1–2 weeks" },
-              { ar: "بتتشحن", en: "Checked" },
-            ],
-            [
-              { ar: "28 بوصة", en: "28\"" },
-              { ar: "71–79 سم", en: "71–79 cm" },
-              { ar: "75–110 لتر", en: "75–110 L" },
-              { ar: "7–14 يوم", en: "7–14 days" },
-              { ar: "بتتشحن", en: "Checked" },
-            ],
-            [
-              { ar: "30 بوصة", en: "30\"" },
-              { ar: "76–82 سم", en: "76–82 cm" },
-              { ar: "90–120 لتر", en: "90–120 L" },
-              { ar: "أكتر من أسبوعين", en: "2 weeks +" },
-              { ar: "بتتشحن — راجع حد 158 سم", en: "Checked — mind the 158 cm limit" },
-            ],
-          ],
+          rows: RANGES.map(({ inches, height, capacity, place }) => {
+            const size = spec(inches);
+            return [inchCell(size), height, kgCell(size), capacity, tripCell(size), place];
+          }),
           note: {
-            ar: "نطاقات تقريبية من جداول مقاسات Delsey وSamsonite وAmerican Tourister. المقاس الفعلي لكل شنطة مكتوب في صفحة المنتج.",
-            en: "Approximate ranges from the Delsey, Samsonite and American Tourister size guides. Each product page lists that case's actual size.",
+            ar: "الطول والسعة نطاقات تقريبية من جداول مقاسات Delsey وSamsonite وAmerican Tourister، والكيلو تقديرنا لشنط السفر اللي بنبيعها. المقاسات المتاحة لكل موديل مكتوبة في صفحته، ولو محتاج أبعاد موديل معين بالظبط اسألنا على واتساب.",
+            en: "Heights and litres are approximate ranges from the Delsey, Samsonite and American Tourister size guides; the kilos are our estimate for the suitcases we sell. Each product page lists the sizes that model comes in. Need the exact dimensions of one model? Ask us on WhatsApp.",
           },
+        },
+        {
+          kind: "cta",
+          href: "/guides/suitcase-weight-by-size",
+          label: { ar: "كل مقاس بيشيل كام كيلو بالتفصيل", en: "Kilos for every size, in detail" },
         },
       ],
     },
     {
       id: "inches",
-      title: { ar: "البوصة مش مقياس ثابت", en: "Inches aren't a fixed measure" },
+      title: { ar: "أحجام شنط السفر: البوصة مش مقياس ثابت", en: "Inches aren't a fixed measure" },
       blocks: [
         {
           kind: "p",
@@ -137,7 +154,7 @@ export const sizeGuide: Guide = {
               en: "More than two weeks or moving abroad for work: 30 inches, or two cases instead of one big one so the weight is split.",
             },
             {
-              ar: "العيلة: طقم 3 قطع (20 + 24 + 28) بيغطي الكابينة والشحن، والشنط بتدخل جوه بعض في التخزين.",
+              ar: "العيلة: طقم شنط سفر 3 قطع (20 + 24 + 28) بيغطي الكابينة والشحن، والشنط بتدخل جوه بعض في التخزين.",
               en: "Families: a 3-piece set (20 + 24 + 28) covers cabin and hold, and the cases nest inside each other for storage.",
             },
           ],
@@ -173,8 +190,8 @@ export const sizeGuide: Guide = {
     {
       q: { ar: "شنطة 28 بوصة تشيل كام؟", en: "How much does a 28-inch suitcase hold?" },
       a: {
-        ar: "حوالي 75 لـ 110 لتر حسب العمق والماركة، وتكفي سفر من أسبوع لأسبوعين. طولها برا تقريبًا 71–79 سم شامل العجل.",
-        en: "About 75–110 litres depending on depth and brand — enough for one to two weeks. It's roughly 71–79 cm tall including wheels.",
+        ar: `لحد ${s28.maxKg} كيلو تقريبًا، وسعتها حوالي 75 لـ 110 لتر حسب العمق والماركة. مقاسها حوالي ${dimsText(s28)} سم بالعجل، وتكفي أسبوع لأسبوعين. بس في الطيارة حد تذاكر كتير ${COMMON_ALLOWANCE_KG} كيلو، وأقصى وزن للشنطة غالبًا ${AIRLINE_MAX_BAG_KG} كيلو شامل وزنها.`,
+        en: `Up to about ${s28.maxKg} kg, with a capacity of roughly 75–110 litres depending on depth and brand. It measures around ${dimsText(s28)} cm with wheels and covers one to two weeks. On a plane, though, many tickets allow ${COMMON_ALLOWANCE_KG} kg, and a bag is usually capped at ${AIRLINE_MAX_BAG_KG} kg including the case.`,
       },
     },
     {
@@ -217,6 +234,7 @@ export const sizeGuide: Guide = {
     { label: "IATA — Passenger baggage rules", url: "https://www.iata.org/en/programs/ops-infra/baggage/passenger-baggage-rules/" },
   ],
   related: [
+    { href: "/guides/suitcase-weight-by-size", label: { ar: "شنطة السفر بتشيل كام كيلو؟", en: "How many kilos does a suitcase hold?" } },
     { href: "/guides/cabin-bag-size-by-airline", label: { ar: "مقاس ووزن شنطة الكابينة", en: "Cabin bag size and weight" } },
     { href: "/guides/hard-vs-soft-luggage", label: { ar: "شنطة هارد ولا سوفت؟", en: "Hard-shell or soft luggage?" } },
     { href: "/guides/luggage-materials", label: { ar: "الفرق بين خامات شنط السفر", en: "Suitcase materials compared" } },

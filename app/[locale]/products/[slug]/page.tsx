@@ -11,16 +11,23 @@ import {
   productSchema,
   VARIANT_PARAM,
 } from "@/lib/seo/jsonld";
+import { clipWords, productDescription, productTitle } from "@/lib/seo/product-meta";
+import { luggageFacts } from "@/lib/product/luggage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ViewItemTracker } from "@/components/analytics/ViewItemTracker";
-import { getProductBySlug, getRelatedProducts } from "@/lib/queries/catalog";
+import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/lib/queries/catalog";
 import { ProductDetailLayout } from "@/components/product/ProductDetailLayout";
+import { ProductSizesPrices } from "@/components/product/ProductSizesPrices";
 import { ProductCard } from "@/components/product/ProductCard";
+import { FirstOrderCoupon } from "@/components/coupons/FirstOrderCoupon";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { ReviewStars } from "@/components/reviews/ReviewStars";
 import { getApprovedReviews, summarize } from "@/lib/queries/reviews";
 
 export const dynamic = "force-dynamic";
+
+const factsFor = (product: ProductDetail) =>
+  luggageFacts({ ...product, collectionSlug: product.collection?.slug });
 
 export async function generateMetadata({
   params,
@@ -29,23 +36,25 @@ export async function generateMetadata({
   if (!hasLocale(locale)) return {};
   const product = await getProductBySlug(slug);
   if (!product) return {};
-  const name = locale === "ar" ? product.name_ar : product.name_en;
-  const description =
-    (locale === "ar" ? product.description_ar : product.description_en) ??
-    undefined;
   const isAr = locale === "ar";
+  const name = isAr ? product.name_ar : product.name_en;
+  const meta = { ...product, luggage: factsFor(product) };
+  // Shared links keep the bare name and the product's own copy: a chat app
+  // freezes the preview it fetched, so a price in it would go stale.
+  const ownCopy = isAr ? product.description_ar : product.description_en;
+  const shareText = ownCopy ? clipWords(ownCopy, 155) : undefined;
   // Share preview = the real product photo. The generated /api/og card
   // couldn't draw our WebP photos and rendered Arabic as disconnected,
   // reversed letters with a stale price (audit T5); the photo has none of
   // those problems. Brand card only when a product has no photo.
   const ogUrl = product.images?.[0] ?? "/api/og";
   return {
-    title: `${name}`,
-    description: description?.slice(0, 155),
+    title: productTitle(meta, isAr),
+    description: productDescription(meta, isAr),
     alternates: localeAlternates(`/products/${slug}`, locale),
     openGraph: {
       title: name,
-      description: description?.slice(0, 155),
+      description: shareText,
       url: absoluteUrl(`/${locale}/products/${slug}`),
       type: "website",
       locale: isAr ? "ar_EG" : "en_US",
@@ -56,7 +65,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: name,
-      description: description?.slice(0, 155),
+      description: shareText,
       images: [ogUrl],
     },
   };
@@ -87,6 +96,7 @@ export default async function ProductDetailPage({
     getActiveShippingZones(),
   ]);
   const summary = summarize(reviewsForSummary);
+  const luggage = factsFor(product);
 
   const name = locale === "ar" ? product.name_ar : product.name_en;
   const collectionName =
@@ -133,6 +143,7 @@ export default async function ProductDetailPage({
       averageRating: summary.average,
       reviewCount: summary.total,
       shippingZones,
+      luggageSizes: luggage?.sizes,
     }),
     breadcrumbSchema(breadcrumbItems),
   ];
@@ -174,6 +185,8 @@ export default async function ProductDetailPage({
         name={name}
         whatsappNumber={whatsappNumber}
         initialVariantId={initialVariantId}
+        luggage={luggage}
+        afterActions={<FirstOrderCoupon locale={locale} productId={product.id} />}
         header={
           <header className="flex flex-col gap-2">
             {collectionName && (
@@ -204,6 +217,8 @@ export default async function ProductDetailPage({
           </header>
         }
       />
+
+      <ProductSizesPrices product={product} luggage={luggage} name={name} locale={locale} />
 
       {/* Reviews */}
       <ReviewsSection

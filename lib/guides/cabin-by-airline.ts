@@ -239,6 +239,8 @@ export const cabinByAirline: Guide = {
     { label: "IATA — Passenger baggage rules", url: "https://www.iata.org/en/programs/ops-infra/baggage/passenger-baggage-rules/" },
   ],
   related: [
+    { href: "/guides/umrah-gulf-luggage", label: { ar: "شنطة العمرة والسفر للخليج", en: "Luggage for Umrah and the Gulf" } },
+    { href: "/guides/suitcase-weight-by-size", label: { ar: "شنطة السفر بتشيل كام كيلو؟", en: "How many kilos does a suitcase hold?" } },
     { href: "/guides/luggage-size-guide", label: { ar: "دليل مقاسات شنط السفر", en: "Suitcase size guide" } },
     { href: "/guides/hard-vs-soft-luggage", label: { ar: "شنطة هارد ولا سوفت؟", en: "Hard-shell or soft luggage?" } },
   ],

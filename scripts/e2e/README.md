@@ -5,7 +5,8 @@ Unit tests (`npm test`) check the logic; this suite checks the whole flow.
 
 ## Run it
 ```
-npm run build && npm run start      # in one terminal
+npm run build
+ANALYTICS_ALLOW_LOCAL=1 npm run start   # in one terminal (the flag lets the privacy suite log events)
 npm run e2e                         # in another: all suites, against http://localhost:3000
 npm run e2e -- --only=orders        # one suite: storefront | orders | auth
 ```

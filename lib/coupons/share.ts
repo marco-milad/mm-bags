@@ -1,8 +1,10 @@
 /**
- * Sending a subscriber their code without a mail domain: the admin opens a
- * pre-filled Gmail compose window (Marco's own account) and presses Send.
+ * Sending people their code without a mail domain or a WhatsApp API: the
+ * admin opens a pre-filled Gmail window (newsletter codes) or WhatsApp chat
+ * (first-order codes) on Marco's own account and presses Send.
  * Pure — tested in __tests__/share.test.ts.
  */
+import { couponDateText } from "./code";
 
 export function couponMessage(opts: {
   locale: "ar" | "en";
@@ -11,14 +13,7 @@ export function couponMessage(opts: {
   expiresAt: string | null;
   siteUrl: string;
 }): { subject: string; body: string } {
-  const until = opts.expiresAt
-    ? new Intl.DateTimeFormat(opts.locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Africa/Cairo",
-      }).format(new Date(opts.expiresAt))
-    : null;
+  const until = opts.expiresAt ? couponDateText(opts.expiresAt, opts.locale === "ar") : null;
   const shop = `${opts.siteUrl.replace(/\/+$/, "")}/${opts.locale}/catalog`;
 
   if (opts.locale === "ar") {
@@ -57,6 +52,60 @@ export function couponMessage(opts: {
       "— Marco Milad, M.M Bags",
     ].join("\n"),
   };
+}
+
+/**
+ * WhatsApp text for an approved first-order request, in the language the
+ * shopper asked in. `reminder` is the one nudge the form said to expect
+ * before the code runs out.
+ */
+export function firstOrderCodeText(opts: {
+  locale: "ar" | "en";
+  code: string;
+  percentOff: number;
+  expiresAt: string | null;
+  siteUrl: string;
+  /** The product they asked from, so the link takes them back to it. */
+  productSlug?: string | null;
+  reminder?: boolean;
+}): string {
+  const isAr = opts.locale === "ar";
+  const until = opts.expiresAt ? couponDateText(opts.expiresAt, isAr) : null;
+  const path = opts.productSlug ? `products/${opts.productSlug}` : "catalog";
+  const link = `${opts.siteUrl.replace(/\/+$/, "")}/${opts.locale}/${path}`;
+  if (isAr) {
+    return [
+      opts.reminder
+        ? `أهلاً بيك من M.M Bags 👋 كود خصم ${opts.percentOff}% على أول طلب لسه مستنيك:`
+        : `أهلاً بيك من M.M Bags 👋 ده كود خصم ${opts.percentOff}% اللي طلبته على أول طلب:`,
+      "",
+      opts.code,
+      "",
+      `${until ? `صالح لحد ${until}، و` : ""}بيشتغل مرة واحدة وبرقم الموبايل ده بس.`,
+      "في صفحة الدفع اكتب نفس الرقم وهتلاقي زرار «استخدم كودك».",
+      "",
+      `اطلب من هنا: ${link}`,
+    ].join("\n");
+  }
+  return [
+    opts.reminder
+      ? `Hello from M.M Bags 👋 Your ${opts.percentOff}% code for your first order is still waiting:`
+      : `Hello from M.M Bags 👋 Here is the ${opts.percentOff}% code you asked for, for your first order:`,
+    "",
+    opts.code,
+    "",
+    `It works once, with this mobile number only${until ? `, until ${until}` : ""}.`,
+    'At checkout, enter the same number and tap "Use your code".',
+    "",
+    `Order here: ${link}`,
+  ].join("\n");
+}
+
+/** Opens the chat before a decision is made, or once there is no code to send. */
+export function firstOrderGreetingText(locale: "ar" | "en"): string {
+  return locale === "ar"
+    ? "أهلاً بيك من M.M Bags 👋 بنكلمك بخصوص خصم أول طلب اللي طلبته من الموقع."
+    : "Hello from M.M Bags 👋 We're messaging you about the first-order discount you asked for on our website.";
 }
 
 /** Gmail web compose URL (opens in the signed-in Google account). */

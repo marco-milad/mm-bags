@@ -7,6 +7,7 @@ import {
 } from "@/lib/queries/admin-orders";
 import { lateOrderIds } from "@/lib/orders/confirm-window";
 import { LateBadge, LateBanner } from "@/components/admin/orders/LateConfirmation";
+import { EnableDesktopAlerts } from "@/components/admin/orders/NewOrderAlert";
 import { runInstapayExpirySweep } from "@/lib/orders/instapay-expiry";
 import { requireAdmin } from "@/lib/admin/auth";
 import { StatusDropdown } from "@/components/admin/orders/StatusDropdown";
@@ -110,13 +111,16 @@ export default async function OrdersPage({
               : "Manage online orders, status updates, and COD tracking. Marking an order \"Delivered\" fires the post-delivery WhatsApp review prompt."}
           </p>
         </div>
-        <a
-          href={`/admin/orders/export?${exportParams.toString()}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-text)] transition hover:border-[var(--color-accent)]"
-        >
-          <Download className="h-3.5 w-3.5" />
-          {isAr ? "تصدير CSV" : "Export CSV"}
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <EnableDesktopAlerts isAr={isAr} />
+          <a
+            href={`/admin/orders/export?${exportParams.toString()}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-text)] transition hover:border-[var(--color-accent)]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {isAr ? "تصدير CSV" : "Export CSV"}
+          </a>
+        </div>
       </header>
 
       {/* Customers are promised a confirmation within 24 hours of
@@ -320,6 +324,7 @@ export default async function OrdersPage({
                       {
                         dateStyle: "short",
                         timeStyle: "short",
+                        timeZone: "Africa/Cairo",
                       },
                     )}
                   </td>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import type { Locale } from "@/lib/i18n-config";
 
 type FooterStrings = {
@@ -92,22 +93,7 @@ export function Footer({
             <ul className="flex gap-2">
               {socialLinks.map(({ href, label, path }) => (
                 <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-navy-700 text-brass-300 transition hover:border-brass-500 hover:bg-brass-500 hover:text-navy-900"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-4 w-4"
-                      aria-hidden
-                      fill="currentColor"
-                    >
-                      <path d={path} />
-                    </svg>
-                  </a>
+                  <SocialIconLink href={href} label={label} path={path} />
                 </li>
               ))}
             </ul>
@@ -172,15 +158,14 @@ export function Footer({
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass-300"
                 aria-hidden
               />
-              <a
+              <WhatsAppLink
+                placement="footer"
                 href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="transition hover:text-paper"
                 dir="ltr"
               >
                 01229749608 {isRTL ? "(واتساب)" : "(WhatsApp)"}
-              </a>
+              </WhatsAppLink>
             </li>
             <li className="flex items-start gap-2">
               <Mail
@@ -329,6 +314,35 @@ export function Footer({
         </div>
       </div>
     </footer>
+  );
+}
+
+/** Our WhatsApp is one of the icons, and only that one counts as a chat. */
+function SocialIconLink({ href, label, path }: { href: string; label: string; path: string }) {
+  const className =
+    "flex h-9 w-9 items-center justify-center rounded-full border border-navy-700 text-brass-300 transition hover:border-brass-500 hover:bg-brass-500 hover:text-navy-900";
+  const icon = (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden fill="currentColor">
+      <path d={path} />
+    </svg>
+  );
+  if (label === "WhatsApp") {
+    return (
+      <WhatsAppLink placement="footer" href={href} aria-label={label} className={className}>
+        {icon}
+      </WhatsAppLink>
+    );
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className={className}
+    >
+      {icon}
+    </a>
   );
 }
 

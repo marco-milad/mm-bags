@@ -3,6 +3,7 @@ import { isbot } from "isbot";
 import { z } from "zod";
 import { analyticsTable, type AnalyticsAnonEventRow } from "@/lib/analytics/db";
 import { OPTOUT_COOKIE, UUID_RE } from "@/lib/analytics/identity";
+import { isLocalTraffic } from "@/lib/analytics/local";
 import { browserFrom, channelFrom, deviceTypeFrom, osFrom } from "@/lib/analytics/text";
 
 export const runtime = "nodejs";
@@ -26,6 +27,7 @@ const ANON_EVENT_NAMES = [
   "view_item",
   "select_item",
   "add_to_cart",
+  "whatsapp_click",
   "consent_accepted",
   "consent_rejected",
 ] as const;
@@ -74,7 +76,7 @@ export async function POST(request: Request) {
   const ua = h.get("user-agent") ?? "";
 
   // Always 204: a beacon has nobody to read a body.
-  if (optedOut || isPrefetch || isbot(ua)) return new Response(null, { status: 204 });
+  if (optedOut || isPrefetch || isbot(ua) || isLocalTraffic(h.get("host"))) return new Response(null, { status: 204 });
 
   let parsed;
   try {

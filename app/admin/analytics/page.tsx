@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   getAcquisition,
+  getEngagement,
   getFunnel,
   getLive,
   getOverview,
@@ -14,6 +15,7 @@ import {
   type RangeKey,
 } from "@/lib/admin/analytics";
 import { ReachReport } from "@/components/admin/analytics/ReachReport";
+import { EngagementReport } from "@/components/admin/analytics/EngagementReport";
 import { PathsReport } from "@/components/admin/analytics/PathsReport";
 import { RetentionReport } from "@/components/admin/analytics/RetentionReport";
 import { THRESHOLDS, buildInsights, deltaPct, deltaPoints } from "@/lib/analytics/insights";
@@ -64,6 +66,7 @@ export default async function AnalyticsPage({
     reach,
     paths,
     retention,
+    engagement,
   ] = await Promise.all([
     getOverview(range),
     getLive(),
@@ -78,6 +81,7 @@ export default async function AnalyticsPage({
     getReach(range),
     getPaths(range),
     getRetention(range),
+    getEngagement(range),
   ]);
 
   const n = (v: number) => v.toLocaleString(isAr ? "ar-EG" : "en-US");
@@ -209,6 +213,8 @@ export default async function AnalyticsPage({
 
           {/* Right under the KPIs: those count consented visitors only. */}
           <ReachReport reach={reach} isAr={isAr} />
+
+          <EngagementReport data={engagement} isAr={isAr} />
 
           <TrafficSeries series={overview.series} isAr={isAr} />
 

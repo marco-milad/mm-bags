@@ -28,7 +28,12 @@ export type GuideBlock =
   /** A highlighted tip or warning. */
   | { kind: "callout"; text: Bi }
   /** A link into the catalog (or another guide); href has no locale prefix. */
-  | { kind: "cta"; href: string; label: Bi };
+  | { kind: "cta"; href: string; label: Bi }
+  /**
+   * Current prices from the catalogue (all luggage, or one collection). A
+   * guide using it needs a route that renders per request, or it goes stale.
+   */
+  | { kind: "livePrices"; collectionSlug?: string };
 
 export type GuideSection = {
   /** Anchor id — stable, used for the table of contents. */

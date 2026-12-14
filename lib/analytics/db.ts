@@ -26,6 +26,7 @@ export type AnalyticsEventName =
   | "view_item"
   | "select_item"
   | "add_to_cart"
+  | "whatsapp_click"
   // Server-only (migration 0024): written once per order from the
   // order-confirmation page; never accepted from the client.
   | "purchase";
@@ -70,6 +71,7 @@ export type AnalyticsAnonEventRow = {
     | "view_item"
     | "select_item"
     | "add_to_cart"
+    | "whatsapp_click"
     | "consent_accepted"
     | "consent_rejected";
   occurred_at: string;

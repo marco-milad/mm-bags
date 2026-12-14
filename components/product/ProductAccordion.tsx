@@ -9,11 +9,20 @@ import {
 import type { Locale } from "@/lib/i18n-config";
 import type { Product } from "@/lib/supabase/types";
 import { pickLocalized } from "@/lib/i18n/pick";
+import type { LuggageFacts } from "@/lib/product/luggage";
+import {
+  DELIVERY_HOURS_MAX,
+  DELIVERY_HOURS_MIN,
+  FAST_AREA_AR,
+  FAST_AREA_EN,
+  FAST_DELIVERY_HOURS,
+} from "@/lib/shipping/shared";
 import { ProductSpecs } from "@/components/product/ProductSpecs";
 
 export function ProductAccordion({
   product,
   locale,
+  luggage = null,
 }: {
   product: Pick<
     Product,
@@ -32,6 +41,7 @@ export function ProductAccordion({
     | "is_expandable"
   >;
   locale: Locale;
+  luggage?: LuggageFacts | null;
 }) {
   const isAr = locale === "ar";
 
@@ -46,8 +56,8 @@ export function ProductAccordion({
     {
       icon: Truck,
       text: isAr
-        ? "شحن لكل الـ 27 محافظة، وبيوصل خلال 28–36 ساعة من تسليمه لشركة الشحن."
-        : "Ships to all 27 governorates, arriving 28–36 hours after we hand it to the courier.",
+        ? `شحن لكل الـ 27 محافظة: ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، وباقي المحافظات خلال 2–3 أيام من الطلب (${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من تسليمه لشركة الشحن).`
+        : `Ships to all 27 governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from order confirmation, everywhere else 2–3 days from ordering (${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after we hand it to the courier).`,
     },
     {
       icon: Wallet,
@@ -102,7 +112,7 @@ export function ProductAccordion({
               {proseMaterial}
             </p>
           )}
-          <ProductSpecs product={product} locale={locale} />
+          <ProductSpecs product={product} locale={locale} luggage={luggage} />
         </div>
       ),
     },

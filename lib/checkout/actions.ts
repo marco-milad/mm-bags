@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { deductStockBulk } from "@/lib/inventory/deduct-stock";
@@ -11,6 +12,7 @@ import {
   addOwnedOrder,
   orderCookieSecret,
 } from "@/lib/orders/ownership";
+import { notifyNewOrder } from "@/lib/notifications/owner-alert";
 import { hitLimits, requestIp } from "@/lib/security/rate-limit";
 import { normalizePhone, tooManyText } from "@/lib/security/limits";
 import { verifyHuman } from "@/lib/security/turnstile";
@@ -158,13 +160,14 @@ export async function placeOrder(
     };
   }
 
-  // ─── Subscriber coupon (0029) ────────────────────────────────────────
+  // ─── Coupon (0029, 0033) ─────────────────────────────────────────────
   // Checked here so the order is priced with it; actually redeemed (one
-  // atomic UPDATE) right after the order row exists, below.
+  // atomic UPDATE) right after the order row exists, below. A first-order
+  // code must match this order's phone, and that number can't have ordered.
   let coupon: { code: string; percentOff: number } | null = null;
   if (parsed.data.couponCode?.trim()) {
     const code = normalizeCouponCode(parsed.data.couponCode);
-    const found = code ? await findUsableCoupon(code) : null;
+    const found = code ? await findUsableCoupon(code, { phone: checkout.phone }) : null;
     if (!found?.ok) {
       return {
         ok: false,
@@ -366,6 +369,9 @@ export async function placeOrder(
         err instanceof Error ? err.message : err,
       );
     }
+
+    // Tell the owner, once the shopper already has their answer.
+    after(() => notifyNewOrder(order.id));
 
     return { ok: true, orderId: order.id, orderNumber: order.order_number };
   }

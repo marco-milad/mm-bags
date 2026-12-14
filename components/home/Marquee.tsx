@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n-config";
+import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
 
 /**
  * Trust-signal ticker items. Each item pairs an objection the local
@@ -9,17 +10,19 @@ import type { Locale } from "@/lib/i18n-config";
  */
 const PHRASES_AR = [
   "الدفع عند الاستلام أو InstaPay ✓",
-  "توصيل خلال ٢–٣ أيام ✓",
-  "إرجاع ١٤ يوم + ضمان سنة ✓",
-  "٢٧ محافظة ✓",
-  "رد على واتساب خلال ٢٤ ساعة ✓",
+  `${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة ✓`,
+  "باقي المحافظات خلال 2–3 أيام ✓",
+  "إرجاع 14 يوم + ضمان سنة ✓",
+  "27 محافظة ✓",
+  "رد على واتساب خلال 24 ساعة ✓",
 ] as const;
 
 // Every phrase must match checkout and the policies — answer engines quote
 // these strips as facts about the store.
 const PHRASES_EN = [
   "Cash on delivery or InstaPay ✓",
-  "Delivered in 2–3 days ✓",
+  `${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours ✓`,
+  "Rest of Egypt in 2–3 days ✓",
   "14-day returns · 1-year warranty ✓",
   "27 governorates ✓",
   "WhatsApp replies within 24 hours ✓",

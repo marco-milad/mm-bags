@@ -8,7 +8,7 @@
  * ride along automatically; nothing here reads or needs them.
  */
 
-type EventName = "page_view" | "view_item" | "select_item" | "add_to_cart";
+type EventName = "page_view" | "view_item" | "select_item" | "add_to_cart" | "whatsapp_click";
 
 type TrackInput = {
   name: EventName;

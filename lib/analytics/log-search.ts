@@ -11,6 +11,7 @@ import {
   UUID_RE,
   VISITOR_COOKIE,
 } from "@/lib/analytics/identity";
+import { isLocalTraffic } from "@/lib/analytics/local";
 import {
   browserFrom,
   deviceTypeFrom,
@@ -59,7 +60,7 @@ export async function logSearch(input: SearchLogInput): Promise<void> {
     h.get("purpose") === "prefetch" ||
     h.get("x-purpose") === "preview" ||
     (h.get("sec-purpose") ?? "").includes("prefetch");
-  if (isPrefetch || isbot(ua)) return;
+  if (isPrefetch || isbot(ua) || isLocalTraffic(h.get("host"))) return;
 
   const jar = await cookies();
   // The search row is written from the server, so no client-side guard can

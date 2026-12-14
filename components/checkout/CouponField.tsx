@@ -6,19 +6,37 @@ import type { Locale } from "@/lib/i18n-config";
 import { checkCoupon } from "@/lib/coupons/actions";
 import { COUPON_INPUT_MAX, couponRejectionText } from "@/lib/coupons/code";
 
-export type AppliedCoupon = { code: string; percentOff: number };
+export type AppliedCoupon = {
+  code: string;
+  percentOff: number;
+  /** The checkout phone it was accepted for: every code is first-order
+      only, judged by that number. */
+  forPhone: string;
+  /** A first-order code (asked for with a mobile), not a newsletter one. */
+  firstOrder: boolean;
+};
 
 /**
  * "Have a discount code?" on the Review step. The check here is a preview
  * for the totals; placeOrder validates and redeems the code again.
+ *
+ * A shopper whose phone has an approved first-order code gets it as a
+ * one-tap button. Everyone else sees only the field: checkout never
+ * advertises the offer.
  */
 export function CouponField({
   locale,
+  phone,
+  ownCode,
   applied,
   onChange,
   disabled,
 }: {
   locale: Locale;
+  /** The phone on this order; first-order codes only work for their own. */
+  phone: string;
+  /** This phone's approved first-order code, if it has one. */
+  ownCode: string | null;
   applied: AppliedCoupon | null;
   onChange: (c: AppliedCoupon | null) => void;
   disabled?: boolean;
@@ -30,13 +48,13 @@ export function CouponField({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const apply = () => {
-    if (!value.trim()) return;
+  const apply = (code: string) => {
+    if (!code.trim()) return;
     setError(null);
     startTransition(async () => {
-      const r = await checkCoupon(value);
+      const r = await checkCoupon(code, phone);
       if (r.ok) {
-        onChange({ code: r.code, percentOff: r.percentOff });
+        onChange({ code: r.code, percentOff: r.percentOff, forPhone: phone, firstOrder: r.phoneBound });
         setValue("");
       } else {
         setError(couponRejectionText(r.reason, isAr));
@@ -73,6 +91,17 @@ export function CouponField({
         <TicketPercent className="h-4 w-4 text-[var(--color-accent-dark)]" />
         {isAr ? "معاك كود خصم؟" : "Have a discount code?"}
       </label>
+      {ownCode && (
+        <button
+          type="button"
+          onClick={() => apply(ownCode)}
+          disabled={disabled || isPending}
+          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/5 disabled:opacity-50"
+        >
+          {isAr ? "استخدم كودك" : "Use your code"}{" "}
+          <span dir="ltr" className="font-mono">{ownCode}</span>
+        </button>
+      )}
       <div className="mt-2 flex gap-2">
         <input
           id={inputId}
@@ -90,7 +119,7 @@ export function CouponField({
             // Enter applies the code instead of submitting the order.
             if (e.key === "Enter") {
               e.preventDefault();
-              apply();
+              apply(value);
             }
           }}
           disabled={disabled || isPending}
@@ -100,7 +129,7 @@ export function CouponField({
         />
         <button
           type="button"
-          onClick={apply}
+          onClick={() => apply(value)}
           disabled={disabled || isPending || !value.trim()}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-primary)] hover:text-white disabled:opacity-50"
         >

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Clock, Mail, MessageCircle, Share2 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n-config";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { localeAlternates } from "@/lib/seo/site";
 
@@ -66,7 +67,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
           title={isRTL ? "WhatsApp" : "WhatsApp"}
           value={isRTL ? "ابعتلنا رسالة" : "Send us a message"}
           href={waHref}
-          external
+          whatsapp
         />
         <MethodCard
           Icon={Mail}
@@ -154,14 +155,15 @@ function MethodCard({
   title,
   value,
   href,
-  external,
+  whatsapp,
   social,
 }: {
   Icon: typeof Mail;
   title: string;
   value: string;
   href?: string;
-  external?: boolean;
+  /** The store's WhatsApp chat: opens in a new tab and the tap is counted. */
+  whatsapp?: boolean;
   social?: SocialLink[];
 }) {
   // Either a single linked card OR a card with multiple social links.
@@ -202,14 +204,16 @@ function MethodCard({
     );
   }
 
+  if (whatsapp && href) {
+    return (
+      <WhatsAppLink placement="contact" href={href} className={cardCls}>
+        {inner}
+      </WhatsAppLink>
+    );
+  }
+
   return (
-    <a
-      href={href}
-      {...(external
-        ? { target: "_blank", rel: "noopener noreferrer" }
-        : undefined)}
-      className={cardCls}
-    >
+    <a href={href} className={cardCls}>
       {inner}
     </a>
   );

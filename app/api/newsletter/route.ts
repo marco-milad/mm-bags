@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { newsletterSchema } from "@/lib/newsletter-schema";
-import { adminEmail, emailFrom, getResend } from "@/lib/email";
+import { emailFrom, getResend } from "@/lib/email";
+import { sendOwnerAlert } from "@/lib/notifications/owner-alert";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hitLimits, ipFromRequest } from "@/lib/security/rate-limit";
 import { verifyHuman } from "@/lib/security/turnstile";
 import { TURNSTILE_FIELD } from "@/lib/security/turnstile-core";
+import { SITE_URL } from "@/lib/seo/site";
 
 export const runtime = "nodejs";
 
@@ -81,31 +83,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "db_error" }, { status: 500 });
   }
 
-  // 2) Welcome email + admin notification. Both are best-effort: we log any
-  // failure but still return success so the subscriber is treated as
-  // signed up (which they are — they're in the table).
+  // 2) Alert Marco (the subscriber waits for his approval) + welcome email.
+  // Both are best-effort: we log any failure but still return success so the
+  // subscriber is treated as signed up (which they are — in the table).
+  await sendOwnerAlert({
+    subject: "[M.M Bags] مشترك جديد في النشرة",
+    text: `📩 مشترك جديد مستني موافقتك وكود الخصم: ${email}\n${SITE_URL}/admin/newsletter?review=pending`,
+  });
   try {
     const resend = getResend();
     const from = emailFrom();
 
     const { welcomeSubject, welcomeHtml } = buildWelcomeEmail(locale);
 
-    // Fire both in parallel — neither blocks the other and we don't await
-    // them past Promise.allSettled so a single failure isn't fatal.
-    await Promise.allSettled([
-      resend.emails.send({
-        from,
-        to: email,
-        subject: welcomeSubject,
-        html: welcomeHtml,
-      }),
-      resend.emails.send({
-        from,
-        to: adminEmail(),
-        subject: `[M.M Bags] New newsletter subscriber`,
-        html: `<p>مشترك جديد: <strong>${escapeHtml(email)}</strong> (${locale})</p>`,
-      }),
-    ]);
+    const { error } = await resend.emails.send({
+      from,
+      to: email,
+      subject: welcomeSubject,
+      html: welcomeHtml,
+    });
+    if (error) console.warn("[newsletter] welcome email failed:", error.message);
   } catch (err) {
     // Resend not configured, network failure, etc. Subscription is already
     // safe in the DB so we still return success.
@@ -156,13 +153,4 @@ function buildWelcomeEmail(locale: "ar" | "en"): {
       </div>
     `,
   };
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }

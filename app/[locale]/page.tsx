@@ -17,6 +17,7 @@ import { Marquee } from "@/components/home/Marquee";
 import { CollectionsSection } from "@/components/home/CollectionsSection";
 import { FounderMoment } from "@/components/home/FounderMoment";
 import { BestSellersCarousel } from "@/components/home/BestSellersCarousel";
+import { FirstOrderCoupon } from "@/components/coupons/FirstOrderCoupon";
 // MoodBoard / VideosStrip / PromiseSection intentionally NOT imported —
 // unmounted from the homepage during the homepage-polish sprint:
 //   - MoodBoard    → pure editorial mood; no product, no conversion path.
@@ -103,6 +104,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       {bestSellers.length > 0 && (
         <BestSellersCarousel locale={locale} products={bestSellers.map(toCatalogCardProduct)} />
       )}
+
+      <FirstOrderCoupon locale={locale} variant="section" />
 
       <StatsStrip locale={locale} />
 

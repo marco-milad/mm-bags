@@ -24,6 +24,18 @@ export const LIMITS = {
   reviewPerIp: { max: 5, windowSeconds: 60 * 60 },
   /** Coupon look-ups: a shopper tries one or two codes; 10/hour stops guessing. */
   couponPerIp: { max: 10, windowSeconds: 60 * 60 },
+  /** Checkout asking "does this phone have a code?": once per order attempt. */
+  couponLookupPerIp: { max: 40, windowSeconds: 60 * 60 },
+  /** First-order requests from one network (shared NAT, as orderPerIp). */
+  firstOrderPerIp: { max: 8, windowSeconds: 60 * 60 },
+  /** …and for one number per day: asking again just gets the same answer. */
+  firstOrderPerPhone: { max: 5, windowSeconds: 24 * 60 * 60 },
+  /**
+   * Emails to the owner about those requests, all together. Resend's free
+   * plan sends 100 a day, and new-order alerts must never run out because
+   * someone flooded this form; every request is in the dashboard anyway.
+   */
+  couponAlertsPerDay: { max: 40, windowSeconds: 24 * 60 * 60 },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

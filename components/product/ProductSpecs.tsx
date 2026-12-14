@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n-config";
 import type { Product } from "@/lib/supabase/types";
+import type { LuggageFacts } from "@/lib/product/luggage";
+import { dimsText } from "@/lib/product/size-specs";
 
 type SpecsSubset = Pick<
   Product,
@@ -25,7 +27,14 @@ type SpecsSubset = Pick<
   | "capacity_liters"
   | "is_water_resistant"
   | "is_expandable"
->;
+> &
+  Partial<Pick<Product, "material_ar" | "material_en">>;
+
+/** `20" cabin: 55cm × 38cm × 22cm` — the cabin case only, which several
+ *  22/26/30" models carry by mistake. */
+function isCabinOnlyText(dimensions: string | null): boolean {
+  return /^\s*20\s*["”″]\s*cabin/i.test(dimensions ?? "");
+}
 
 export type SpecRow = {
   key: string;
@@ -38,27 +47,42 @@ export type SpecRow = {
  * Returns the populated spec rows for a product, in the order the design
  * system wants them displayed. Use `slice(0, N)` on the card to cap.
  * Skips falsy values so e.g. a soft bag with no wheel never gets a "—".
+ * `luggage` (product page only) corrects the size row and the weight label.
  */
 export function buildSpecRows(
   product: SpecsSubset,
   locale: Locale,
+  luggage: LuggageFacts | null = null,
 ): SpecRow[] {
   const isRTL = locale === "ar";
   const rows: SpecRow[] = [];
 
   if (product.dimensions) {
+    const sizes = luggage?.sizes ?? [];
+    const wrongCabin =
+      isCabinOnlyText(product.dimensions) && sizes.length > 0 && !sizes.some((s) => s.inches === 20);
+    const list = sizes.map((s) => `${s.inches}": ${dimsText(s)}`).join(" · ");
     rows.push({
       key: "dimensions",
       Icon: Ruler,
       label: isRTL ? "الأبعاد" : "Dimensions",
-      value: product.dimensions,
+      value: !wrongCabin
+        ? product.dimensions
+        : isRTL
+          ? `${list} سم (تقريبًا، شاملة العجل)`
+          : `${list} cm (approx., including wheels)`,
     });
   }
   if (product.weight_kg !== null && product.weight_kg !== undefined) {
     rows.push({
       key: "weight",
       Icon: Weight,
-      label: isRTL ? "الوزن" : "Weight",
+      // Next to "packs up to N kg", a bare "weight" on a single suitcase is
+      // easy to misread; a set's figure stays as the admin entered it.
+      label:
+        luggage?.kind === "single"
+          ? isRTL ? "وزن الشنطة فاضية" : "Empty case weight"
+          : isRTL ? "الوزن" : "Weight",
       value: isRTL ? `${product.weight_kg} كجم` : `${product.weight_kg} kg`,
     });
   }
@@ -72,7 +96,10 @@ export function buildSpecRows(
         : `Up to ${product.laptop_inches}″`,
     });
   }
-  if (product.material_type) {
+  // The prose material wins: material_type says "Polycarbonate" on products
+  // whose own copy says silicone, and showing both contradicts itself.
+  const hasProseMaterial = !!(product.material_ar?.trim() || product.material_en?.trim());
+  if (product.material_type && !hasProseMaterial) {
     rows.push({
       key: "material",
       Icon: Layers,
@@ -134,12 +161,14 @@ export function buildSpecRows(
 export function ProductSpecs({
   product,
   locale,
+  luggage = null,
 }: {
   product: SpecsSubset;
   locale: Locale;
+  luggage?: LuggageFacts | null;
 }) {
   const isRTL = locale === "ar";
-  const rows = buildSpecRows(product, locale);
+  const rows = buildSpecRows(product, locale, luggage);
 
   if (rows.length === 0) {
     return (
@@ -184,7 +213,11 @@ export function ProductSpecsChips({
   locale: Locale;
   max?: number;
 }) {
-  const rows = buildSpecRows(product, locale).slice(0, max);
+  // The cabin-only text has no place on a card: it came out as "20×55×38",
+  // and on the 22/26/30" models it isn't their size at all.
+  const rows = buildSpecRows(product, locale)
+    .filter((r) => r.key !== "dimensions" || !isCabinOnlyText(product.dimensions))
+    .slice(0, max);
   if (rows.length === 0) return null;
 
   return (

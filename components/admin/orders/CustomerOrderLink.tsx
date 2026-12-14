@@ -72,11 +72,24 @@ export function CustomerOrderLink({
             rel="noopener noreferrer"
             className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#25D366] px-4 text-xs font-semibold text-white transition hover:opacity-90"
           >
-            <MessageCircle className="h-3.5 w-3.5" />
-            {isAr ? "ابعته للعميل على واتساب" : "Send to customer on WhatsApp"}
+            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              {isAr ? `ابعته لـ ${first || "العميل"} على واتساب` : `Send to ${first || "customer"} on WhatsApp`}
+            </span>
+            {/* The number the chat opens on, so it's clear whose it is. */}
+            <span dir="ltr" className="font-mono font-normal opacity-90">
+              {customerPhone}
+            </span>
           </a>
         )}
       </div>
+      {!waHref && customerPhone && (
+        <p className="mt-2 text-xs text-[var(--color-error)]">
+          {isAr
+            ? `رقم العميل (${customerPhone}) مش رقم موبايل مصري صحيح، فمش هينفع نفتح واتساب.`
+            : `The customer's number (${customerPhone}) isn't a valid Egyptian mobile, so WhatsApp can't open.`}
+        </p>
+      )}
     </section>
   );
 }

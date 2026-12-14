@@ -33,6 +33,8 @@ import { PaymentSelector } from "./PaymentSelector";
 import { OrderReview } from "./OrderReview";
 import { TurnstileWidget, useTurnstile } from "@/components/security/Turnstile";
 import { CouponField, type AppliedCoupon } from "./CouponField";
+import { rememberRequest } from "@/components/coupons/useRequestedCoupon";
+import { myFirstOrderCode } from "@/lib/coupons/actions";
 import type { ShippingZone } from "@/lib/shipping/shared";
 
 const SHIPPING_FIELDS = [
@@ -96,7 +98,7 @@ export function CheckoutFlow({
 
   const [step, setStep] = useState<CheckoutStep>(1);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [appliedCoupon, setCoupon] = useState<AppliedCoupon | null>(null);
   const [isPending, startTransition] = useTransition();
   // Eager: the widget only mounts on the Review step, so the script loads there.
   const human = useTurnstile({ eager: true });
@@ -122,6 +124,29 @@ export function CheckoutFlow({
       paymentMethod: "cod",
     },
   });
+
+  // A code was checked for one number (first order only): going back and
+  // typing another phone takes its discount out of the totals.
+  const phone = form.watch("phone");
+  const coupon = appliedCoupon && appliedCoupon.forPhone !== phone ? null : appliedCoupon;
+
+  // Does this phone have an approved first-order code? Asked as soon as the
+  // phone step is done, so the button is there when the Review step opens.
+  const [ownCode, setOwnCode] = useState<{ phone: string; code: string | null } | null>(null);
+  const phoneDone = step > 1;
+  useEffect(() => {
+    if (!phoneDone) return;
+    let stale = false;
+    myFirstOrderCode(phone).then(
+      (code) => {
+        if (!stale) setOwnCode({ phone, code });
+      },
+      () => {}, // No button then; the code can still be typed.
+    );
+    return () => {
+      stale = true;
+    };
+  }, [phoneDone, phone]);
 
   const isRTL = locale === "ar";
   const Forward = isRTL ? ArrowLeft : ArrowRight;
@@ -215,6 +240,7 @@ export function CheckoutFlow({
         setServerError(checkoutErrorMessage(result.code, locale));
         return;
       }
+      if (coupon?.firstOrder) rememberRequest(false);
       // Order now leaves the cart as it was; only its one line is done.
       if (single) clearBuyNow();
       else clearCart();
@@ -333,6 +359,8 @@ export function CheckoutFlow({
               />
               <CouponField
                 locale={locale}
+                phone={values.phone}
+                ownCode={ownCode?.phone === values.phone ? ownCode.code : null}
                 applied={coupon}
                 onChange={(c) => {
                   setCoupon(c);

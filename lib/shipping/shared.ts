@@ -5,6 +5,9 @@
  * Courier since 2026-11-11: Urgent. One price per area (no weight or size
  * limits), delivery 28–36 hours after the courier picks the order up, and a
  * cash-collection fee on COD orders that we pass on to the customer as-is.
+ *
+ * Since 2026-12-13 there is also a distribution office in Cairo: orders to
+ * Cairo and Giza arrive in under 48 hours from confirmation (owner).
  */
 
 export const COURIER_NAME = "Urgent";
@@ -12,6 +15,32 @@ export const COURIER_NAME = "Urgent";
 /** Delivery window, counted from the courier pickup (orders.shipped_at). */
 export const DELIVERY_HOURS_MIN = 28;
 export const DELIVERY_HOURS_MAX = 36;
+
+/**
+ * Served from the Cairo distribution office: under FAST_DELIVERY_HOURS from
+ * when we confirm the order. Cairo and Giza only (owner, 2026-12-14). To
+ * add a governorate, add its code here and every page follows.
+ */
+export const FAST_DELIVERY_HOURS = 48;
+export const FAST_GOVERNORATES: ReadonlyArray<string> = ["cairo", "giza"];
+export const FAST_AREA_AR = "القاهرة والجيزة";
+export const FAST_AREA_EN = "Cairo and Giza";
+
+export function isFastGovernorate(code: string | null | undefined): boolean {
+  return !!code && FAST_GOVERNORATES.includes(code);
+}
+
+/** The delivery promise for one governorate (checkout, tracking, review). */
+export function deliveryPromise(governorateCode: string | null | undefined, isAr: boolean): string {
+  if (isFastGovernorate(governorateCode)) {
+    return isAr
+      ? `بيوصلك في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب معاك.`
+      : `Arrives in under ${FAST_DELIVERY_HOURS} hours from when we confirm the order with you.`;
+  }
+  return isAr
+    ? `بيوصلك خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من تسليم الطلب لشركة الشحن، بعد ما نأكده معاك.`
+    : `Arrives ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after we hand it to the courier, once we've confirmed it with you.`;
+}
 
 /** The courier's COD collection fee: 30 for up to 1,000, then 5 for every
  *  started 1,000 above that (1,500 → 35, 2,000 → 35, 2,001 → 40). */

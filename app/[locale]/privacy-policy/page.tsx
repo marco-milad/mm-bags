@@ -52,7 +52,7 @@ export default async function PrivacyPolicyPage({
             ? "بياناتك ليك. هنا شرح واضح لكل ما نجمعه، ليه، ومع مين بنشاركه."
             : "Your data is yours. Here's a clear breakdown of what we collect, why, and who we share it with."
         }
-        updated={isAr ? "آخر تحديث: أكتوبر 2026" : "Last updated: October 2026"}
+        updated={isAr ? "آخر تحديث: ديسمبر 2026" : "Last updated: December 2026"}
       />
 
       <div className="mx-auto max-w-3xl space-y-10 px-4 pb-20 md:px-6 md:pb-24">
@@ -103,6 +103,14 @@ export default async function PrivacyPolicyPage({
               {isAr
                 ? "الاسم، رقم التليفون، عنوان الشحن، المنتجات، وتفاصيل الدفع (كارت أو دفع عند الاستلام)."
                 : "Name, phone, shipping address, purchased items, and payment method (card or COD)."}
+            </Bullet>
+            <Bullet isAr={isAr}>
+              <strong>
+                {isAr ? "كود أول طلب: " : "First-order code: "}
+              </strong>
+              {isAr
+                ? "لما تطلب خصم أول طلب، بنحفظ رقم موبايلك عشان نرد عليك على واتساب ونربط الكود بيه، وممكن نفكّرك بيه مرة واحدة قبل ما ينتهي."
+                : "When you ask for the first-order discount, we store your mobile number to reply on WhatsApp and tie the code to it, and may remind you once before it expires."}
             </Bullet>
             <Bullet isAr={isAr}>
               <strong>
@@ -194,8 +202,8 @@ export default async function PrivacyPolicyPage({
             <Bullet isAr={isAr}>
               <strong>Resend</strong>{" "}
               {isAr
-                ? "— لإرسال الإيميلات (تأكيد الاشتراك، كوبونات، إلخ)."
-                : "— sends transactional emails (subscription confirmations, coupons, etc.)."}
+                ? "— لإرسال الإيميلات (تنبيه لينا بطلبك أو بطلب الخصم، تأكيد الاشتراك، كوبونات، إلخ)."
+                : "— sends transactional emails (alerts to us about your order or discount request, subscription confirmations, coupons, etc.)."}
             </Bullet>
             <Bullet isAr={isAr}>
               <strong>Vercel</strong>{" "}

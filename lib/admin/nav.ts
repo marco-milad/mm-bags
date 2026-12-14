@@ -13,6 +13,7 @@ import {
   RotateCcw,
   ShoppingCart,
   Star,
+  TicketPercent,
   Truck,
   Users,
   type LucideIcon,
@@ -113,6 +114,13 @@ export const ADMIN_NAV: ReadonlyArray<AdminNavSection> = [
         label_ar: "الطلبات أونلاين",
         label_en: "Online orders",
         icon: Globe,
+        allowedRoles: ["manager", "admin"],
+      },
+      {
+        href: "/admin/coupons",
+        label_ar: "كوبونات الخصم",
+        label_en: "Coupons",
+        icon: TicketPercent,
         allowedRoles: ["manager", "admin"],
       },
       {

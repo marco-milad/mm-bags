@@ -11,6 +11,7 @@ import {
   UUID_RE,
   VISITOR_COOKIE,
 } from "@/lib/analytics/identity";
+import { isLocalTraffic } from "@/lib/analytics/local";
 import { browserFrom, deviceTypeFrom, osFrom } from "@/lib/analytics/text";
 
 /** Only a confirmation seen this soon after the order counts as "the buyer". */
@@ -50,7 +51,7 @@ export async function logPurchase(input: {
     h.get("purpose") === "prefetch" ||
     h.get("x-purpose") === "preview" ||
     (h.get("sec-purpose") ?? "").includes("prefetch");
-  if (isPrefetch || isbot(ua)) return;
+  if (isPrefetch || isbot(ua) || isLocalTraffic(h.get("host"))) return;
 
   const jar = await cookies();
   if (!trackingAllowed(jar.get(CONSENT_COOKIE)?.value, jar.get(OPTOUT_COOKIE)?.value)) {

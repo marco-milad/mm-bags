@@ -13,6 +13,7 @@ import {
   parseOwnedOrders,
 } from "@/lib/orders/ownership";
 import { formatPriceEGP } from "@/lib/utils";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import { InstapayInstructions } from "@/components/order/InstapayInstructions";
 import { instapayExpirationBusinessHours } from "@/lib/orders/instapay-expiry";
 import { logPurchase } from "@/lib/analytics/log-purchase";
@@ -394,15 +395,14 @@ export default async function OrderConfirmationPage({
             <Package className="h-4 w-4" />
             {locale === "ar" ? "تتبع الطلب" : "Track order"}
           </Link>
-          <a
+          <WhatsAppLink
+            placement="order"
             href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--color-border)] px-6 py-3 text-sm font-medium text-[var(--color-text)] transition hover:border-[var(--color-accent)]"
           >
             <MessageCircle className="h-4 w-4" />
             {locale === "ar" ? "كلمنا على واتساب" : "Message us on WhatsApp"}
-          </a>
+          </WhatsAppLink>
           <Link
             href={`/${locale}/catalog`}
             className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm text-[var(--color-text-secondary)] transition hover:text-[var(--color-text)]"

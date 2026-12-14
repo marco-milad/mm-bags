@@ -10,6 +10,7 @@ import {
   VISITOR_COOKIE,
   UUID_RE,
 } from "@/lib/analytics/identity";
+import { isLocalTraffic } from "@/lib/analytics/local";
 import {
   browserFrom,
   channelFrom,
@@ -29,7 +30,7 @@ const MAX_BATCH = 20;
  * result_ids, and a client-sent count can be forged. It is written where the
  * query actually executes.
  */
-const CLIENT_EVENT_NAMES = ["page_view", "view_item", "select_item", "add_to_cart"] as const;
+const CLIENT_EVENT_NAMES = ["page_view", "view_item", "select_item", "add_to_cart", "whatsapp_click"] as const;
 
 const eventSchema = z
   .object({
@@ -87,6 +88,7 @@ export async function POST(request: Request) {
   if (
     !allowed ||
     isPrefetch ||
+    isLocalTraffic(h.get("host")) ||
     isbot(h.get("user-agent") ?? "") ||
     !visitorId ||
     !UUID_RE.test(visitorId) ||

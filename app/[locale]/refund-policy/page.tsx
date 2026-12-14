@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n-config";
 import { localeAlternates } from "@/lib/seo/site";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import {
   Body,
   Bullet,
@@ -131,14 +132,13 @@ export default async function RefundPolicyPage({
               {isAr ? (
                 <>
                   ابعتلنا على{" "}
-                  <a
+                  <WhatsAppLink
+                    placement="policy"
                     href="https://wa.me/201229749608"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="text-[var(--color-accent-dark)] underline-offset-4 hover:underline"
                   >
                     WhatsApp
-                  </a>{" "}
+                  </WhatsAppLink>{" "}
                   أو من خلال{" "}
                   <Link
                     href={`/${locale}/contact`}
@@ -151,14 +151,13 @@ export default async function RefundPolicyPage({
               ) : (
                 <>
                   Message us on{" "}
-                  <a
+                  <WhatsAppLink
+                    placement="policy"
                     href="https://wa.me/201229749608"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="text-[var(--color-accent-dark)] underline-offset-4 hover:underline"
                   >
                     WhatsApp
-                  </a>{" "}
+                  </WhatsAppLink>{" "}
                   or use our{" "}
                   <Link
                     href={`/${locale}/contact`}

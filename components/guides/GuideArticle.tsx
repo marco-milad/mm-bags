@@ -2,7 +2,9 @@ import Link from "next/link";
 import { SITE_FOUNDER } from "@/lib/seo/site";
 import { formatGuideDate, type Guide } from "@/lib/guides";
 import type { Bi, Cell, GuideBlock } from "@/lib/guides/types";
+import { LuggagePriceTable } from "@/components/catalog/LuggagePriceTable";
 import { Body, Bullet, RelatedLinks, Section } from "@/components/policy/PolicyComponents";
+import { LivePriceLine } from "./LivePriceLine";
 
 /**
  * Renders a buying guide from data (lib/guides). Server component: every
@@ -12,6 +14,7 @@ import { Body, Bullet, RelatedLinks, Section } from "@/components/policy/PolicyC
 export function GuideArticle({ guide, locale }: { guide: Guide; locale: "ar" | "en" }) {
   const isAr = locale === "ar";
   const t = (b: Bi) => (isAr ? b.ar : b.en);
+  const hasLivePrices = guide.sections.some((s) => s.blocks.some((b) => b.kind === "livePrices"));
 
   return (
     <article className="bg-[var(--color-bg)]" dir={isAr ? "rtl" : "ltr"}>
@@ -46,6 +49,7 @@ export function GuideArticle({ guide, locale }: { guide: Guide; locale: "ar" | "
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[var(--color-accent-dark)]">
             {isAr ? "الخلاصة" : "In short"}
           </p>
+          {hasLivePrices && <LivePriceLine locale={locale} />}
           <p className="mt-2 text-[15px] leading-7 text-[var(--color-text)]">{t(guide.summary)}</p>
         </div>
 
@@ -172,6 +176,8 @@ function GuideBlockView({ block, locale }: { block: GuideBlock; locale: "ar" | "
           <span aria-hidden className="ms-2">{isAr ? "←" : "→"}</span>
         </Link>
       );
+    case "livePrices":
+      return <LuggagePriceTable locale={locale} collectionSlug={block.collectionSlug} />;
     case "table":
       return (
         <figure className="space-y-2">

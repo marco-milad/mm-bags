@@ -8,9 +8,18 @@ import {
   COD_FEE_STEP,
   DELIVERY_HOURS_MAX,
   DELIVERY_HOURS_MIN,
+  FAST_AREA_EN,
+  FAST_DELIVERY_HOURS,
   feeRange,
 } from "@/lib/shipping/shared";
 import { GUIDES } from "@/lib/guides";
+import { SIZES } from "@/lib/guides/sizes";
+import {
+  AIRLINE_MAX_BAG_KG,
+  CHECKED_LINEAR_CM,
+  COMMON_ALLOWANCE_KG,
+  sizeSentence,
+} from "@/lib/product/size-specs";
 
 // Regenerated hourly: collections and their "from" prices come from the DB.
 export const revalidate = 3600;
@@ -46,13 +55,21 @@ export async function GET() {
 ## Key facts
 - Egyptian bag store founded in 1998 in Tama, Sohag; run today by Marco Milad.
 - Two physical branches in Tama, Sohag: Shohada Street and Al-Ozraa Street, open daily 11 AM – 10 PM.
-- Online store ships to all 27 Egyptian governorates. Each order is confirmed with the customer (within 24 hours), then delivered ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after it is handed to the courier.
+- Online store ships to all 27 Egyptian governorates. Each order is confirmed with the customer first (within 24 hours).
+- Delivery time: under ${FAST_DELIVERY_HOURS} hours from confirmation in ${FAST_AREA_EN}; 2–3 days from ordering everywhere else (${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after it is handed to the courier).
+- A distribution office in Cairo speeds up delivery. It handles shipping only: it is not a shop or a branch to visit.
 - Shipping: ${shippingLine}; free on orders from EGP ${FREE_SHIPPING_THRESHOLD.toLocaleString("en-US")}.
 - Payment: cash on delivery (the courier's collection fee: EGP ${COD_FEE_BASE} up to EGP ${COD_FEE_BAND.toLocaleString("en-US")}, plus EGP ${COD_FEE_STEP} per further EGP ${COD_FEE_BAND.toLocaleString("en-US")}) or InstaPay transfer with no fee. No card payments or instalments.
 - Returns: 14 days from delivery, unused with invoice; the customer pays return shipping (the same as the shipping price for their area) on a change of mind, the store pays for manufacturing defects.
 - Warranty: one year against manufacturing defects (wheels, handles, zippers, shell).
 - Contact: WhatsApp ${phone}. Instagram/Facebook/TikTok: @mmbags.eg.
 - Website languages: Arabic (default) and English.
+
+## Suitcase sizes (مقاسات شنط السفر)
+How much each size holds (بتشيل كام كيلو). All figures are approximate; dimensions are height × width × depth.
+${SIZES.map((s) => `- ${s.inches}-inch (شنطة ${s.inches} بوصة، ${s.nameAr}): ${sizeSentence(s, false)}`).join("\n")}
+- Airline limits: many tickets allow ${COMMON_ALLOWANCE_KG} kg per checked bag, and a single bag is usually capped at ${AIRLINE_MAX_BAG_KG} kg and ${CHECKED_LINEAR_CM} cm (height + width + depth). Both weights include the empty case.
+- Common set sizes: 20/24/28 (the 20-inch is the cabin case) and 22/26/30 (one step bigger in every piece).
 
 ## Collections
 ${collectionLines || "- See the catalog."}

@@ -115,6 +115,7 @@ export default async function StaffPage() {
                     isAr ? "ar-EG" : "en-US",
                     {
                       dateStyle: "medium",
+                      timeZone: "Africa/Cairo",
                     },
                   )}
                 </td>

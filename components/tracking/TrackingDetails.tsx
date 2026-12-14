@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { Bell, Calendar, MessageCircle, Package, Truck } from "lucide-react";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
+import { EG_GOVERNORATES } from "@/lib/checkout/governorates";
 import type { Locale } from "@/lib/i18n-config";
 import type { TrackingResult } from "@/lib/tracking/schema";
 import { cn, formatPriceEGP } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
-import { DELIVERY_HOURS_MAX, DELIVERY_HOURS_MIN } from "@/lib/shipping/shared";
+import { deliveryPromise } from "@/lib/shipping/shared";
 import { TrackingTimeline } from "./TrackingTimeline";
 
 export function TrackingDetails({
@@ -35,6 +37,11 @@ export function TrackingDetails({
     : null;
   // Before the courier has it, say when the clock starts instead of a date.
   const notShippedYet = ["pending", "confirmed", "processing"].includes(tracking.status);
+  // The tracking view carries the governorate's name, not its code. An unknown
+  // name gets the general (slower) promise.
+  const governorateCode = EG_GOVERNORATES.find(
+    (g) => g.name_ar === tracking.governorate || g.code === tracking.governorate,
+  )?.code;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -57,8 +64,8 @@ export function TrackingDetails({
             <p className="mt-4 flex items-start gap-2 rounded-lg bg-[var(--color-surface)] px-3 py-2.5 text-xs text-[var(--color-text-secondary)]">
               <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden />
               {locale === "ar"
-                ? `أول ما نسلّم طلبك لشركة الشحن، بيوصلك خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة، وهيظهرلك هنا التاريخ المتوقع.`
-                : `Once we hand your order to the courier it arrives within ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours; the expected date will show here.`}
+                ? `${deliveryPromise(governorateCode, true)} أول ما يطلع مع المندوب هيظهرلك هنا التاريخ المتوقع.`
+                : `${deliveryPromise(governorateCode, false)} The expected date will show here once it's with the courier.`}
             </p>
           )}
         </Card>
@@ -195,15 +202,14 @@ export function TrackingDetails({
           orderNumber={tracking.orderNumber}
         />
 
-        <a
+        <WhatsAppLink
+          placement="tracking"
           href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
         >
           <MessageCircle className="h-4 w-4" />
           {locale === "ar" ? "كلمنا على واتساب" : "Message us on WhatsApp"}
-        </a>
+        </WhatsAppLink>
       </aside>
     </div>
   );
@@ -226,10 +232,9 @@ function WhatsAppUpdatesCard({
   );
 
   return (
-    <a
+    <WhatsAppLink
+      placement="tracking"
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
       className="group flex items-start gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 transition hover:border-[#25D366] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
     >
       <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]" />
@@ -249,7 +254,7 @@ function WhatsAppUpdatesCard({
           {locale === "ar" ? "ابعت رسالة" : "Send a message"}
         </span>
       </span>
-    </a>
+    </WhatsAppLink>
   );
 }
 

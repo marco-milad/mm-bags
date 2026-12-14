@@ -321,6 +321,42 @@ export async function getRetention(range: RangeKey = "30d"): Promise<Retention> 
   };
 }
 
+// ─── AI assistants + WhatsApp (migration 0033) ──────────────────────
+
+export type Engagement = {
+  /** All visits in the window: consented sessions + anonymous tabs. */
+  visits: number;
+  waClicks: number;
+  waVisits: number;
+  waPlacements: { placement: string; clicks: number }[];
+  waProducts: { slug: string; name_ar: string; name_en: string; clicks: number }[];
+  waChannels: { channel: string; visits: number }[];
+  /** Visits per assistant host, and how many of them went on to… */
+  aiSources: {
+    source: string;
+    visits: number;
+    viewed: number;
+    carted: number;
+    chatted: number;
+    purchased: number;
+  }[];
+  aiPages: { page: string; visits: number }[];
+};
+
+const EMPTY_ENGAGEMENT: Engagement = {
+  visits: 0,
+  waClicks: 0,
+  waVisits: 0,
+  waPlacements: [],
+  waProducts: [],
+  waChannels: [],
+  aiSources: [],
+  aiPages: [],
+};
+
+export const getEngagement = (range: RangeKey = "30d") =>
+  rangeRpc("analytics_engagement", range, { p_limit: 8 }, EMPTY_ENGAGEMENT);
+
 export async function getFunnel(range: RangeKey = "30d"): Promise<Funnel> {
   await requireAdmin();
   const { from, to } = rangeToDates(range);

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@/lib/i18n-config";
 import type { ProductWithVariants } from "@/lib/catalog-shared";
+import type { LuggageFacts } from "@/lib/product/luggage";
 import { ProductGallery } from "./ProductGallery";
 import { ProductActions } from "./ProductActions";
 import { ProductAccordion } from "./ProductAccordion";
@@ -51,6 +52,8 @@ export function ProductDetailLayout({
   whatsappNumber,
   header,
   initialVariantId = null,
+  luggage = null,
+  afterActions,
 }: {
   product: ProductWithVariants;
   /** Slug of the product's parent collection (joined from the
@@ -66,6 +69,10 @@ export function ProductDetailLayout({
   header: React.ReactNode;
   /** From ?variant= — the buy box opens on this colour/size. */
   initialVariantId?: string | null;
+  /** Suitcase sizes and set pieces (luggageFacts); null for other products. */
+  luggage?: LuggageFacts | null;
+  /** Slot between the buy box and the accordion (the first-order coupon). */
+  afterActions?: React.ReactNode;
 }) {
   const useCompactLayout =
     collectionSlug !== null && COMPACT_COLLECTION_SLUGS.has(collectionSlug);
@@ -127,9 +134,12 @@ export function ProductDetailLayout({
           onColorHover={setHoveredColor}
           compact={useCompactLayout}
           initialVariantId={initialVariantId}
+          luggage={luggage}
         />
 
-        <ProductAccordion product={product} locale={locale} />
+        {afterActions}
+
+        <ProductAccordion product={product} locale={locale} luggage={luggage} />
       </div>
     </div>
   );

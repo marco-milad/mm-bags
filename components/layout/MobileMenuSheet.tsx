@@ -15,6 +15,7 @@ import {
   User,
   Tag,
 } from "lucide-react";
+import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import type { Locale } from "@/lib/i18n-config";
 import { defaultLocale, locales } from "@/lib/i18n-config";
 import type { TopLevelCategory } from "@/lib/queries/categories";
@@ -226,15 +227,14 @@ export function MobileMenuSheet({
                   <MessageCircle className="h-5 w-5 text-[var(--color-text-secondary)]" />
                   {labels.contact}
                 </Link>
-                <a
+                <WhatsAppLink
+                  placement="menu"
                   href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-[var(--color-text)] transition hover:bg-[var(--color-surface)]"
                 >
                   <MessageCircle className="h-5 w-5 text-[var(--color-text-secondary)]" />
                   WhatsApp
-                </a>
+                </WhatsAppLink>
 
                 <Link
                   href={swappedPath}
