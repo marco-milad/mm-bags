@@ -9,6 +9,7 @@
  * lib/shipping/shared.ts; don't type either here.
  */
 import { ALL_CM, ALL_KG, ALL_TRIPS, spec } from "@/lib/guides/sizes";
+import { FREE_SHIPPING_FROM } from "@/lib/checkout/schema";
 import {
   AIRLINE_MAX_BAG_KG,
   CHECKED_LINEAR_CM,
@@ -72,8 +73,8 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     category: "shipping",
     qAr: "الشحن بكام؟",
     qEn: "How much is shipping?",
-    aAr: "سعر الشحن حسب منطقتك، وبيظهرلك في صفحة الدفع أول ما تختار المحافظة، وكل الأسعار موجودة في صفحة سياسة الشحن. والشحن مجاني للطلبات من LE 4,000.",
-    aEn: "Shipping is priced by area: you see it at checkout as soon as you pick your governorate, and every price is on the shipping policy page. Orders from LE 4,000 ship free.",
+    aAr: `سعر الشحن حسب منطقتك، وبيظهرلك في صفحة الدفع أول ما تختار المحافظة، وكل الأسعار موجودة في صفحة سياسة الشحن. والشحن مجاني للطلبات من ${FREE_SHIPPING_FROM} ج.م.`,
+    aEn: `Shipping is priced by area: you see it at checkout as soon as you pick your governorate, and every price is on the shipping policy page. Orders from LE ${FREE_SHIPPING_FROM} ship free.`,
   },
   {
     category: "shipping",

@@ -6,7 +6,7 @@ import {
   generateCouponCode,
   normalizeCouponCode,
 } from "@/lib/coupons/code";
-import { calcTotals } from "@/lib/checkout/schema";
+import { FREE_SHIPPING_THRESHOLD, calcTotals } from "@/lib/checkout/schema";
 
 describe("generateCouponCode", () => {
   it("makes MM- + 6 unambiguous characters", () => {
@@ -58,7 +58,7 @@ describe("couponExpiry", () => {
 });
 
 describe("calcTotals with a coupon", () => {
-  const items = [{ qty: 1, unitPrice: 3900 }, { qty: 2, unitPrice: 50 }]; // 4000
+  const items = [{ qty: 1, unitPrice: 4900 }, { qty: 2, unitPrice: 50 }]; // 5000
 
   it("takes 10% off the products only, keeps the area shipping and COD fee", () => {
     const t = calcTotals([{ qty: 1, unitPrice: 899 }], "cod", 10, 155);
@@ -67,15 +67,21 @@ describe("calcTotals with a coupon", () => {
 
   it("keeps free shipping when the coupon takes the total under the threshold", () => {
     const t = calcTotals(items, "instapay", 10, 155);
-    expect(t.subtotal).toBe(4000);
-    expect(t.discount).toBe(400);
+    expect(t.subtotal).toBe(5000);
+    expect(t.discount).toBe(500);
     expect(t.shippingFee).toBe(0);
-    expect(t.total).toBe(3600);
+    expect(t.total).toBe(4500);
   });
 
   it("is unchanged without a coupon", () => {
-    // 4,000 collected → 30 + 3×5 = 45, which pushes it to 4,045 → 50.
-    expect(calcTotals(items, "cod", 0, 155)).toMatchObject({ subtotal: 4000, discount: 0, shippingFee: 0, codFee: 50, total: 4050 });
+    // 5,000 collected → 30 + 4×5 = 50, which pushes it to 5,050 → 55.
+    expect(calcTotals(items, "cod", 0, 155)).toMatchObject({ subtotal: 5000, discount: 0, shippingFee: 0, codFee: 55, total: 5055 });
+  });
+
+  it("charges shipping just under the threshold (owner: free from 5,000)", () => {
+    expect(FREE_SHIPPING_THRESHOLD).toBe(5000);
+    const t = calcTotals([{ qty: 1, unitPrice: 4999 }], "instapay", 0, 155);
+    expect(t).toMatchObject({ freeShipping: false, shippingFee: 155, total: 4999 + 155 });
   });
 });
 

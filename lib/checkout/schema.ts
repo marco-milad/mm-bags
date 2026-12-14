@@ -4,8 +4,11 @@ import { effectiveWebPrice } from "@/lib/catalog-shared";
 import { COUPON_INPUT_MAX, couponDiscount } from "@/lib/coupons/code";
 import { codFeeFor } from "@/lib/shipping/shared";
 
-/** Orders with products worth this much or more ship free (owner, 2026-11-11). */
-export const FREE_SHIPPING_THRESHOLD = 4000;
+/** Orders with products worth this much or more ship free (owner: 4,000 on
+ *  2026-11-11, 5,000 since 2026-12-14). Every page's copy reads it from here. */
+export const FREE_SHIPPING_THRESHOLD = 5000;
+/** "5,000", as the copy writes it. */
+export const FREE_SHIPPING_FROM = FREE_SHIPPING_THRESHOLD.toLocaleString("en-US");
 
 /** Max units of a single variant per cart line (mirrors the cart store's
  *  MAX_QTY). Centralized so the Zod schema and the server-side validator

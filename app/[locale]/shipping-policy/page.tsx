@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n-config";
 import { localeAlternates } from "@/lib/seo/site";
 import { EG_GOVERNORATES } from "@/lib/checkout/governorates";
+import { FREE_SHIPPING_FROM } from "@/lib/checkout/schema";
 import { getActiveShippingZones } from "@/lib/shipping/zones";
 import {
   COD_FEE_BAND,
@@ -43,8 +44,8 @@ export async function generateMetadata({
       ? "سياسة الشحن والتوصيل | M.M Bags"
       : "Shipping & Delivery Policy | M.M Bags",
     description: isAr
-      ? `M.M Bags بتشحن لكل 27 محافظة: ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، والباقي خلال 2–3 أيام. أسعار الشحن لكل منطقة، ومجاني من 4,000 ج.م.`
-      : `M.M Bags ships to all 27 Egyptian governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from confirmation, the rest in 2–3 days. Shipping prices for every area, free from LE 4,000.`,
+      ? `M.M Bags بتشحن لكل 27 محافظة: ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، والباقي خلال 2–3 أيام. أسعار الشحن لكل منطقة، ومجاني من ${FREE_SHIPPING_FROM} ج.م.`
+      : `M.M Bags ships to all 27 Egyptian governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from confirmation, the rest in 2–3 days. Shipping prices for every area, free from LE ${FREE_SHIPPING_FROM}.`,
     alternates: localeAlternates("/shipping-policy", locale),
   };
 }
@@ -91,8 +92,8 @@ export default async function ShippingPolicyPage({
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
-                ? "سعر الشحن حسب منطقتك (الجدول تحت)، ومجاني لأي طلب من 4,000 ج.م."
-                : "Shipping is priced by area (table below), and free on every order from LE 4,000."}
+                ? `سعر الشحن حسب منطقتك (الجدول تحت)، ومجاني لأي طلب من ${FREE_SHIPPING_FROM} ج.م.`
+                : `Shipping is priced by area (table below), and free on every order from LE ${FREE_SHIPPING_FROM}.`}
             </Bullet>
           </ul>
         </Section>
@@ -126,8 +127,8 @@ export default async function ShippingPolicyPage({
         <Section title={isAr ? "أسعار الشحن" : "Shipping prices"}>
           <Body isAr={isAr}>
             {isAr
-              ? "سعر الشحن ثابت لكل منطقة مهما كان وزن أو حجم الطلب، وبيظهرلك في صفحة الدفع أول ما تختار محافظتك. الطلبات اللي منتجاتها من 4,000 ج.م وأكتر شحنها مجاني."
-              : "Each area has one shipping price whatever the order's size or weight, shown at checkout as soon as you pick your governorate. Orders with products worth LE 4,000 or more ship free."}
+              ? `سعر الشحن ثابت لكل منطقة مهما كان وزن أو حجم الطلب، وبيظهرلك في صفحة الدفع أول ما تختار محافظتك. الطلبات اللي منتجاتها من ${FREE_SHIPPING_FROM} ج.م وأكتر شحنها مجاني.`
+              : `Each area has one shipping price whatever the order's size or weight, shown at checkout as soon as you pick your governorate. Orders with products worth LE ${FREE_SHIPPING_FROM} or more ship free.`}
           </Body>
           {zones.length > 0 && (
             <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">

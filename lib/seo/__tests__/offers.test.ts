@@ -74,8 +74,9 @@ describe("shippingDetails", () => {
     expect(regions(d[1])).toEqual(["EG-C", "EG-GZ"]);
   });
 
-  it("is free nationwide from 4,000, like checkout", () => {
-    const d = shippingDetails(4000, zones)!;
+  it("is free nationwide from 5,000, like checkout", () => {
+    expect(shippingDetails(4999, zones)!.map(rate)).toEqual([135, 155]);
+    const d = shippingDetails(5000, zones)!;
     expect(d).toHaveLength(1);
     expect(rate(d[0])).toBe(0);
     expect(regions(d[0])).toBeUndefined();

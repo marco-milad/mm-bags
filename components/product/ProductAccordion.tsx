@@ -7,6 +7,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n-config";
+import { FREE_SHIPPING_FROM } from "@/lib/checkout/schema";
 import type { Product } from "@/lib/supabase/types";
 import { pickLocalized } from "@/lib/i18n/pick";
 import type { LuggageFacts } from "@/lib/product/luggage";
@@ -62,8 +63,8 @@ export function ProductAccordion({
     {
       icon: Wallet,
       text: isAr
-        ? "سعر الشحن حسب منطقتك ويظهر في صفحة الدفع، ومجاني للطلبات من 4,000 جنيه."
-        : "Shipping is priced by area at checkout, and free on orders from EGP 4,000.",
+        ? `سعر الشحن حسب منطقتك ويظهر في صفحة الدفع، ومجاني للطلبات من ${FREE_SHIPPING_FROM} جنيه.`
+        : `Shipping is priced by area at checkout, and free on orders from EGP ${FREE_SHIPPING_FROM}.`,
     },
     {
       icon: RefreshCcw,

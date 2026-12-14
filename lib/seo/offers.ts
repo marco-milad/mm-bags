@@ -8,7 +8,7 @@
  * used the product price and showed 1150 on a page selling at 1,999).
  *
  * Shipping mirrors checkout: the courier's price per area (shipping_zones,
- * 0032), free from 4,000; delivered 28–36 h after pickup. Returns mirror the
+ * 0032), free from FREE_SHIPPING_THRESHOLD; delivered 28–36 h after pickup. Returns mirror the
  * refund policy page: 14 days, buyer pays return shipping on change of mind
  * (free for defects).
  */

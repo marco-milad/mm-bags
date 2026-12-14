@@ -5,10 +5,15 @@ import {
   DESKTOP, QA_PHONE, qaPhone, clickByText, createQaProduct, db, deleteOrder, deleteQaProduct, env,
   newPage, overflowPx, pickShippingArea, placeOrderUI, reporter, sessionCookies, sleep, variantStock,
 } from "./lib.mjs";
+import path from "node:path";
 
 const SLUG = "zz-qa-orders";
 const RACE_SLUG = "zz-qa-race";
 const CART_SLUG = "zz-qa-orders-cart";
+const SHOTS = process.env.E2E_SHOTS_DIR || "";
+const shot = async (page, name) => {
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
+};
 
 export async function run(browser, base) {
   const r = reporter("orders");
@@ -115,7 +120,10 @@ export async function run(browser, base) {
         const row = [...document.querySelectorAll("tr")].find((x) => x.textContent.includes(num))?.textContent ?? "";
         return { banner, row };
       }, o.order_number);
-      r.check("admin flags a pending order 20h+ old as late", lateText.banner.includes(o.order_number) && lateText.row.includes("متأخر"), lateText.banner.slice(0, 80));
+      const lateOk = lateText.banner.includes(o.order_number) && lateText.row.includes("متأخر");
+      if (!lateOk) await shot(page, "admin-late-missing");
+      const before = (await db.from("orders").select("status").eq("id", orderId).single()).data?.status;
+      r.check("admin flags a pending order 20h+ old as late", lateOk, `status=${before} banner=${lateText.banner.slice(0, 60)} row=${lateText.row.slice(0, 60)}`);
       await db.from("orders").update({ created_at: realCreated }).eq("id", orderId);
       await page.goto(`${base}/admin/orders`, { waitUntil: "networkidle2", timeout: 120000 });
       await sleep(2000);
@@ -129,7 +137,7 @@ export async function run(browser, base) {
       }, o.order_number);
       await sleep(6000);
       const { data: oc } = await db.from("orders").select("status").eq("id", orderId).single();
-      r.check("admin cancel asks for confirmation", changed && dialog.includes("إلغاء الطلب"), dialog.slice(0, 50));
+      r.check("admin cancel asks for confirmation", changed && dialog.includes("إلغاء الطلب"), `changed=${changed} dialog=${dialog.slice(0, 40)}`);
       r.check("cancelled order puts its stock back", oc.status === "cancelled" && (await variantStock(qa.variantId)) === 10, `status=${oc.status}`);
       const { data: again } = await db.rpc("cancel_order_with_restock", { p_order_id: orderId });
       r.check("cancelling twice restocks nothing more", again?.[0]?.was_cancelled === false && (await variantStock(qa.variantId)) === 10);

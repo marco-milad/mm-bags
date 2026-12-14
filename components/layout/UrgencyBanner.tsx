@@ -3,6 +3,8 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n-config";
+import { FREE_SHIPPING_FROM } from "@/lib/checkout/schema";
+import { toArabicDigits } from "@/lib/product/digits";
 
 const STORAGE_KEY = "mm-urgency-dismissed";
 
@@ -60,8 +62,8 @@ export function UrgencyBanner({ locale }: { locale: Locale }) {
   // 12.5px centered, three trust devices separated by middots.
   const items =
     locale === "ar"
-      ? ["شحن مجاني على الطلبات فوق ٤٬٠٠٠ ج.م.", "الدفع عند الاستلام", "بنشحن لكل ٢٧ محافظة"]
-      : ["Free shipping over LE 4,000", "Cash on delivery", "Ships to all 27 governorates"];
+      ? [`شحن مجاني على الطلبات فوق ${toArabicDigits(FREE_SHIPPING_FROM)} ج.م.`, "الدفع عند الاستلام", "بنشحن لكل ٢٧ محافظة"]
+      : [`Free shipping over LE ${FREE_SHIPPING_FROM}`, "Cash on delivery", "Ships to all 27 governorates"];
 
   return (
     <div

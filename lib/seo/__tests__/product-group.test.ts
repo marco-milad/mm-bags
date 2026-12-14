@@ -30,7 +30,7 @@ describe("productSchema", () => {
   describe("with 2+ variants → ProductGroup (no AggregateOffer)", () => {
     const variants = [
       { id: "v-small-pink", sku: "PL-20", color_hex: "#f0a", color_en: "Pink", size_inches: 20, price_override: 1999, stock_qty: 3 },
-      { id: "v-large-pink", sku: "PL-28", color_hex: "#f0a", color_en: "Pink", size_inches: 28, price_override: 4200, stock_qty: 0 },
+      { id: "v-large-pink", sku: "PL-28", color_hex: "#f0a", color_en: "Pink", size_inches: 28, price_override: 5200, stock_qty: 0 },
       { id: "v-small-blue", sku: null, color_hex: "#00f", color_en: "Blue", size_inches: 20, price_override: null, stock_qty: 1 },
     ];
     const s = productSchema({ ...base, variants, averageRating: 4.5, reviewCount: 2 });
@@ -69,7 +69,7 @@ describe("productSchema", () => {
         for (const r of (o.shippingDetails as Node[]) ?? []) expect(ids.has(r["@id"])).toBe(true);
         expect(ids.has((o.hasMerchantReturnPolicy as Node)["@id"])).toBe(true);
       }
-      // 4,200 ≥ free-shipping threshold → only the free node; others → area tiers.
+      // 5,200 ≥ free-shipping threshold (5,000) → only the free node; others → area tiers.
       expect((offer(1).shippingDetails as Node[]).map((r) => r["@id"])).toEqual([`${group.url}#shipping-free`]);
       expect((offer(0).shippingDetails as Node[])).toHaveLength(2);
     });
