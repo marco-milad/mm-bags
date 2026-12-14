@@ -10,9 +10,8 @@ import type { OrderStatus } from "@/lib/supabase/types";
 /**
  * Inline status dropdown for each row of /admin/orders. We don't use
  * a save button — picking a new value POSTs the server action and
- * the row revalidates. Side effect: changing to "delivered" also
- * fires the post-delivery WhatsApp prompt (handled inside the
- * action).
+ * the row revalidates. After "delivered", the order page offers a
+ * WhatsApp button to ask the customer for a review.
  */
 export function StatusDropdown({
   orderId,
@@ -29,14 +28,13 @@ export function StatusDropdown({
   function onChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const next = e.target.value as OrderStatus;
     if (next === current) return;
-    // Confirm on the only transition that fires a paid WhatsApp send
-    // to the customer.
+    // Delivered is final (it can't be cancelled any more): confirm it.
     if (
       next === "delivered" &&
       !window.confirm(
         isAr
-          ? "تأكيد تسليم الطلب؟ هيتبعت طلب تقييم على واتساب للعميل."
-          : "Mark this order delivered? A WhatsApp review request will be sent to the customer.",
+          ? "تأكيد تسليم الطلب؟ بعدها هتلاقي في صفحة الطلب زرار تبعت بيه للعميل طلب تقييم على واتساب."
+          : "Mark this order delivered? The order page will then have a button to ask the customer for a review on WhatsApp.",
       )
     ) {
       e.target.value = current;

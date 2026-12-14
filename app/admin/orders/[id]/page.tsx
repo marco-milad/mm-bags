@@ -35,7 +35,9 @@ import { cn, formatPriceEGP } from "@/lib/utils";
 import { CustomerOrderLink } from "@/components/admin/orders/CustomerOrderLink";
 import { LateBadge, TimeLeft } from "@/components/admin/orders/LateConfirmation";
 import { awaitingConfirmation, lateOrderIds } from "@/lib/orders/confirm-window";
-import { orderLinkPath } from "@/lib/orders/share";
+import { customerWhatsappHref, orderLinkPath } from "@/lib/orders/share";
+import { buildPostDeliveryMessage } from "@/lib/reviews/post-delivery";
+import { ReviewRequestLink } from "@/components/admin/orders/ReviewRequestLink";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +85,19 @@ export default async function OrderDetailPage({
   const customerLink = order.view_token
     ? `${SITE_URL.replace(/\/+$/, "")}${orderLinkPath("ar", order.view_token)}`
     : null;
+  // Delivered: the review request, about the first product that still exists.
+  const reviewItem = status === "delivered" ? order.items.find((it) => it.product_slug) : undefined;
+  const reviewHref =
+    reviewItem && customer.phone
+      ? customerWhatsappHref(
+          customer.phone,
+          buildPostDeliveryMessage({
+            locale: (customer as { locale?: string }).locale === "en" ? "en" : "ar",
+            name: customer.name?.trim().split(/\s+/)[0] || (customer.name ?? ""),
+            productSlug: reviewItem.product_slug!,
+          }),
+        )
+      : null;
 
   return (
     <div className="space-y-6">
@@ -136,6 +151,16 @@ export default async function OrderDetailPage({
           </span>
           {isLate && <LateBadge isAr={isAr} />}
         </header>
+
+        {reviewItem && (
+          <ReviewRequestLink
+            href={reviewHref}
+            customerName={customer.name ?? null}
+            customerPhone={customer.phone ?? null}
+            productName={reviewItem.product_name ?? reviewItem.snapshot_name ?? null}
+            isAr={isAr}
+          />
+        )}
 
         {customerLink && (
           <CustomerOrderLink

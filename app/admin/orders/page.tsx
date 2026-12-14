@@ -107,8 +107,8 @@ export default async function OrdersPage({
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             {isAr
-              ? "إدارة الطلبات أونلاين، تحديث الحالة، ومتابعة الدفع عند الاستلام. تأكيد التسليم بيبعث طلب التقييم على واتساب."
-              : "Manage online orders, status updates, and COD tracking. Marking an order \"Delivered\" fires the post-delivery WhatsApp review prompt."}
+              ? "إدارة الطلبات أونلاين، تحديث الحالة، ومتابعة الدفع عند الاستلام. وبعد التسليم، صفحة الطلب فيها زرار تبعت بيه للعميل طلب تقييم على واتساب."
+              : "Manage online orders, status updates, and COD tracking. Once an order is delivered, its page has a button to ask the customer for a review on WhatsApp."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
