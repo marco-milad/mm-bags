@@ -33,7 +33,7 @@ export function EngagementReport({ data, isAr }: { data: Engagement; isAr: boole
         </p>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
           <p className="text-xs text-[var(--color-text-secondary)]">
             {isAr ? "زيارات من الذكاء الاصطناعي" : "Visits from AI assistants"}

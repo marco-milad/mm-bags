@@ -129,7 +129,7 @@ async function DailyTab({
   const r = await getDailyReport(iso);
   return (
     <section className="space-y-4">
-      <form action="/admin/reports" className="flex items-end gap-2">
+      <form action="/admin/reports" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="tab" value="daily" />
         <label className="text-sm">
           <span className="mb-1 block text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
@@ -217,7 +217,7 @@ async function MonthlyTab({
   const r = await getMonthlyReport(yyyymm);
   return (
     <section className="space-y-4">
-      <form action="/admin/reports" className="flex items-end gap-2">
+      <form action="/admin/reports" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="tab" value="monthly" />
         <label className="text-sm">
           <span className="mb-1 block text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
@@ -438,7 +438,7 @@ async function StockTab({ locale }: { locale: AdminLocale }) {
   const totalValue = rows.reduce((s, r) => s + r.stockValue, 0);
   return (
     <section className="space-y-4">
-      <div className="flex items-end justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <Stat
           label={isAr ? "إجمالي قيمة المخزون" : "Total inventory value"}
           value={formatPriceEGP(totalValue)}
@@ -490,7 +490,7 @@ async function SuppliersTab({ locale }: { locale: AdminLocale }) {
   const owedTotal = rows.reduce((s, r) => s + r.totalOwed, 0);
   return (
     <section className="space-y-4">
-      <div className="flex items-end justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <Stat
           label={isAr ? "إجمالي المستحق للموردين" : "Total owed to suppliers"}
           value={formatPriceEGP(owedTotal)}
@@ -557,7 +557,7 @@ async function ReturnsTab({
   const totalReturns = r.totals.onlineReturns + r.totals.posReturns;
   return (
     <section className="space-y-4">
-      <form action="/admin/reports" className="flex items-end gap-2">
+      <form action="/admin/reports" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="tab" value="returns" />
         <label className="text-sm">
           <span className="mb-1 block text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">

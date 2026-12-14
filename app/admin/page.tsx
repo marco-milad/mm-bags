@@ -165,7 +165,7 @@ export default async function AdminDashboard() {
       </section>
 
       {/* ── Row 3: Recent activity (two columns) ──────────────────── */}
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         {/* Recent online orders */}
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
           <header className="mb-3 flex items-center gap-2">
@@ -251,7 +251,7 @@ export default async function AdminDashboard() {
       </section>
 
       {/* ── Row 4: Alerts ─────────────────────────────────────────── */}
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         {/* Low stock */}
         <div className="rounded-xl border border-[var(--color-warning)]/40 bg-[var(--color-warning)]/5 p-5">
           <header className="mb-3 flex items-center gap-2">

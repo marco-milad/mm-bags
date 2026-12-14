@@ -84,12 +84,12 @@ export function AdminSidebar({
           automatically because Tailwind compiles to logical inset. */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-navy-900 text-paper shadow-2xl transition-transform duration-200 md:translate-x-0",
+          "fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-navy-900 text-paper shadow-2xl transition-[translate,transform,visibility] duration-200 md:visible md:translate-x-0",
           open
-            ? "translate-x-0"
+            ? "visible translate-x-0"
             : isAr
-              ? "translate-x-full md:translate-x-0"
-              : "-translate-x-full md:translate-x-0",
+              ? "invisible translate-x-full md:translate-x-0"
+              : "invisible -translate-x-full md:translate-x-0",
         )}
       >
         <header className="flex items-center justify-between border-b border-navy-700 px-5 py-4">
