@@ -12,6 +12,8 @@ import {
   VISITOR_COOKIE,
   VISITOR_MAX_AGE,
 } from "@/lib/analytics/identity";
+import { legacyHostRedirect } from "@/lib/seo/legacy-host";
+import { SITE_URL } from "@/lib/seo/site";
 
 const LOCALES = ["ar", "en"] as const;
 const DEFAULT_LOCALE = "ar";
@@ -93,6 +95,15 @@ function attachIdentity(request: NextRequest, response: NextResponse) {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // The old mm-bags.vercel.app address: same page on the store's domain,
+  // permanently (lib/seo/legacy-host.ts says what stays behind).
+  const moved = legacyHostRedirect(
+    request.nextUrl,
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+    SITE_URL,
+  );
+  if (moved) return NextResponse.redirect(moved, 308);
 
   // Assets, API routes and the admin area are not storefront navigations —
   // no identity, no cookie header on every crawl of a static file. Beacons to
