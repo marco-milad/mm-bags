@@ -80,9 +80,9 @@ const COLLECTIONS = [
     // Sets of 3 and 4 pieces, silicone and fiber (BS 050): the series copy
     // names only what they all share.
     description_ar:
-      "تشكيلة AirPlane: أطقم شنط سفر ٣ و٤ قطع بمقاسات كابينة ٢٠ ووسط ٢٤ وكبيرة ٢٨ بوصة، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها أطقم معاها شنطة ميكب صغيرة.",
+      "تشكيلة AirPlane: أطقم شنط سفر ٣ و٤ قطع بمقاسات كابينة ٢٠ ووسط ٢٤ وكبيرة ٢٨ بوصة، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها أطقم معاها شنطة ميكب صغيرة، وموديلات بتتباع بالقطعة كمان.",
     description_en:
-      "The AirPlane series: 3- and 4-piece luggage sets with a 20-inch cabin case, a 24 and a 28 inch, double 360° wheels and a combination lock; some sets add a small vanity case.",
+      "The AirPlane series: 3- and 4-piece luggage sets with a 20-inch cabin case, a 24 and a 28 inch, double 360° wheels and a combination lock; some sets add a small vanity case, and some models sell each case on its own.",
     sort_order: 2,
   },
   {
@@ -90,9 +90,9 @@ const COLLECTIONS = [
     name_ar: "تشكيلة ET — المسافر المصري",
     name_en: "ET — Egyptian Traveller",
     description_ar:
-      "تشكيلة ET (المسافر المصري): أطقم شنط سفر ٣ قطع من سيليكون، بعجل مزدوج ٣٦٠ درجة وقفل أرقام.",
+      "تشكيلة ET (المسافر المصري): أطقم شنط سفر ٣ قطع من سيليكون، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها موديلات بتتباع بالقطعة كمان.",
     description_en:
-      "ET (Egyptian Traveller): 3-piece silicone luggage sets with double 360° wheels and a combination lock.",
+      "ET (Egyptian Traveller): 3-piece silicone luggage sets with double 360° wheels and a combination lock; some models sell each case on its own.",
     sort_order: 3,
   },
 ];
