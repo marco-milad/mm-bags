@@ -103,6 +103,21 @@ describe("luggageFacts", () => {
     expect(luggageFacts({ ...travelSet, description_ar: null })).toMatchObject({ kind: "set", sizes: [] });
     expect(luggageFacts({ ...travelSet, collectionSlug: "handbags" })).toBeNull();
   });
+
+  it("reads the AirPlane and ET sets, ignoring the cm figures in the copy", () => {
+    const et: LuggageInput = {
+      collectionSlug: "egyptian-traveller",
+      name_ar: "طقم شنط سفر ET المسافر المصري — ٣ قطع",
+      name_en: "ET Egyptian Traveller 3-Piece Luggage Set",
+      dimensions: '20" / 24" / 28"',
+      description_ar:
+        "الطقم تقريبًا: الكبيرة ٢٨ بوصة (٧٥×٤٧×٣٠ سم) للسفريات من أسبوعين وأكتر، والوسط ٢٤ بوصة (٦٥×٤١×٢٦ سم)، والكابينة ٢٠ بوصة (٥٥×٣٥×٢٢ سم).",
+      product_variants: [set("طقم ٣ قطع"), set("طقم ٣ قطع")],
+    };
+    expect(luggageFacts(et)).toMatchObject({ kind: "set", setPieces: [3], extras: null });
+    expect(inches(et)).toEqual([20, 24, 28]);
+    expect(inches({ ...et, collectionSlug: "airplane-bags" })).toEqual([20, 24, 28]);
+  });
 });
 
 describe("optionHint", () => {

@@ -151,11 +151,11 @@ export default async function CollectionPage({
     isLuggageCollection(collection.slug) ? getLuggagePriceRows(collection.slug) : [],
   ]);
 
-  // Show the Compare CTA only on Milano (the design brief). Other
-  // collections can opt in later by extending this allow-list; we keep
-  // it explicit so a random collection doesn't surface an unhelpful
-  // 1-product comparison table.
-  const COMPARE_ENABLED = new Set(["milano-series"]);
+  // Show the Compare CTA on Milano (the design brief) and the luggage
+  // series set up like it. Other collections can opt in by extending this
+  // allow-list; we keep it explicit so a random collection doesn't surface
+  // an unhelpful 1-product comparison table.
+  const COMPARE_ENABLED = new Set(["milano-series", "airplane-bags", "egyptian-traveller"]);
   const compareHref =
     COMPARE_ENABLED.has(collection.slug) && products.length >= 2
       ? `/${locale}/catalog/${collection.slug}/compare`

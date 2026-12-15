@@ -95,6 +95,7 @@ export function sizeSentence(s: SizeSpec, isAr: boolean): string {
 /** Collections whose products are suitcases (the rest have no luggage sizes). */
 export const LUGGAGE_COLLECTION_SLUGS = [
   "milano-series", "travel-sets", "two-piece-sets", "travel-bags", "calvin-klein", "lv-collection",
+  "airplane-bags", "egyptian-traveller",
 ] as const;
 
 export function isLuggageCollection(slug: string | null | undefined): boolean {
