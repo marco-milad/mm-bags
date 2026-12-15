@@ -2,14 +2,17 @@
 /**
  * One-shot import (2026-12-15) of two new luggage collections under
  * travel-bags, set up the way milano-series is:
- *   - airplane-bags       AirPlane Flower + AirPlane Journey, 3-piece sets
- *   - egyptian-traveller  ET (Egyptian Traveller), 3-piece set
+ *   - airplane-bags       AirPlane Flower (4 pieces) + AirPlane Journey
+ *                         (3 pieces), plus the existing BS 050 set
+ *   - egyptian-traveller  ET (Egyptian Traveller), 3-piece set, plus the
+ *                         existing BS 001 set
  *
  * Facts and prices are the owner's (2026-12-15): every set has the 20"
  * cabin, 24" and 28" cases (AirPlane Flower adds a vanity case, so 4
- * pieces), EGP 3,750 for any colour; stock isn't shown to
- * shoppers, so each colour gets STOCK (above the PDP's "only N left" line)
- * until the owner enters real counts in /admin.
+ * pieces), EGP 3,750 for any colour. The owner's supply is open (no count
+ * to track), so each colour gets STOCK: well above the PDP's "only N left"
+ * line and the admin low-stock list. It also counts in the stock-value
+ * report, which is meaningless for these until stock is tracked.
  *
  * Photos come from the owner's local folders. images[i] shows colour i (the
  * PDP swatch preview and JSON-LD rely on that). The AirPlane Flower photos
@@ -21,9 +24,11 @@
  *   NODE_PATH=node_modules node <tmp>/import.cjs "<New collections folder>" [--dry-run] [--update] [--out=<preview dir>]
  *
  * Idempotent: an existing collection or product slug is skipped. With
- * --update, an existing product (found by its slug or an alias) gets its
- * slug, names, copy, keywords and set label rewritten; photos, prices and
- * stock are left alone.
+ * --update, an existing collection gets its names and description
+ * rewritten, the MOVES products are filed under their new collection, and
+ * an existing product (found by its slug or an alias) gets its slug, names,
+ * copy, keywords and set label rewritten; photos, prices and stock are left
+ * alone. --open-stock sets every variant of the PLAN products to STOCK.
  */
 import { createClient } from "@supabase/supabase-js";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -35,8 +40,9 @@ import { luggageFacts, setPiecesText } from "../lib/product/luggage";
 const [root, ...flags] = process.argv.slice(2);
 const DRY = flags.includes("--dry-run");
 const UPDATE = flags.includes("--update");
+const OPEN_STOCK = flags.includes("--open-stock");
 const OUT = flags.find((f) => f.startsWith("--out="))?.slice(6);
-if (!root) throw new Error('usage: import.cjs "<New collections folder>" [--dry-run] [--update] [--out=<dir>]');
+if (!root) throw new Error('usage: import.cjs "<New collections folder>" [--dry-run] [--update] [--open-stock] [--out=<dir>]');
 
 process.loadEnvFile(".env.local");
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -45,7 +51,7 @@ if (!URL_ || !KEY) throw new Error("Missing Supabase env vars (.env.local)");
 const sb = createClient(URL_, KEY, { auth: { persistSession: false } });
 const BUCKET = "products";
 const PRICE = 3750;
-const STOCK = 12;
+const STOCK = 999;
 
 const PAY_AR = "الدفع عند الاستلام أو InstaPay مع توصيل لكل محافظات مصر.";
 const PAY_EN = "Cash on delivery or InstaPay, delivered across Egypt.";
@@ -55,10 +61,12 @@ const COLLECTIONS = [
     slug: "airplane-bags",
     name_ar: "تشكيلة AirPlane",
     name_en: "AirPlane Series",
+    // Sets of 3 and 4 pieces, silicone and fiber (BS 050): the series copy
+    // names only what they all share.
     description_ar:
-      "تشكيلة AirPlane: أطقم شنط سفر ٣ قطع (كابينة ٢٠ ووسط ٢٤ وكبيرة ٢٨ بوصة) من سيليكون مرن مقاوم للكسر، بعجل مزدوج ٣٦٠ درجة وقفل أرقام مدمج.",
+      "تشكيلة AirPlane: أطقم شنط سفر ٣ و٤ قطع بمقاسات كابينة ٢٠ ووسط ٢٤ وكبيرة ٢٨ بوصة، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها أطقم معاها شنطة ميكب صغيرة.",
     description_en:
-      "The AirPlane series: 3-piece luggage sets (20-inch cabin, 24 and 28 inch) in flexible, shatter-resistant silicone, with double 360° wheels and a built-in combination lock.",
+      "The AirPlane series: 3- and 4-piece luggage sets with a 20-inch cabin case, a 24 and a 28 inch, double 360° wheels and a combination lock; some sets add a small vanity case.",
     sort_order: 2,
   },
   {
@@ -66,12 +74,18 @@ const COLLECTIONS = [
     name_ar: "تشكيلة ET — المسافر المصري",
     name_en: "ET — Egyptian Traveller",
     description_ar:
-      "تشكيلة ET (المسافر المصري): طقم شنط سفر هارد ٣ قطع بخطوط بارزة بتقلل ظهور الخدوش، عجل مزدوج ٣٦٠ درجة وقفل أرقام مدمج.",
+      "تشكيلة ET (المسافر المصري): أطقم شنط سفر ٣ قطع من سيليكون، بعجل مزدوج ٣٦٠ درجة وقفل أرقام.",
     description_en:
-      "ET (Egyptian Traveller): a 3-piece hard-shell luggage set with raised ribs that hide scuffs, double 360° wheels and a built-in combination lock.",
+      "ET (Egyptian Traveller): 3-piece silicone luggage sets with double 360° wheels and a combination lock.",
     sort_order: 3,
   },
 ];
+
+/** Existing products the owner filed under the new series (2026-12-15). */
+const MOVES: Record<string, string> = {
+  "bs-001-3-piece-luggage-set": "egyptian-traveller",
+  "bs-050-4-piece-luggage-set": "airplane-bags",
+};
 
 /** travel-bags children after the two new ones slot in next to Milano. */
 const SIBLING_ORDER: Record<string, number> = {
@@ -266,7 +280,15 @@ async function main() {
   if (colErr) throw colErr;
   for (const c of COLLECTIONS) {
     if (existing.some((e) => e.slug === c.slug)) {
-      console.log(`collection ${c.slug}: exists, skipped`);
+      if (!UPDATE) {
+        console.log(`collection ${c.slug}: exists, skipped`);
+        continue;
+      }
+      console.log(`collection ${c.slug}: update names + description`);
+      if (DRY) continue;
+      const { name_ar, name_en, description_ar, description_en } = c;
+      const { error } = await sb.from("collections").update({ name_ar, name_en, description_ar, description_en }).eq("slug", c.slug);
+      if (error) throw new Error(`collection ${c.slug}: ${error.message}`);
       continue;
     }
     console.log(`collection ${c.slug}: "${c.name_ar}" / "${c.name_en}" under travel-bags`);
@@ -286,6 +308,26 @@ async function main() {
   const { data: cols, error: colErr2 } = await sb.from("collections").select("id, slug");
   if (colErr2) throw colErr2;
   const colId = Object.fromEntries(cols.map((c) => [c.slug, c.id]));
+  const colSlug = Object.fromEntries(cols.map((c) => [c.id, c.slug]));
+
+  if (UPDATE) {
+    for (const [slug, target] of Object.entries(MOVES)) {
+      const { data: p, error } = await sb.from("products").select("id, collection_id").eq("slug", slug).maybeSingle();
+      if (error) throw error;
+      if (!p) throw new Error(`move: product ${slug} missing`);
+      const from = p.collection_id ? colSlug[p.collection_id] : null;
+      if (from === target) {
+        console.log(`product ${slug}: already in ${target}`);
+        continue;
+      }
+      console.log(`product ${slug}: ${from} → ${target}`);
+      if (DRY) continue;
+      if (!colId[target]) throw new Error(`move: collection ${target} missing`);
+      const { error: mErr } = await sb.from("products").update({ collection_id: colId[target] }).eq("id", p.id);
+      if (mErr) throw new Error(`move ${slug}: ${mErr.message}`);
+    }
+  }
+
   const { data: top } = await sb.from("products").select("sort_order").order("sort_order", { ascending: false }).limit(1).single();
   let sort = (top?.sort_order ?? 0) + 1;
 
@@ -333,9 +375,20 @@ async function main() {
       .select("id, slug")
       .in("slug", [plan.slug, ...(plan.aliases ?? [])])
       .maybeSingle();
+    if (found && OPEN_STOCK) {
+      console.log(`\n${found.slug}: stock → ${STOCK} for ${variants.length} colours`);
+      if (!DRY) {
+        const { error: sErr } = await sb
+          .from("product_variants")
+          .update({ stock_qty: STOCK })
+          .eq("product_id", found.id)
+          .in("sku", variants.map((v) => v.sku));
+        if (sErr) throw new Error(`${plan.slug} stock: ${sErr.message}`);
+      }
+    }
     if (found) {
       if (!UPDATE) {
-        console.log(`\n${found.slug}: exists, skipped (--update rewrites its copy)`);
+        if (!OPEN_STOCK) console.log(`\n${found.slug}: exists, skipped (--update rewrites its copy)`);
         continue;
       }
       // Copy and set label only: photos, prices, stock and sort order stay.
