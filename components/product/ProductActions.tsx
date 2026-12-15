@@ -142,6 +142,10 @@ export function ProductActions({
     hasSale && product.sale_price !== null
       ? Math.round(((product.base_price - product.sale_price) / product.base_price) * 100)
       : 0;
+  // What the same piece sells for elsewhere (0034). Informational only: no
+  // strikethrough, because it was never our price. Owner, 2026-12-15.
+  const marketPrice = selectedVariant?.market_price ?? null;
+  const marketSaving = marketPrice !== null && marketPrice > price ? marketPrice - price : 0;
 
   const variantHasStock = (predicate: (v: ProductVariant) => boolean) =>
     variants.some((v) => predicate(v) && (v.stock_qty ?? 0) > 0);
@@ -214,6 +218,13 @@ export function ProductActions({
           </>
         )}
       </div>
+      {marketPrice !== null && marketSaving > 0 && (
+        <p className="-mt-3 text-sm text-[var(--color-text-secondary)]">
+          {locale === "ar"
+            ? `بيتباع في أماكن تانية بـ ${formatPriceEGP(marketPrice, locale)} · وفّر ${formatPriceEGP(marketSaving, locale)} معانا`
+            : `Sold elsewhere for ${formatPriceEGP(marketPrice, locale)} · save ${formatPriceEGP(marketSaving, locale)} with us`}
+        </p>
+      )}
 
       {/* Only payment options checkout really offers (no instalments). */}
       <p className="rounded-lg bg-[var(--color-surface)] px-3 py-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">

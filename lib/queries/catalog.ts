@@ -12,7 +12,7 @@ import type {
   MegaFeaturedItem,
   ProductWithVariants,
 } from "@/lib/catalog-shared";
-import { effectivePrice, toMegaFeaturedItem } from "@/lib/catalog-shared";
+import { effectivePrice, inVariantOrder, toMegaFeaturedItem } from "@/lib/catalog-shared";
 
 export type ProductDetail = ProductWithVariants & { collection: Collection | null };
 
@@ -159,7 +159,7 @@ export async function getProducts(opts: {
   const { data, error } = await query;
   if (error) throw new Error(`getProducts failed: ${error.message}`);
 
-  let products = (data ?? []) as ProductWithVariants[];
+  let products = ((data ?? []) as ProductWithVariants[]).map(inVariantOrder);
 
   // PostgREST can't filter a parent row by a condition on a nested table; do it here.
   if (opts.sizeInches !== undefined) {
@@ -210,7 +210,7 @@ const CATALOG_CARD_SELECT =
   "id, slug, name_ar, name_en, base_price, sale_price, images, image_fit, " +
   "material_type, material_ar, material_en, dimensions, weight_kg, laptop_inches, capacity_liters, " +
   "wheel_type, lock_type, is_water_resistant, is_expandable, " +
-  "product_variants(id, color_hex, color_ar, color_en, size_inches, size_label_ar, stock_qty, price_override)";
+  "product_variants(id, color_hex, color_ar, color_en, size_inches, size_label_ar, stock_qty, price_override, position)";
 
 type CatalogIndexRow = {
   id: string;
@@ -356,7 +356,7 @@ export async function getCatalogPage(opts: CatalogPageOptions): Promise<CatalogP
   const byIdMap = new Map(
     cardResults
       .flatMap((r) => (r.data ?? []) as unknown as CatalogCardProduct[])
-      .map((p) => [p.id, p] as const),
+      .map((p) => [p.id, inVariantOrder(p)] as const),
   );
   // Preserve the index order; drop ids that vanished between the two
   // queries (product deactivated mid-request) rather than rendering holes.
@@ -379,7 +379,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
     .maybeSingle();
 
   if (error) throw new Error(`getProductBySlug(${slug}) failed: ${error.message}`);
-  return data as ProductDetail | null;
+  return data ? inVariantOrder(data as ProductDetail) : null;
 });
 
 /**
@@ -414,7 +414,7 @@ export async function getFeaturedProduct(): Promise<ProductDetail | null> {
     const embedded = (pickRow as { product: ProductDetail | ProductDetail[] | null })
       .product;
     const product = Array.isArray(embedded) ? embedded[0] : embedded;
-    if (product && product.is_active !== false) return product;
+    if (product && product.is_active !== false) return inVariantOrder(product);
     // Singleton row points at an inactive product — fall through to the
     // tag-based fallback below so the homepage still gets a card.
   }
@@ -431,8 +431,8 @@ export async function getFeaturedProduct(): Promise<ProductDetail | null> {
     .limit(1);
 
   if (error) throw new Error(`getFeaturedProduct failed (fallback): ${error.message}`);
-  const row = data?.[0];
-  return (row ?? null) as ProductDetail | null;
+  const row = data?.[0] as ProductDetail | undefined;
+  return row ? inVariantOrder(row) : null;
 }
 
 /**
@@ -560,7 +560,7 @@ export async function getRelatedProducts(opts: {
 
   const { data, error } = await query.order("sort_order", { ascending: true });
   if (error) throw new Error(`getRelatedProducts failed: ${error.message}`);
-  return (data ?? []) as ProductWithVariants[];
+  return ((data ?? []) as ProductWithVariants[]).map(inVariantOrder);
 }
 
 /**
@@ -611,7 +611,7 @@ export async function getFeaturedHomepageProducts(): Promise<FeaturedHomepageRow
       const product = Array.isArray(row.product) ? row.product[0] : row.product;
       if (!product) return null;
       if (product.is_active === false) return null;
-      return { id: row.id, product } satisfies FeaturedHomepageRow;
+      return { id: row.id, product: inVariantOrder(product) } satisfies FeaturedHomepageRow;
     })
     .filter((r): r is FeaturedHomepageRow => r !== null);
 }

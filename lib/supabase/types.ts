@@ -256,6 +256,12 @@ export type Database = {
               for this variant. Null → falls through to product-level
               store_price, then website pricing. */
           store_price_override: number | null;
+          /** Display order inside the product (0034). Product pages pair the
+              n-th colour with the n-th photo, so always sort by this. */
+          position: number;
+          /** What the same piece sells for elsewhere, shown as an
+              informational line only. Set only with evidence on file. */
+          market_price: number | null;
           created_at: string;
         };
         Insert: {
@@ -271,6 +277,8 @@ export type Database = {
           stock_qty?: number;
           price_override?: number | null;
           store_price_override?: number | null;
+          position?: number;
+          market_price?: number | null;
           created_at?: string;
         };
         Update: {
@@ -286,6 +294,8 @@ export type Database = {
           stock_qty?: number;
           price_override?: number | null;
           store_price_override?: number | null;
+          position?: number;
+          market_price?: number | null;
           created_at?: string;
         };
         Relationships: [

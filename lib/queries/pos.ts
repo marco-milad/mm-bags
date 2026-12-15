@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { ProductWithVariants } from "@/lib/catalog-shared";
+import { inVariantOrder, type ProductWithVariants } from "@/lib/catalog-shared";
 
 /**
  * Catalog query for the POS screen.
@@ -24,7 +24,7 @@ export async function getProductsForPos(): Promise<ProductWithVariants[]> {
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(`getProductsForPos failed: ${error.message}`);
-  return (data ?? []) as ProductWithVariants[];
+  return ((data ?? []) as ProductWithVariants[]).map(inVariantOrder);
 }
 
 /**

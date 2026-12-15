@@ -130,6 +130,25 @@ describe("luggageFacts", () => {
     expect(flower).toMatchObject({ kind: "set", setPieces: [4], extras: { count: 1 } });
     expect(setPiecesText(flower, 4, true)).toBe("شنط السفر في الطقم: 20 + 24 + 28 بوصة، ومعاهم شنطة Travel case");
   });
+
+  it("reads AirPlane Flower once its suitcases are also sold one by one", () => {
+    // Owner, 2026-12-15: any suitcase on its own; the vanity case stays set-only.
+    const flowerMixed: LuggageInput = {
+      collectionSlug: "airplane-bags",
+      name_ar: "طقم شنط سفر AirPlane فلاور — ٤ قطع سيليكون",
+      name_en: "AirPlane Flower 4-Piece Silicone Luggage Set",
+      dimensions: '20" / 24" / 28"',
+      description_ar:
+        "ومعاهم شنطة ميكب صغيرة (Travel case) بنفس التصميم. تقدر تاخد الطقم كامل، أو أي شنطة سفر لوحدها (٢٠ أو ٢٤ أو ٢٨ بوصة).",
+      product_variants: [set("طقم ٤ قطع"), single(20), single(24), single(28)],
+    };
+    expect(luggageFacts(flowerMixed)).toMatchObject({ kind: "mixed", setPieces: [4], extras: { count: 1 } });
+    expect(inches(flowerMixed)).toEqual([20, 24, 28]);
+    const option = variantOptions(flowerMixed.product_variants).find((o) => o.key === "lbl:طقم ٤ قطع") ?? null;
+    expect(optionHint(luggageFacts(flowerMixed), option, true)).toBe(
+      "شنط السفر في الطقم: 20 + 24 + 28 بوصة، ومعاهم شنطة Travel case",
+    );
+  });
 });
 
 describe("optionHint", () => {

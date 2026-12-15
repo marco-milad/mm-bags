@@ -29,6 +29,15 @@
  * an existing product (found by its slug or an alias) gets its slug, names,
  * copy, keywords and set label rewritten; photos, prices and stock are left
  * alone. --open-stock sets every variant of the PLAN products to STOCK.
+ *
+ * --singles (owner, 2026-12-15) adds each suitcase on its own, per colour,
+ * the way bs-milano-silicone-new sells them: 20" 1,100 · 24" 1,575 ·
+ * 28" 1,900 EGP (the Milano silicone singles' share of its set price,
+ * applied to 3,750). Missing SKUs only, so it can be re-run. Needs
+ * migration 0034 first: new rows must append after the sets so the set
+ * stays the default option and colour n keeps photo n. The vanity case
+ * stays set-only. Run it together with --update so the copy says singles
+ * are on sale.
  */
 import { createClient } from "@supabase/supabase-js";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -41,8 +50,9 @@ const [root, ...flags] = process.argv.slice(2);
 const DRY = flags.includes("--dry-run");
 const UPDATE = flags.includes("--update");
 const OPEN_STOCK = flags.includes("--open-stock");
+const ADD_SINGLES = flags.includes("--singles");
 const OUT = flags.find((f) => f.startsWith("--out="))?.slice(6);
-if (!root) throw new Error('usage: import.cjs "<New collections folder>" [--dry-run] [--update] [--open-stock] [--out=<dir>]');
+if (!root) throw new Error('usage: import.cjs "<New collections folder>" [--dry-run] [--update] [--open-stock] [--singles] [--out=<dir>]');
 
 process.loadEnvFile(".env.local");
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -52,6 +62,12 @@ const sb = createClient(URL_, KEY, { auth: { persistSession: false } });
 const BUCKET = "products";
 const PRICE = 3750;
 const STOCK = 999;
+/** Each suitcase on its own. Labels follow bs-milano-silicone-new. */
+const SINGLES = [
+  { inches: 20, label: "الشنطة الصغيرة ٢٠", price: 1100 },
+  { inches: 24, label: "الشنطة الوسط ٢٤", price: 1575 },
+  { inches: 28, label: "الشنطة الكبيرة ٢٨", price: 1900 },
+] as const;
 
 const PAY_AR = "الدفع عند الاستلام أو InstaPay مع توصيل لكل محافظات مصر.";
 const PAY_EN = "Cash on delivery or InstaPay, delivered across Egypt.";
@@ -129,6 +145,8 @@ const AIRPLANE_SIZES_AR =
   "الطقم: الكبيرة ٢٨ بوصة للشحن والسفريات الطويلة، والوسط ٢٤ بوصة، والكابينة ٢٠ بوصة اللي تطلع معاك الطيارة.";
 const AIRPLANE_SIZES_EN =
   "The set: a 28-inch large case for check-in and long trips, a 24-inch medium, and a 20-inch cabin case you can take on board.";
+const SINGLES_AR = "تقدر تاخد الطقم كامل، أو أي شنطة لوحدها (٢٠ أو ٢٤ أو ٢٨ بوصة) لو محتاج قطعة أو اتنين بس.";
+const SINGLES_EN = "Take the full set, or any case on its own (20, 24 or 28 inch) if you only need one or two.";
 
 const PLAN: Plan[] = [
   {
@@ -145,8 +163,8 @@ const PLAN: Plan[] = [
     aspect: "square",
     name_ar: "طقم شنط سفر AirPlane فلاور — ٤ قطع سيليكون",
     name_en: "AirPlane Flower 4-Piece Silicone Luggage Set",
-    description_ar: `طقم شنط سفر AirPlane فلاور ٤ قطع بتصميم وردة بارز على كل شنطة ولوجو معدن في النص. الطقم: الكبيرة ٢٨ بوصة للشحن والسفريات الطويلة، والوسط ٢٤ بوصة، والكابينة ٢٠ بوصة اللي تطلع معاك الطيارة، ومعاهم شنطة ميكب صغيرة (Travel case) بنفس التصميم. ${AIRPLANE_AR} متوفر بـ ٦ ألوان: كحلي، أزرق فاتح، أحمر كورال، أخضر نعناعي، رمادي زيتي، وأسود. ${PAY_AR}`,
-    description_en: `The AirPlane Flower 4-piece luggage set, with a raised flower pattern on every case and a metal logo badge. The set: a 28-inch large case for check-in and long trips, a 24-inch medium and a 20-inch cabin case you can take on board, plus a small matching vanity case (travel case). ${AIRPLANE_EN} In 6 colours: navy, light blue, coral red, mint green, olive grey and black. ${PAY_EN}`,
+    description_ar: `طقم شنط سفر AirPlane فلاور ٤ قطع بتصميم وردة بارز على كل شنطة ولوجو معدن في النص. الطقم: الكبيرة ٢٨ بوصة للشحن والسفريات الطويلة، والوسط ٢٤ بوصة، والكابينة ٢٠ بوصة اللي تطلع معاك الطيارة، ومعاهم شنطة ميكب صغيرة (Travel case) بنفس التصميم. تقدر تاخد الطقم كامل، أو أي شنطة سفر لوحدها (٢٠ أو ٢٤ أو ٢٨ بوصة)، وشنطة الميكب بتيجي مع الطقم بس. ${AIRPLANE_AR} متوفر بـ ٦ ألوان: كحلي، أزرق فاتح، أحمر كورال، أخضر نعناعي، رمادي زيتي، وأسود. ${PAY_AR}`,
+    description_en: `The AirPlane Flower 4-piece luggage set, with a raised flower pattern on every case and a metal logo badge. The set: a 28-inch large case for check-in and long trips, a 24-inch medium and a 20-inch cabin case you can take on board, plus a small matching vanity case (travel case). Take the full set, or any suitcase on its own (20, 24 or 28 inch); the vanity case comes with the set only. ${AIRPLANE_EN} In 6 colours: navy, light blue, coral red, mint green, olive grey and black. ${PAY_EN}`,
     material_ar: "سيليكون مرن مقاوم للكسر",
     material_en: "Flexible, shatter-resistant silicone",
     keywords: ["شنط سفر ايربلين", "شنط ايربلان", "airplane bags", "airplane luggage", "طقم شنط سفر ٤ قطع", "طقم شنط سفر 4 قطع", "شنط سفر سيليكون", "شنطة ميكب", "beauty case", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28", "شنط سفر وردة"],
@@ -169,8 +187,8 @@ const PLAN: Plan[] = [
     aspect: "square",
     name_ar: "طقم شنط سفر AirPlane جيرني — ٣ قطع سيليكون",
     name_en: "AirPlane Journey 3-Piece Silicone Luggage Set",
-    description_ar: `طقم شنط سفر AirPlane جيرني بخطوط عرضية بارزة وشريط فضي عليه اللوجو. ${AIRPLANE_SIZES_AR} ${AIRPLANE_AR} متوفر بـ ٥ ألوان: خوخي، موف، أخضر زيتي، بيج، وكحلي. ${PAY_AR}`,
-    description_en: `The AirPlane Journey luggage set, with raised horizontal ribs and a silver logo strip. ${AIRPLANE_SIZES_EN} ${AIRPLANE_EN} In 5 colours: peach, mauve, olive green, beige and navy. ${PAY_EN}`,
+    description_ar: `طقم شنط سفر AirPlane جيرني بخطوط عرضية بارزة وشريط فضي عليه اللوجو. ${AIRPLANE_SIZES_AR} ${SINGLES_AR} ${AIRPLANE_AR} متوفر بـ ٥ ألوان: خوخي، موف، أخضر زيتي، بيج، وكحلي. ${PAY_AR}`,
+    description_en: `The AirPlane Journey luggage set, with raised horizontal ribs and a silver logo strip. ${AIRPLANE_SIZES_EN} ${SINGLES_EN} ${AIRPLANE_EN} In 5 colours: peach, mauve, olive green, beige and navy. ${PAY_EN}`,
     material_ar: "سيليكون مرن مقاوم للكسر",
     material_en: "Flexible, shatter-resistant silicone",
     keywords: ["شنط سفر ايربلين", "شنط ايربلان", "airplane bags", "airplane journey", "طقم شنط سفر ٣ قطع", "طقم شنط سفر 3 قطع", "شنط سفر سيليكون", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28"],
@@ -192,8 +210,8 @@ const PLAN: Plan[] = [
     aspect: "landscape",
     name_ar: "طقم شنط سفر ET المسافر المصري — ٣ قطع",
     name_en: "ET Egyptian Traveller 3-Piece Luggage Set",
-    description_ar: `طقم شنط سفر ET (المسافر المصري) هارد ٣ قطع، بخطوط عرضية بارزة بتقلل ظهور الخدوش وتفاصيل فضي في الأركان. خامة سيليكون مرنة مقاومة للصدمات والكسر، ٤ عجلات مزدوجة بتلف ٣٦٠ درجة، يد ألومنيوم بتطول، ومسكات ثابتة من فوق ومن الجنب، وفيها قفل أرقام مدمج. الطقم تقريبًا: الكبيرة ٢٨ بوصة (٧٥×٤٧×٣٠ سم) للسفريات من أسبوعين وأكتر، والوسط ٢٤ بوصة (٦٥×٤١×٢٦ سم) لرحلة من أسبوع لعشر أيام، والكابينة ٢٠ بوصة (٥٥×٣٥×٢٢ سم) اللي تطلع معاك الطيارة. متوفر بـ ٥ ألوان: بيبي بلو، نبيتي، وردي، أخضر فستقي، وأسود. ${PAY_AR}`,
-    description_en: `The ET (Egyptian Traveller) 3-piece hard-shell set, with raised horizontal ribs that hide scuffs and silver corner details. Flexible silicone that resists knocks and breaking, four double 360° spinner wheels, a telescopic aluminium handle, fixed top and side handles and a built-in combination lock. The set, approximately: a 28-inch large case (75×47×30 cm) for trips of two weeks or more, a 24-inch medium (65×41×26 cm) for one week to ten days, and a 20-inch cabin case (55×35×22 cm) you can take on board. In 5 colours: baby blue, burgundy, pink, pistachio green and black. ${PAY_EN}`,
+    description_ar: `طقم شنط سفر ET (المسافر المصري) هارد ٣ قطع، بخطوط عرضية بارزة بتقلل ظهور الخدوش وتفاصيل فضي في الأركان. خامة سيليكون مرنة مقاومة للصدمات والكسر، ٤ عجلات مزدوجة بتلف ٣٦٠ درجة، يد ألومنيوم بتطول، ومسكات ثابتة من فوق ومن الجنب، وفيها قفل أرقام مدمج. الطقم تقريبًا: الكبيرة ٢٨ بوصة (٧٥×٤٧×٣٠ سم) للسفريات من أسبوعين وأكتر، والوسط ٢٤ بوصة (٦٥×٤١×٢٦ سم) لرحلة من أسبوع لعشر أيام، والكابينة ٢٠ بوصة (٥٥×٣٥×٢٢ سم) اللي تطلع معاك الطيارة. ${SINGLES_AR} متوفر بـ ٥ ألوان: بيبي بلو، نبيتي، وردي، أخضر فستقي، وأسود. ${PAY_AR}`,
+    description_en: `The ET (Egyptian Traveller) 3-piece hard-shell set, with raised horizontal ribs that hide scuffs and silver corner details. Flexible silicone that resists knocks and breaking, four double 360° spinner wheels, a telescopic aluminium handle, fixed top and side handles and a built-in combination lock. The set, approximately: a 28-inch large case (75×47×30 cm) for trips of two weeks or more, a 24-inch medium (65×41×26 cm) for one week to ten days, and a 20-inch cabin case (55×35×22 cm) you can take on board. ${SINGLES_EN} In 5 colours: baby blue, burgundy, pink, pistachio green and black. ${PAY_EN}`,
     material_ar: "سيليكون مرن مقاوم للصدمات والكسر",
     material_en: "Flexible silicone, impact- and shatter-resistant",
     keywords: ["شنط سفر et", "المسافر المصري", "egyptian traveller", "et luggage", "طقم شنط سفر ٣ قطع", "طقم شنط سفر 3 قطع", "شنط سفر بيبي بلو", "شنط سفر هارد", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28"],
@@ -334,17 +352,33 @@ async function main() {
   // ── Products ─────────────────────────────────────────────────────
   for (const plan of PLAN) {
     const setLabel = plan.pieces === 4 ? "طقم ٤ قطع" : "طقم ٣ قطع";
-    const variants = plan.colours.map((c, i) => ({
+    const nnn = (i: number) => String(i + 1).padStart(3, "0");
+    const sets = plan.colours.map((c, i) => ({
       color_hex: c.hex,
       color_ar: c.ar,
       color_en: c.en,
-      size_inches: null,
+      size_inches: null as number | null,
       size_label_ar: setLabel,
       is_set: true,
-      price_override: PRICE,
+      price_override: PRICE as number,
       stock_qty: STOCK,
-      sku: `${plan.sku}-${String(i + 1).padStart(3, "0")}`,
+      sku: `${plan.sku}-${nnn(i)}`,
     }));
+    // Colour by colour, after every set: sets keep the lowest positions.
+    const singles = plan.colours.flatMap((c, i) =>
+      SINGLES.map((s) => ({
+        color_hex: c.hex,
+        color_ar: c.ar,
+        color_en: c.en,
+        size_inches: s.inches as number | null,
+        size_label_ar: s.label as string,
+        is_set: false,
+        price_override: s.price as number,
+        stock_qty: STOCK,
+        sku: `${plan.sku}-S${s.inches}-${nnn(i)}`,
+      })),
+    );
+    const variants = [...sets, ...singles];
 
     // The product page reads sizes and pieces from this text; check it
     // parses before anything is written.
@@ -359,7 +393,7 @@ async function main() {
     const sizes = facts?.sizes.map((s) => s.inches).join("/");
     const extra = facts?.extras?.count ?? 0;
     if (
-      facts?.kind !== "set" ||
+      facts?.kind !== "mixed" ||
       sizes !== "20/24/28" ||
       facts.setPieces.join() !== String(plan.pieces) ||
       extra !== plan.pieces - 3
@@ -384,6 +418,23 @@ async function main() {
           .eq("product_id", found.id)
           .in("sku", variants.map((v) => v.sku));
         if (sErr) throw new Error(`${plan.slug} stock: ${sErr.message}`);
+      }
+    }
+    if (found && ADD_SINGLES) {
+      const { data: have, error: hErr } = await sb
+        .from("product_variants")
+        .select("sku, position")
+        .eq("product_id", found.id);
+      if (hErr) throw new Error(`${plan.slug} singles: ${hErr.message} (migration 0034 applied?)`);
+      const skus = new Set((have ?? []).map((v) => v.sku));
+      const missing = singles.filter((v) => !skus.has(v.sku));
+      console.log(`\n${found.slug}: ${missing.length} single pieces to add (${SINGLES.map((x) => `${x.inches}" ${x.price}`).join(" · ")})`);
+      if (!DRY && missing.length) {
+        const { error: iErr } = await sb
+          .from("product_variants")
+          .insert(missing.map((v) => ({ ...v, product_id: found.id })));
+        if (iErr) throw new Error(`${plan.slug} singles: ${iErr.message}`);
+        console.log("   ✓ singles added");
       }
     }
     if (found) {
@@ -413,7 +464,7 @@ async function main() {
         .from("product_variants")
         .update({ size_label_ar: setLabel })
         .eq("product_id", found.id)
-        .in("sku", variants.map((v) => v.sku));
+        .in("sku", sets.map((v) => v.sku));
       if (lErr) throw new Error(`${plan.slug} variants: ${lErr.message}`);
       console.log("   ✓ updated");
       continue;

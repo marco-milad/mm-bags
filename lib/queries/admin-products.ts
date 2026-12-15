@@ -148,7 +148,8 @@ export async function getProductForEdit(
       .from("product_variants")
       .select("*")
       .eq("product_id", id)
-      .order("created_at", { ascending: true }),
+      // Same order the storefront shows (colour n ↔ photo n).
+      .order("position", { ascending: true }),
   ]);
   if (!productRes.data) return null;
   return {

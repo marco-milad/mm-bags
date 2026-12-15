@@ -16,6 +16,23 @@ export function isCatalogSort(value: string | undefined): value is CatalogSort {
 export type ProductWithVariants = Product & { product_variants: ProductVariant[] };
 
 /**
+ * Puts a product's variants in display order (`position`, migration 0034),
+ * in place, and returns the product.
+ *
+ * PostgREST hands embedded rows back in physical order, which moves every
+ * time a row is updated (a sale, a stock edit). Product pages pair the n-th
+ * colour with the n-th photo and default to the first in-stock variant, so
+ * every read that renders variants goes through here. The sort is stable:
+ * rows without a position keep the order they came in.
+ */
+export function inVariantOrder<
+  P extends { product_variants?: { position?: number | null }[] | null },
+>(product: P): P {
+  product.product_variants?.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  return product;
+}
+
+/**
  * The subset of product data a catalog card actually renders. This is
  * what the paginated catalog query selects (instead of `*`), and it is
  * the prop type of ProductCard / QuickView so TypeScript enforces the
@@ -33,6 +50,7 @@ export type CatalogCardVariant = Pick<
   | "size_label_ar"
   | "stock_qty"
   | "price_override"
+  | "position"
 >;
 
 export type CatalogCardProduct = Pick<
@@ -98,6 +116,7 @@ export function toCatalogCardProduct(p: ProductWithVariants): CatalogCardProduct
       size_label_ar: v.size_label_ar,
       stock_qty: v.stock_qty,
       price_override: v.price_override,
+      position: v.position,
     })),
   };
 }
