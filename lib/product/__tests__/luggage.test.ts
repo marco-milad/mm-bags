@@ -117,6 +117,18 @@ describe("luggageFacts", () => {
     expect(luggageFacts(et)).toMatchObject({ kind: "set", setPieces: [3], extras: null });
     expect(inches(et)).toEqual([20, 24, 28]);
     expect(inches({ ...et, collectionSlug: "airplane-bags" })).toEqual([20, 24, 28]);
+
+    // AirPlane Flower: the three suitcases plus its vanity case.
+    const flower = luggageFacts({
+      ...et,
+      collectionSlug: "airplane-bags",
+      name_ar: "طقم شنط سفر AirPlane فلاور — ٤ قطع سيليكون",
+      description_ar:
+        "الطقم: الكبيرة ٢٨ بوصة، والوسط ٢٤ بوصة، والكابينة ٢٠ بوصة، ومعاهم شنطة ميكب صغيرة (Travel case) بنفس التصميم.",
+      product_variants: [set("طقم ٤ قطع")],
+    })!;
+    expect(flower).toMatchObject({ kind: "set", setPieces: [4], extras: { count: 1 } });
+    expect(setPiecesText(flower, 4, true)).toBe("شنط السفر في الطقم: 20 + 24 + 28 بوصة، ومعاهم شنطة Travel case");
   });
 });
 

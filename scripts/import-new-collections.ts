@@ -5,8 +5,9 @@
  *   - airplane-bags       AirPlane Flower + AirPlane Journey, 3-piece sets
  *   - egyptian-traveller  ET (Egyptian Traveller), 3-piece set
  *
- * Facts and prices are the owner's (2026-12-15): every set is 3 pieces
- * (20" cabin, 24", 28"), EGP 3,750 for any colour; stock isn't shown to
+ * Facts and prices are the owner's (2026-12-15): every set has the 20"
+ * cabin, 24" and 28" cases (AirPlane Flower adds a vanity case, so 4
+ * pieces), EGP 3,750 for any colour; stock isn't shown to
  * shoppers, so each colour gets STOCK (above the PDP's "only N left" line)
  * until the owner enters real counts in /admin.
  *
@@ -17,21 +18,25 @@
  *
  * Run (bundled, since it imports app TypeScript):
  *   node -e "require('esbuild').buildSync({entryPoints:['scripts/import-new-collections.ts'],bundle:true,platform:'node',format:'cjs',external:['sharp','@supabase/supabase-js'],outfile:'<tmp>/import.cjs'})"
- *   NODE_PATH=node_modules node <tmp>/import.cjs "<New collections folder>" [--dry-run] [--out=<preview dir>]
+ *   NODE_PATH=node_modules node <tmp>/import.cjs "<New collections folder>" [--dry-run] [--update] [--out=<preview dir>]
  *
- * Idempotent: an existing collection or product slug is skipped.
+ * Idempotent: an existing collection or product slug is skipped. With
+ * --update, an existing product (found by its slug or an alias) gets its
+ * slug, names, copy, keywords and set label rewritten; photos, prices and
+ * stock are left alone.
  */
 import { createClient } from "@supabase/supabase-js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { buildSearchBlob } from "../lib/analytics/text";
-import { luggageFacts } from "../lib/product/luggage";
+import { luggageFacts, setPiecesText } from "../lib/product/luggage";
 
 const [root, ...flags] = process.argv.slice(2);
 const DRY = flags.includes("--dry-run");
+const UPDATE = flags.includes("--update");
 const OUT = flags.find((f) => f.startsWith("--out="))?.slice(6);
-if (!root) throw new Error('usage: import.cjs "<New collections folder>" [--dry-run] [--out=<dir>]');
+if (!root) throw new Error('usage: import.cjs "<New collections folder>" [--dry-run] [--update] [--out=<dir>]');
 
 process.loadEnvFile(".env.local");
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -83,6 +88,10 @@ const SIBLING_ORDER: Record<string, number> = {
 type Colour = { file: string; hex: string; ar: string; en: string };
 type Plan = {
   slug: string;
+  /** Slugs the product was first inserted under (--update finds it by them). */
+  aliases?: string[];
+  /** Pieces in the set: the 3 suitcases, plus the vanity case when 4. */
+  pieces: 3 | 4;
   collection: string;
   sku: string;
   dir: string;
@@ -109,21 +118,24 @@ const AIRPLANE_SIZES_EN =
 
 const PLAN: Plan[] = [
   {
-    slug: "airplane-flower-3-piece-luggage-set",
+    // Owner, 2026-12-15: the Flower set is 4 pieces, the vanity case in
+    // the photos included. "Travel case" in the copy is what the product
+    // page reads to name the 4th piece.
+    slug: "airplane-flower-4-piece-luggage-set",
+    aliases: ["airplane-flower-3-piece-luggage-set"],
+    pieces: 4,
     collection: "airplane-bags",
     sku: "AP-FL",
     dir: "AIRPLANE Bags collection/model 1",
     crop: true,
     aspect: "square",
-    name_ar: "طقم شنط سفر AirPlane فلاور — ٣ قطع سيليكون",
-    name_en: "AirPlane Flower 3-Piece Silicone Luggage Set",
-    // The supplier photos also show a small vanity case; the owner sells
-    // the 3 suitcases, so the copy says the vanity case isn't included.
-    description_ar: `طقم شنط سفر AirPlane فلاور بتصميم وردة بارز على كل شنطة ولوجو معدن في النص. ${AIRPLANE_SIZES_AR} ${AIRPLANE_AR} شنطة الميكب الصغيرة اللي في الصور مش ضمن الطقم. متوفر بـ ٦ ألوان: كحلي، أزرق فاتح، أحمر كورال، أخضر نعناعي، رمادي زيتي، وأسود. ${PAY_AR}`,
-    description_en: `The AirPlane Flower luggage set, with a raised flower pattern on every case and a metal logo badge. ${AIRPLANE_SIZES_EN} ${AIRPLANE_EN} The small vanity case in the photos is not part of the set. In 6 colours: navy, light blue, coral red, mint green, olive grey and black. ${PAY_EN}`,
+    name_ar: "طقم شنط سفر AirPlane فلاور — ٤ قطع سيليكون",
+    name_en: "AirPlane Flower 4-Piece Silicone Luggage Set",
+    description_ar: `طقم شنط سفر AirPlane فلاور ٤ قطع بتصميم وردة بارز على كل شنطة ولوجو معدن في النص. الطقم: الكبيرة ٢٨ بوصة للشحن والسفريات الطويلة، والوسط ٢٤ بوصة، والكابينة ٢٠ بوصة اللي تطلع معاك الطيارة، ومعاهم شنطة ميكب صغيرة (Travel case) بنفس التصميم. ${AIRPLANE_AR} متوفر بـ ٦ ألوان: كحلي، أزرق فاتح، أحمر كورال، أخضر نعناعي، رمادي زيتي، وأسود. ${PAY_AR}`,
+    description_en: `The AirPlane Flower 4-piece luggage set, with a raised flower pattern on every case and a metal logo badge. The set: a 28-inch large case for check-in and long trips, a 24-inch medium and a 20-inch cabin case you can take on board, plus a small matching vanity case (travel case). ${AIRPLANE_EN} In 6 colours: navy, light blue, coral red, mint green, olive grey and black. ${PAY_EN}`,
     material_ar: "سيليكون مرن مقاوم للكسر",
     material_en: "Flexible, shatter-resistant silicone",
-    keywords: ["شنط سفر ايربلين", "شنط ايربلان", "airplane bags", "airplane luggage", "طقم شنط سفر ٣ قطع", "طقم شنط سفر 3 قطع", "شنط سفر سيليكون", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28", "شنط سفر وردة"],
+    keywords: ["شنط سفر ايربلين", "شنط ايربلان", "airplane bags", "airplane luggage", "طقم شنط سفر ٤ قطع", "طقم شنط سفر 4 قطع", "شنط سفر سيليكون", "شنطة ميكب", "beauty case", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28", "شنط سفر وردة"],
     colours: [
       { file: "photo_5_2026-12-15_15-24-17.jpg", hex: "#1b2b4b", ar: "كحلي", en: "Navy" },
       { file: "photo_1_2026-12-15_15-24-17.jpg", hex: "#97b6fb", ar: "أزرق فاتح", en: "Light Blue" },
@@ -135,6 +147,7 @@ const PLAN: Plan[] = [
   },
   {
     slug: "airplane-journey-3-piece-luggage-set",
+    pieces: 3,
     collection: "airplane-bags",
     sku: "AP-JR",
     dir: "AIRPLANE Bags collection/model 3",
@@ -157,6 +170,7 @@ const PLAN: Plan[] = [
   },
   {
     slug: "et-egyptian-traveller-3-piece-luggage-set",
+    pieces: 3,
     collection: "egyptian-traveller",
     sku: "ET",
     dir: "et collections/model 1",
@@ -277,19 +291,13 @@ async function main() {
 
   // ── Products ─────────────────────────────────────────────────────
   for (const plan of PLAN) {
-    const { data: exists } = await sb.from("products").select("id").eq("slug", plan.slug).maybeSingle();
-    if (exists) {
-      console.log(`\n${plan.slug}: exists, skipped`);
-      continue;
-    }
-    if (!DRY && !colId[plan.collection]) throw new Error(`collection ${plan.collection} missing`);
-
+    const setLabel = plan.pieces === 4 ? "طقم ٤ قطع" : "طقم ٣ قطع";
     const variants = plan.colours.map((c, i) => ({
       color_hex: c.hex,
       color_ar: c.ar,
       color_en: c.en,
       size_inches: null,
-      size_label_ar: "طقم ٣ قطع",
+      size_label_ar: setLabel,
       is_set: true,
       price_override: PRICE,
       stock_qty: STOCK,
@@ -307,11 +315,59 @@ async function main() {
       product_variants: variants,
     });
     const sizes = facts?.sizes.map((s) => s.inches).join("/");
-    if (facts?.kind !== "set" || sizes !== "20/24/28" || facts.setPieces.join() !== "3") {
-      throw new Error(`${plan.slug}: luggage facts parsed as ${JSON.stringify({ kind: facts?.kind, sizes, pieces: facts?.setPieces })}`);
+    const extra = facts?.extras?.count ?? 0;
+    if (
+      facts?.kind !== "set" ||
+      sizes !== "20/24/28" ||
+      facts.setPieces.join() !== String(plan.pieces) ||
+      extra !== plan.pieces - 3
+    ) {
+      throw new Error(
+        `${plan.slug}: luggage facts parsed as ${JSON.stringify({ kind: facts?.kind, sizes, pieces: facts?.setPieces, extras: facts?.extras })}`,
+      );
     }
+    const hint = setPiecesText(facts, plan.pieces, true);
 
-    console.log(`\n${plan.slug} → ${plan.collection}: ${variants.length} colours × ${PRICE} EGP, sizes ${sizes}, ${facts.kind} of ${facts.setPieces}`);
+    const { data: found } = await sb
+      .from("products")
+      .select("id, slug")
+      .in("slug", [plan.slug, ...(plan.aliases ?? [])])
+      .maybeSingle();
+    if (found) {
+      if (!UPDATE) {
+        console.log(`\n${found.slug}: exists, skipped (--update rewrites its copy)`);
+        continue;
+      }
+      // Copy and set label only: photos, prices, stock and sort order stay.
+      console.log(`\n${found.slug} → ${plan.slug}: update copy, label "${setLabel}" · ${hint}`);
+      if (DRY) continue;
+      const { error: uErr } = await sb
+        .from("products")
+        .update({
+          slug: plan.slug,
+          name_ar: plan.name_ar,
+          name_en: plan.name_en,
+          description_ar: plan.description_ar,
+          description_en: plan.description_en,
+          material_ar: plan.material_ar,
+          material_en: plan.material_en,
+          search_keywords: plan.keywords,
+          search_blob: buildSearchBlob({ name_ar: plan.name_ar, name_en: plan.name_en, slug: plan.slug, tags: [], search_keywords: plan.keywords }),
+        })
+        .eq("id", found.id);
+      if (uErr) throw new Error(`${plan.slug}: ${uErr.message}`);
+      const { error: lErr } = await sb
+        .from("product_variants")
+        .update({ size_label_ar: setLabel })
+        .eq("product_id", found.id)
+        .in("sku", variants.map((v) => v.sku));
+      if (lErr) throw new Error(`${plan.slug} variants: ${lErr.message}`);
+      console.log("   ✓ updated");
+      continue;
+    }
+    if (!DRY && !colId[plan.collection]) throw new Error(`collection ${plan.collection} missing`);
+
+    console.log(`\n${plan.slug} → ${plan.collection}: ${variants.length} colours × ${PRICE} EGP, sizes ${sizes}, ${facts.kind} of ${facts.setPieces} · ${hint}`);
     const urls: string[] = [];
     for (let i = 0; i < plan.colours.length; i++) {
       const c = plan.colours[i];
