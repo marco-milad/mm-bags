@@ -21,8 +21,8 @@ export function getResend(): Resend {
   return cached;
 }
 
-export const EMAIL_FROM_DEFAULT = "M.M Bags <marco@mmbags.com>";
-export const ADMIN_EMAIL_DEFAULT = "marco@mmbags.com";
+// The store's own domain (verified in Resend). mmbags.com is NOT ours.
+export const EMAIL_FROM_DEFAULT = "M.M Bags <orders@2mbags.com>";
 
 export function emailFrom(): string {
   const from = process.env.EMAIL_FROM?.trim();
@@ -32,6 +32,11 @@ export function emailFrom(): string {
   return from.includes("<") ? from : `M.M Bags <${from}>`;
 }
 
-export function adminEmail(): string {
-  return process.env.ADMIN_EMAIL?.trim() || ADMIN_EMAIL_DEFAULT;
+/**
+ * Where a customer's "Reply" goes (EMAIL_REPLY_TO), or undefined to let
+ * replies go to the sender address. Deliberately not ADMIN_EMAIL: that is
+ * the admin login, not a mailbox anyone reads.
+ */
+export function replyToEmail(): string | undefined {
+  return process.env.EMAIL_REPLY_TO?.trim() || undefined;
 }

@@ -198,6 +198,7 @@ export function CheckoutFlow({
           size_inches: i.size_inches,
         })),
         couponCode: coupon?.code,
+        locale: locale === "en" ? "en" : "ar",
       }, turnstileToken);
       // The token was spent whatever the outcome; fetch a fresh one.
       human.reset();

@@ -87,6 +87,8 @@ export const placeOrderInputSchema = z.object({
   items: z.array(cartLineSchema).min(1, { message: "السلة فاضية" }),
   /** Raw code as typed; the server normalises and validates it. */
   couponCode: z.string().max(COUPON_INPUT_MAX).optional(),
+  /** Language of the order-confirmation email. Arabic when missing. */
+  locale: z.enum(["ar", "en"]).optional(),
 });
 
 export type PlaceOrderInput = z.infer<typeof placeOrderInputSchema>;

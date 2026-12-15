@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/admin/auth";
-import { adminEmail, emailFrom, getResend } from "@/lib/email";
+import { emailFrom, getResend, replyToEmail } from "@/lib/email";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SUBSCRIBER_PERCENT_OFF, couponExpiry, generateCouponCode } from "@/lib/coupons/code";
 
@@ -168,7 +168,7 @@ export async function sendBroadcast(
     };
   }
   const from = emailFrom();
-  const replyTo = adminEmail();
+  const replyTo = replyToEmail();
 
   let sent = 0;
   let failed = 0;
@@ -182,7 +182,7 @@ export async function sendBroadcast(
       const { error } = await resend.emails.send({
         from,
         to: sub.email,
-        replyTo,
+        ...(replyTo ? { replyTo } : {}),
         subject,
         html,
       });

@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/admin/auth";
 import {
-  adminEmail,
   emailFrom,
   getResend,
+  replyToEmail,
 } from "@/lib/email";
 import { sendWhatsApp } from "@/lib/twilio";
 import { SITE_URL } from "@/lib/seo/site";
@@ -215,10 +215,11 @@ async function dispatchOne(sub: Subscription): Promise<boolean> {
         productNameAr: sub.product_name_ar,
         productSlug: sub.product_slug,
       });
+      const replyTo = replyToEmail();
       const { error } = await resend.emails.send({
         from: emailFrom(),
         to: sub.guest_email,
-        replyTo: adminEmail(),
+        ...(replyTo ? { replyTo } : {}),
         subject,
         html,
       });

@@ -202,8 +202,8 @@ export default async function PrivacyPolicyPage({
             <Bullet isAr={isAr}>
               <strong>Resend</strong>{" "}
               {isAr
-                ? "— لإرسال الإيميلات (تنبيه لينا بطلبك أو بطلب الخصم، تأكيد الاشتراك، كوبونات، إلخ)."
-                : "— sends transactional emails (alerts to us about your order or discount request, subscription confirmations, coupons, etc.)."}
+                ? "— لإرسال الإيميلات (تأكيد طلبك ليك، تنبيه لينا بطلبك أو بطلب الخصم، تأكيد الاشتراك، كوبونات، إلخ)."
+                : "— sends transactional emails (your order confirmation, alerts to us about your order or discount request, subscription confirmations, coupons, etc.)."}
             </Bullet>
             <Bullet isAr={isAr}>
               <strong>Vercel</strong>{" "}

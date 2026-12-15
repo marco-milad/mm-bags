@@ -13,6 +13,7 @@ import {
   orderCookieSecret,
 } from "@/lib/orders/ownership";
 import { notifyNewOrder } from "@/lib/notifications/owner-alert";
+import { sendOrderConfirmation } from "@/lib/notifications/customer-email";
 import { hitLimits, requestIp } from "@/lib/security/rate-limit";
 import { normalizePhone, tooManyText } from "@/lib/security/limits";
 import { verifyHuman } from "@/lib/security/turnstile";
@@ -370,8 +371,10 @@ export async function placeOrder(
       );
     }
 
-    // Tell the owner, once the shopper already has their answer.
+    // Tell the owner, and email the shopper a copy, once the shopper
+    // already has their answer.
     after(() => notifyNewOrder(order.id));
+    after(() => sendOrderConfirmation(order.id, parsed.data.locale ?? "ar", user?.email ?? null));
 
     return { ok: true, orderId: order.id, orderNumber: order.order_number };
   }
