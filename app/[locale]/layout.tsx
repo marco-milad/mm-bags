@@ -18,7 +18,7 @@ import { direction, hasLocale, locales } from "@/lib/i18n-config";
 import { getDictionary } from "@/lib/i18n";
 import { getTopLevelCategoriesWithCounts } from "@/lib/queries/categories";
 import { getMegaFeaturedItems } from "@/lib/queries/catalog";
-import { SITE_DESCRIPTION_AR } from "@/lib/seo/site";
+import { SITE_DESCRIPTION_AR, SITE_URL } from "@/lib/seo/site";
 import "../globals.css";
 
 // Fonts are served from app/fonts, not fetched from Google at build time.
@@ -83,9 +83,7 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://mm-bags.vercel.app",
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
     // The store is in Tama, Sohag (two branches, since 1998) and ships to all
     // 27 governorates — the old "Cairo, Egypt" contradicted every page and

@@ -59,8 +59,8 @@ export default async function TermsOfServicePage({
         <Section title={isAr ? "1. مقدمة وقبول الشروط" : "1. Introduction & acceptance"}>
           <Body isAr={isAr}>
             {isAr
-              ? 'M.M Bags هو متجر مصري تأسس عام 1998 ومقره الرئيسي بمحافظة سوهاج (فرعين بمدينة طما — شارع الشهداء وشارع العزراء)، متخصص في شنط السفر والظهر والمدارس وشنط اليد. يديره حالياً ماركو ميلاد ("إحنا" / "M.M Bags"). المتجر الإلكتروني موجود على mmbags.com وصفحاته الفرعية.'
-              : 'M.M Bags is an Egyptian retailer founded in 1998, headquartered in Sohag governorate (two branches in Tama — Shohada Street and Al-Ozraa Street), specialising in travel, school, and everyday bags. It is currently operated by Marco Milad ("we" / "M.M Bags"). The online store lives at mmbags.com and its sub-pages.'}
+              ? 'M.M Bags هو متجر مصري تأسس عام 1998 ومقره الرئيسي بمحافظة سوهاج (فرعين بمدينة طما — شارع الشهداء وشارع العزراء)، متخصص في شنط السفر والظهر والمدارس وشنط اليد. يديره حالياً ماركو ميلاد ("إحنا" / "M.M Bags"). المتجر الإلكتروني موجود على 2mbags.com وصفحاته الفرعية.'
+              : 'M.M Bags is an Egyptian retailer founded in 1998, headquartered in Sohag governorate (two branches in Tama — Shohada Street and Al-Ozraa Street), specialising in travel, school, and everyday bags. It is currently operated by Marco Milad ("we" / "M.M Bags"). The online store lives at 2mbags.com and its sub-pages.'}
           </Body>
           <Body isAr={isAr}>
             {isAr

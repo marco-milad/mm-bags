@@ -2,7 +2,8 @@
  * Single source of truth for site-wide SEO constants.
  *
  * SITE_URL is read from NEXT_PUBLIC_APP_URL when present and falls
- * back to the production Vercel alias. We re-export the parsed URL
+ * back to the store's domain, 2mbags.com (since 2026-12-15; the old
+ * mm-bags.vercel.app address redirects there). We re-export the parsed URL
  * + helper string so callers don't have to keep re-parsing.
  */
 import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
@@ -12,7 +13,7 @@ export const SITE_FOUNDER = "Marco Milad";
 export const SITE_LOCALE_DEFAULT = "ar" as const;
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://mm-bags.vercel.app"
+  process.env.NEXT_PUBLIC_APP_URL ?? "https://2mbags.com"
 ).replace(/\/+$/, "");
 
 /** Absolute URL builder. Accepts an optional leading slash. */

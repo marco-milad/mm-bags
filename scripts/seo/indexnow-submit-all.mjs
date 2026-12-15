@@ -6,7 +6,7 @@
 // product edits are pinged automatically (lib/seo/indexnow-submit.ts).
 // The key file /<key>.txt must already be live on the site.
 const KEY = "982bd34cf276206982cb753940f98d49"; // keep in sync with lib/seo/indexnow.ts
-const site = (process.argv[2] || "https://mm-bags.vercel.app").replace(/\/+$/, "");
+const site = (process.argv[2] || "https://2mbags.com").replace(/\/+$/, "");
 const host = new URL(site).host;
 
 const keyRes = await fetch(`${site}/${KEY}.txt`);

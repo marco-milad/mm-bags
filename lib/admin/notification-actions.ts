@@ -9,6 +9,7 @@ import {
   getResend,
 } from "@/lib/email";
 import { sendWhatsApp } from "@/lib/twilio";
+import { SITE_URL } from "@/lib/seo/site";
 import type { NotificationChannel } from "@/lib/supabase/types";
 
 /**
@@ -34,9 +35,8 @@ import type { NotificationChannel } from "@/lib/supabase/types";
  * channel right here.
  */
 
-const APP_URL = (
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://mmbags.com"
-).replace(/\/+$/, "");
+// Was a hard-coded fallback to a domain we don't own.
+const APP_URL = SITE_URL;
 
 /**
  * Hard cap on the bulk run. Each WhatsApp send costs real money;
