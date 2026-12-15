@@ -20,17 +20,23 @@
  * picker option, so once sizes exist it could not be chosen), and the copy
  * gains one sentence saying any case can be bought alone.
  *
+ * Exception (owner, same day): the travel-sets line prices its cases like
+ * the standalone cases of that line in travel-bags (STANDALONE below), not
+ * as a share of the set.
+ *
  * Idempotent: SKUs that exist are skipped, copy that already says
- * "لوحدها" is left alone.
+ * "لوحدها" is left alone. --reprice also sets existing singles to the price
+ * this script gives them (it overwrites a price edited in the admin).
  *
  *   node -e "require('esbuild').buildSync({entryPoints:['scripts/add-single-pieces.ts'],bundle:true,platform:'node',format:'cjs',external:['@supabase/supabase-js'],outfile:'<tmp>/singles.cjs'})"
- *   NODE_PATH=node_modules node <tmp>/singles.cjs [--dry-run]
+ *   NODE_PATH=node_modules node <tmp>/singles.cjs [--dry-run] [--reprice]
  */
 import { createClient } from "@supabase/supabase-js";
 import { luggageFacts, pieceCount } from "../lib/product/luggage";
 import { variantOptions } from "../lib/product/variant-selection";
 
 const DRY = process.argv.includes("--dry-run");
+const REPRICE = process.argv.includes("--reprice");
 process.loadEnvFile(".env.local");
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -68,6 +74,18 @@ const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const ar = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
 const round25 = (x: number) => Math.round(x / 25) * 25;
 export const singlePrices = (setPrice: number) => SHARES.map((s) => round25(setPrice * s));
+
+/** Standalone cases in travel-bags (small / medium / large): every colour is
+ *  1150 / 1499 / 1999 except black-onyx-luggage, 1250 / 1650 / 2250. The
+ *  travel-sets singles follow the same colour's standalone price. */
+const STANDALONE = [1150, 1499, 1999] as const;
+const STANDALONE_BLACK = [1250, 1650, 2250] as const;
+const priceFor = (slug: string, setPrice: number): readonly number[] =>
+  slug.startsWith("travel-set-black")
+    ? STANDALONE_BLACK
+    : slug.startsWith("travel-set-")
+      ? STANDALONE
+      : singlePrices(setPrice);
 
 type Variant = {
   id: string;
@@ -144,9 +162,10 @@ async function main() {
 
     const effective = (v: Variant) => v.price_override ?? p.sale_price ?? p.base_price;
     const toAdd: Array<Omit<Variant, "id" | "position"> & { product_id: string; stock_qty: number }> = [];
+    const toReprice: Array<{ id: string; price: number }> = [];
     console.log(`\n${slug}: sizes ${sizes.join("/")}, ${groups.size} colour(s)`);
     for (const base of groups.values()) {
-      const prices = singlePrices(effective(base));
+      const prices = priceFor(slug, effective(base));
       const colour = base.color_hex
         ? { color_hex: base.color_hex, color_ar: base.color_ar, color_en: base.color_en }
         : { color_hex: null, color_ar: null, color_en: null };
@@ -154,7 +173,14 @@ async function main() {
       const line: string[] = [];
       sizes.forEach((inches, i) => {
         const sku = `${stem}-S${inches}`;
-        if (vs.some((v) => v.sku === sku)) return;
+        const existing = vs.find((v) => v.sku === sku);
+        if (existing) {
+          if (REPRICE && existing.price_override !== prices[i]) {
+            toReprice.push({ id: existing.id, price: prices[i] });
+            line.push(`${inches}" ${existing.price_override} → ${prices[i]}`);
+          }
+          return;
+        }
         if (taken.has(sku)) throw new Error(`${slug}: SKU ${sku} already used by another product`);
         toAdd.push({
           product_id: p.id,
@@ -212,6 +238,10 @@ async function main() {
         .update({ size_label_ar: setLabel })
         .in("id", unlabeled.map((v) => v.id));
       if (lErr) throw new Error(`${slug} labels: ${lErr.message}`);
+    }
+    for (const r of toReprice) {
+      const { error: rErr } = await sb.from("product_variants").update({ price_override: r.price }).eq("id", r.id);
+      if (rErr) throw new Error(`${slug} reprice: ${rErr.message}`);
     }
     if (toAdd.length) {
       const { error: iErr } = await sb.from("product_variants").insert(toAdd);
