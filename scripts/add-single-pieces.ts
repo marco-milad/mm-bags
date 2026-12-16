@@ -32,6 +32,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { luggageFacts, pieceCount } from "../lib/product/luggage";
+import { singlePrices } from "../lib/product/luggage-pricing";
 import { variantOptions } from "../lib/product/variant-selection";
 
 const DRY = process.argv.includes("--dry-run");
@@ -43,7 +44,6 @@ if (!URL_ || !KEY) throw new Error("Missing Supabase env vars (.env.local)");
 const sb = createClient(URL_, KEY, { auth: { persistSession: false } });
 
 const STOCK = 999;
-const SHARES = [0.29, 0.42, 0.507] as const;
 const NAMES = ["الشنطة الصغيرة", "الشنطة الوسط", "الشنطة الكبيرة"] as const;
 
 /** Sets-only travel models, owner-approved 2026-12-15. Two-piece sets are
@@ -71,8 +71,6 @@ const SLUGS = [
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const ar = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
-const round25 = (x: number) => Math.round(x / 25) * 25;
-export const singlePrices = (setPrice: number) => SHARES.map((s) => round25(setPrice * s));
 
 /** Standalone cases in travel-bags (small / medium / large): every colour is
  *  1150 / 1499 / 1999 except black-onyx-luggage, 1250 / 1650 / 2250. The
