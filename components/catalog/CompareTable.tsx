@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Check, Minus } from "lucide-react";
 import type { Locale } from "@/lib/i18n-config";
 import {
-  effectivePrice,
+  cardPrice,
+  fromPriceLabel,
   type ProductWithVariants,
 } from "@/lib/catalog-shared";
 import { cn, formatPriceEGP } from "@/lib/utils";
@@ -57,7 +58,7 @@ export function CompareTable({
 
     return {
       product: p,
-      price: effectivePrice(p),
+      ...cardPrice(p),
       hasSale: p.sale_price !== null && p.sale_price < p.base_price,
       sizes,
       colorCount: colors.size,
@@ -85,6 +86,9 @@ export function CompareTable({
       label: isRTL ? "السعر" : "Price",
       render: (d) => (
         <div className="flex flex-col items-center gap-0.5">
+          {d.from && (
+            <span className="text-[10px] text-[var(--color-text-secondary)]">{fromPriceLabel(locale)}</span>
+          )}
           <span className="font-mono text-sm font-semibold text-[var(--color-primary)]">
             {formatPriceEGP(d.price, locale)}
           </span>

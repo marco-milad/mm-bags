@@ -6,7 +6,7 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n-config";
 import type { MegaFeaturedItem } from "@/lib/catalog-shared";
-import { effectivePrice } from "@/lib/catalog-shared";
+import { fromPriceLabel } from "@/lib/catalog-shared";
 import { categoryLucideIcon } from "@/lib/categories-config";
 import type { TopLevelCategory } from "@/lib/queries/categories";
 import { cn, formatPriceEGP } from "@/lib/utils";
@@ -191,7 +191,7 @@ export function MegaMenu({
               <ul className="space-y-3">
                 {featured.map((p) => {
                   const name = locale === "ar" ? p.name_ar : p.name_en;
-                  const price = effectivePrice(p);
+                  const { price, from } = p;
                   const hasSale =
                     p.sale_price !== null && p.sale_price < p.base_price;
                   return (
@@ -217,6 +217,11 @@ export function MegaMenu({
                             {name}
                           </span>
                           <span className="flex items-baseline gap-1.5">
+                            {from && (
+                              <span className="text-[10px] text-[var(--color-text-secondary)]">
+                                {fromPriceLabel(locale)}
+                              </span>
+                            )}
                             <span className="font-mono text-sm font-semibold text-[var(--color-primary)]">
                               {formatPriceEGP(price, locale)}
                             </span>

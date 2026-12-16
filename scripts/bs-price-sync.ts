@@ -21,8 +21,8 @@
  * BS moves. A price edited in the admin for these products is overwritten.
  * Only rows that differ from the target are written. --from=<csv> (a
  * price-changes.csv from an earlier run) supplies the prices before that
- * run, for the report and for finding which variant the card price names
- * after an interrupted --apply.
+ * run, for the report. The card price (base_price) is the model's cheapest
+ * piece.
  *
  *   node -e "require('esbuild').buildSync({entryPoints:['scripts/bs-price-sync.ts'],bundle:true,platform:'node',format:'cjs',external:['@supabase/supabase-js'],outfile:'<tmp>/bs-sync.cjs'})"
  *   NODE_PATH=node_modules node <tmp>/bs-sync.cjs [--bs=<products.json>] [--evidence=<dir>] [--from=<csv>] [--apply]
@@ -281,14 +281,11 @@ async function main() {
         changes.push({ slug: p.slug, sku: v.sku, colour: v.color_en ?? "-", option: ourOption(v), from: priceOf(v), to: n.to, bs: n.bs });
       }
     }
-    // The card shows base_price: keep it on the same variant(s) it named.
-    const named = vs.filter((v) => priceOf(v) === p.base_price);
-    if (named.length) {
-      const to = Math.min(...named.map((v) => next.get(v.id)!.to));
-      if (to !== p.base_price) baseUpdates.push({ id: p.id, slug: p.slug, from: p.base_price, to });
-    } else {
-      console.log(`! ${p.slug}: base_price ${p.base_price} matches no variant, left as is`);
-    }
+    // The card shows base_price: the cheapest piece of the model (owner,
+    // 2026-12-16). Every variant carries its own price_override, so this
+    // moves only the card / sort / "from" prices, never a variant's price.
+    const to = Math.min(...vs.map((v) => next.get(v.id)!.to));
+    if (to !== p.base_price) baseUpdates.push({ id: p.id, slug: p.slug, from: p.base_price, to });
   }
 
   // Report: per product, option → from → to (distinct).

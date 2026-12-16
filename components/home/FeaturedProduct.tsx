@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Locale } from "@/lib/i18n-config";
 import type { ProductDetail } from "@/lib/queries/catalog";
 import { toCatalogCardProduct } from "@/lib/catalog-shared";
-import { effectivePrice } from "@/lib/catalog-shared";
+import { cardPrice, fromPriceLabel } from "@/lib/catalog-shared";
 import { formatPriceEGP } from "@/lib/utils";
 import { ProductSpecsChips } from "@/components/product/ProductSpecs";
 import { FeaturedProductInteractive } from "./FeaturedProductInteractive";
@@ -31,7 +31,7 @@ export function FeaturedProduct({
       : product.collection.name_en
     : null;
 
-  const price = effectivePrice(product);
+  const { price, from } = cardPrice(product);
   const hasSale =
     product.sale_price !== null && product.sale_price < product.base_price;
   const savings = hasSale
@@ -88,6 +88,9 @@ export function FeaturedProduct({
 
                 {/* Price + sale */}
                 <div className="flex flex-wrap items-baseline gap-3">
+                  {from && (
+                    <span className="text-sm text-[var(--color-text-secondary)]">{fromPriceLabel(locale)}</span>
+                  )}
                   <span className="font-mono text-2xl font-semibold text-[var(--color-primary)]">
                     {formatPriceEGP(price, locale)}
                   </span>

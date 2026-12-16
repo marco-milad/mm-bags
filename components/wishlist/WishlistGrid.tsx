@@ -7,7 +7,7 @@ import { Heart, Loader2, ShoppingBag, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n-config";
 import type { ProductWithVariants } from "@/lib/catalog-shared";
-import { effectivePrice, effectiveWebPrice, totalStock } from "@/lib/catalog-shared";
+import { cardPrice, effectiveWebPrice, fromPriceLabel, totalStock } from "@/lib/catalog-shared";
 import { formatPriceEGP, cn } from "@/lib/utils";
 import {
   useWishlistHydrated,
@@ -119,7 +119,7 @@ function WishlistCard({
   const [pending, setPending] = useState(false);
 
   const name = locale === "ar" ? product.name_ar : product.name_en;
-  const price = effectivePrice(product);
+  const { price, from } = cardPrice(product);
   const hasSale =
     product.sale_price !== null && product.sale_price < product.base_price;
   const stock = totalStock(product);
@@ -244,6 +244,9 @@ function WishlistCard({
         </Link>
 
         <div className="flex items-baseline gap-2">
+          {from && (
+            <span className="text-xs text-[var(--color-text-secondary)]">{fromPriceLabel(locale)}</span>
+          )}
           <span className="font-mono text-base font-semibold text-[var(--color-primary)]">
             {formatPriceEGP(price, locale)}
           </span>

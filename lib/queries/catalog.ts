@@ -79,7 +79,8 @@ export async function getCollectionBySlug(slug: string): Promise<Collection | nu
  * page. Same predicate + ordering + count as the previous
  * `getProducts({ tag: "best-seller", limit: 3 })` call (is_active,
  * tag match, sort_order asc then created_at desc), but selects ONLY
- * the seven values the menu renders instead of `select *` with every
+ * the values the menu renders (plus each variant's price, for the
+ * "from" price) instead of `select *` with every
  * variant — the rows cross into a client component on every request.
  */
 // One call site today (the [locale] layout). Wrapped alongside the other
@@ -90,7 +91,7 @@ export const getMegaFeaturedItems = cache(async (): Promise<MegaFeaturedItem[]> 
   const supabase = getSupabasePublicClient();
   const { data, error } = await supabase
     .from("products")
-    .select("id, slug, name_ar, name_en, images, base_price, sale_price")
+    .select("id, slug, name_ar, name_en, images, base_price, sale_price, product_variants(price_override)")
     .eq("is_active", true)
     .contains("tags", ["best-seller"])
     .order("sort_order", { ascending: true })

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n-config";
 import { cn, formatPriceEGP } from "@/lib/utils";
-import { effectivePrice, totalStock, type CatalogCardProduct } from "@/lib/catalog-shared";
+import { cardPrice, fromPriceLabel, totalStock, type CatalogCardProduct } from "@/lib/catalog-shared";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { ProductSpecsChips } from "@/components/product/ProductSpecs";
 import { ImageContainer } from "@/components/product/ImageContainer";
@@ -57,7 +57,8 @@ export function ProductCard({
   select?: { searchId?: string; listId: string; position?: number };
 }) {
   const name = locale === "ar" ? product.name_ar : product.name_en;
-  const price = effectivePrice(product);
+  // A set also sold as single suitcases shows its cheapest piece, "from".
+  const { price, from } = cardPrice(product);
   const hasSale = product.sale_price !== null && product.sale_price < product.base_price;
   const savings =
     hasSale && product.sale_price !== null
@@ -153,6 +154,9 @@ export function ProductCard({
         <h3 className="line-clamp-2 text-sm font-medium text-[var(--color-text)]">{name}</h3>
 
         <div className="mt-auto flex items-baseline gap-2">
+          {from && (
+            <span className="text-xs text-[var(--color-text-secondary)]">{fromPriceLabel(locale)}</span>
+          )}
           <span className="font-mono text-base font-semibold text-[var(--color-primary)]">
             {formatPriceEGP(price, locale)}
           </span>

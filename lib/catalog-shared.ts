@@ -136,10 +136,15 @@ export type MegaFeaturedItem = {
   image: string | null;
   base_price: number;
   sale_price: number | null;
+  /** cardPrice: the cheapest piece, `from` when the pieces differ. */
+  price: number;
+  from: boolean;
 };
 
 export function toMegaFeaturedItem(
-  p: Pick<Product, "id" | "slug" | "name_ar" | "name_en" | "images" | "base_price" | "sale_price">,
+  p: Pick<Product, "id" | "slug" | "name_ar" | "name_en" | "images" | "base_price" | "sale_price"> & {
+    product_variants?: Pick<ProductVariant, "price_override">[] | null;
+  },
 ): MegaFeaturedItem {
   return {
     id: p.id,
@@ -149,11 +154,36 @@ export function toMegaFeaturedItem(
     image: p.images?.[0] ?? null,
     base_price: p.base_price,
     sale_price: p.sale_price,
+    ...cardPrice(p),
   };
 }
 
 export function effectivePrice(product: Pick<Product, "base_price" | "sale_price">): number {
   return product.sale_price ?? product.base_price;
+}
+
+/**
+ * The price a product card (or any product-level price) shows. When the
+ * variants are priced differently — a luggage set also sold as single
+ * suitcases — it is the cheapest piece, flagged `from` so the card reads
+ * "يبدأ من …" instead of passing a suitcase price off as the set's.
+ * Otherwise it is effectivePrice, unchanged.
+ */
+export function cardPrice(
+  product: Pick<Product, "base_price" | "sale_price"> & {
+    product_variants?: Pick<ProductVariant, "price_override">[] | null;
+  },
+): { price: number; from: boolean } {
+  const prices = (product.product_variants ?? []).map((v) => effectiveWebPrice(product, v));
+  const min = Math.min(...prices);
+  return prices.some((p) => p !== min)
+    ? { price: min, from: true }
+    : { price: effectivePrice(product), from: false };
+}
+
+/** "يبدأ من" / "From" — the prefix for a cardPrice with `from` set. */
+export function fromPriceLabel(locale: string): string {
+  return locale === "ar" ? "يبدأ من" : "From";
 }
 
 /**
