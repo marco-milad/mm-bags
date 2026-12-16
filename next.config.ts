@@ -4,6 +4,16 @@ import { buildCsp } from "./lib/security/csp";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseHostname = supabaseUrl ? new URL(supabaseUrl).hostname : undefined;
 
+/** Old product slugs now served by pp-silicone-3-piece-travel-set. */
+const MERGED_TRAVEL_SETS = [
+  "travel-set-pistachio",
+  "travel-set-gray",
+  "travel-set-pink",
+  "travel-set-black-premium",
+  "travel-set-blue-ocean",
+  "travel-set-pink-light",
+].join("|");
+
 const nextConfig: NextConfig = {
   // Keep the chromium binary + puppeteer's native bindings out of the
   // serverless bundle. They're loaded at runtime by /admin/reports/export-pdf
@@ -127,6 +137,19 @@ const nextConfig: NextConfig = {
       { source: "/products/buy-it-now", destination: "/products/milano-silicone-310", permanent: true },
       { source: "/products/untitled-may26_19-58", destination: "/products/milano", permanent: true },
       { source: "/collections/all", destination: "/catalog", permanent: true },
+      // Six colours of one PP-silicone 3-piece set, merged into one product
+      // (owner, 2026-12-17). Variant ids moved with them, so ?variant= links
+      // keep working on the merged page.
+      {
+        source: `/:locale(ar|en)/products/:slug(${MERGED_TRAVEL_SETS})`,
+        destination: "/:locale/products/pp-silicone-3-piece-travel-set",
+        permanent: true,
+      },
+      {
+        source: `/products/:slug(${MERGED_TRAVEL_SETS})`,
+        destination: "/products/pp-silicone-3-piece-travel-set",
+        permanent: true,
+      },
     ];
   },
 };

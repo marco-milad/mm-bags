@@ -77,12 +77,11 @@ const COLLECTIONS = [
     slug: "airplane-bags",
     name_ar: "تشكيلة AirPlane",
     name_en: "AirPlane Series",
-    // Sets of 3 and 4 pieces, silicone and fiber (BS 050): the series copy
-    // names only what they all share.
+    // Sets of 3 and 4 pieces, all PP silicone (owner, 2026-12-17).
     description_ar:
-      "تشكيلة AirPlane: أطقم شنط سفر ٣ و٤ قطع بمقاسات كابينة ٢٠ ووسط ٢٤ وكبيرة ٢٨ بوصة، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها أطقم معاها شنطة ميكب صغيرة، وموديلات بتتباع بالقطعة كمان.",
+      "تشكيلة AirPlane: أطقم شنط سفر PP سيليكون ٣ و٤ قطع بمقاسات كابينة ٢٠ ووسط ٢٤ وكبيرة ٢٨ بوصة، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها أطقم معاها شنطة ميكب صغيرة، وموديلات بتتباع بالقطعة كمان.",
     description_en:
-      "The AirPlane series: 3- and 4-piece luggage sets with a 20-inch cabin case, a 24 and a 28 inch, double 360° wheels and a combination lock; some sets add a small vanity case, and some models sell each case on its own.",
+      "The AirPlane series: 3- and 4-piece PP silicone luggage sets with a 20-inch cabin case, a 24 and a 28 inch, double 360° wheels and a combination lock; some sets add a small vanity case, and some models sell each case on its own.",
     sort_order: 2,
   },
   {
@@ -90,9 +89,9 @@ const COLLECTIONS = [
     name_ar: "تشكيلة ET — المسافر المصري",
     name_en: "ET — Egyptian Traveller",
     description_ar:
-      "تشكيلة ET (المسافر المصري): أطقم شنط سفر ٣ قطع من سيليكون، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها موديلات بتتباع بالقطعة كمان.",
+      "تشكيلة ET (المسافر المصري): أطقم شنط سفر ٣ قطع من PP سيليكون، بعجل مزدوج ٣٦٠ درجة وقفل أرقام، وفيها موديلات بتتباع بالقطعة كمان.",
     description_en:
-      "ET (Egyptian Traveller): 3-piece silicone luggage sets with double 360° wheels and a combination lock; some models sell each case on its own.",
+      "ET (Egyptian Traveller): 3-piece PP silicone luggage sets with double 360° wheels and a combination lock; some models sell each case on its own.",
     sort_order: 3,
   },
 ];
@@ -137,10 +136,14 @@ type Plan = {
   colours: Colour[];
 };
 
+/** The shell material, as every PP model states it (owner, 2026-12-17). */
+const PP_AR = "PP سيليكون (بولي بروبيلين)";
+const PP_EN = "PP silicone (polypropylene)";
+
 const AIRPLANE_AR =
-  "خامة سيليكون مرنة مقاومة للكسر، ٤ عجلات مزدوجة بتلف ٣٦٠ درجة، يد ألومنيوم بتطول على كذا مستوى، ومسكات مبطنة من فوق ومن الجنب. فيها قفل أرقام ٣ خانات مدمج، ومن جوه مبطنة بالكامل بأحزمة لتثبيت الهدوم، وفاصل بسوستة وجيوب زيادة.";
+  "خامة PP سيليكون مرنة مقاومة للكسر، ٤ عجلات مزدوجة بتلف ٣٦٠ درجة، يد ألومنيوم بتطول على كذا مستوى، ومسكات مبطنة من فوق ومن الجنب. فيها قفل أرقام ٣ خانات مدمج، ومن جوه مبطنة بالكامل بأحزمة لتثبيت الهدوم، وفاصل بسوستة وجيوب زيادة.";
 const AIRPLANE_EN =
-  "Flexible, shatter-resistant silicone, four double 360° spinner wheels, a telescopic aluminium handle with several heights, and padded top and side handles. A built-in 3-digit combination lock; fully lined inside, with cross-straps, a zipped divider and extra pockets.";
+  "Flexible, shatter-resistant PP silicone, four double 360° spinner wheels, a telescopic aluminium handle with several heights, and padded top and side handles. A built-in 3-digit combination lock; fully lined inside, with cross-straps, a zipped divider and extra pockets.";
 const AIRPLANE_SIZES_AR =
   "الطقم: الكبيرة ٢٨ بوصة للشحن والسفريات الطويلة، والوسط ٢٤ بوصة، والكابينة ٢٠ بوصة اللي تطلع معاك الطيارة.";
 const AIRPLANE_SIZES_EN =
@@ -165,8 +168,8 @@ const PLAN: Plan[] = [
     name_en: "AirPlane Flower 4-Piece Silicone Luggage Set",
     description_ar: `طقم شنط سفر AirPlane فلاور ٤ قطع بتصميم وردة بارز على كل شنطة ولوجو معدن في النص. الطقم: الكبيرة ٢٨ بوصة للشحن والسفريات الطويلة، والوسط ٢٤ بوصة، والكابينة ٢٠ بوصة اللي تطلع معاك الطيارة، ومعاهم شنطة ميكب صغيرة (Travel case) بنفس التصميم. تقدر تاخد الطقم كامل، أو أي شنطة سفر لوحدها (٢٠ أو ٢٤ أو ٢٨ بوصة)، وشنطة الميكب بتيجي مع الطقم بس. ${AIRPLANE_AR} متوفر بـ ٦ ألوان: كحلي، أزرق فاتح، أحمر كورال، أخضر نعناعي، رمادي زيتي، وأسود. ${PAY_AR}`,
     description_en: `The AirPlane Flower 4-piece luggage set, with a raised flower pattern on every case and a metal logo badge. The set: a 28-inch large case for check-in and long trips, a 24-inch medium and a 20-inch cabin case you can take on board, plus a small matching vanity case (travel case). Take the full set, or any suitcase on its own (20, 24 or 28 inch); the vanity case comes with the set only. ${AIRPLANE_EN} In 6 colours: navy, light blue, coral red, mint green, olive grey and black. ${PAY_EN}`,
-    material_ar: "سيليكون مرن مقاوم للكسر",
-    material_en: "Flexible, shatter-resistant silicone",
+    material_ar: PP_AR,
+    material_en: PP_EN,
     keywords: ["شنط سفر ايربلين", "شنط ايربلان", "airplane bags", "airplane luggage", "طقم شنط سفر ٤ قطع", "طقم شنط سفر 4 قطع", "شنط سفر سيليكون", "شنطة ميكب", "beauty case", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28", "شنط سفر وردة"],
     colours: [
       { file: "photo_5_2026-12-15_15-24-17.jpg", hex: "#1b2b4b", ar: "كحلي", en: "Navy" },
@@ -189,8 +192,8 @@ const PLAN: Plan[] = [
     name_en: "AirPlane Journey 3-Piece Silicone Luggage Set",
     description_ar: `طقم شنط سفر AirPlane جيرني بخطوط عرضية بارزة وشريط فضي عليه اللوجو. ${AIRPLANE_SIZES_AR} ${SINGLES_AR} ${AIRPLANE_AR} متوفر بـ ٥ ألوان: خوخي، موف، أخضر زيتي، بيج، وكحلي. ${PAY_AR}`,
     description_en: `The AirPlane Journey luggage set, with raised horizontal ribs and a silver logo strip. ${AIRPLANE_SIZES_EN} ${SINGLES_EN} ${AIRPLANE_EN} In 5 colours: peach, mauve, olive green, beige and navy. ${PAY_EN}`,
-    material_ar: "سيليكون مرن مقاوم للكسر",
-    material_en: "Flexible, shatter-resistant silicone",
+    material_ar: PP_AR,
+    material_en: PP_EN,
     keywords: ["شنط سفر ايربلين", "شنط ايربلان", "airplane bags", "airplane journey", "طقم شنط سفر ٣ قطع", "طقم شنط سفر 3 قطع", "شنط سفر سيليكون", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28"],
     colours: [
       { file: "787245665_2329535624453159_4772890245301203096_n-768x960-1.jpg", hex: "#fab1a0", ar: "خوخي", en: "Peach" },
@@ -210,10 +213,10 @@ const PLAN: Plan[] = [
     aspect: "landscape",
     name_ar: "طقم شنط سفر ET المسافر المصري — ٣ قطع",
     name_en: "ET Egyptian Traveller 3-Piece Luggage Set",
-    description_ar: `طقم شنط سفر ET (المسافر المصري) هارد ٣ قطع، بخطوط عرضية بارزة بتقلل ظهور الخدوش وتفاصيل فضي في الأركان. خامة سيليكون مرنة مقاومة للصدمات والكسر، ٤ عجلات مزدوجة بتلف ٣٦٠ درجة، يد ألومنيوم بتطول، ومسكات ثابتة من فوق ومن الجنب، وفيها قفل أرقام مدمج. الطقم تقريبًا: الكبيرة ٢٨ بوصة (٧٥×٤٧×٣٠ سم) للسفريات من أسبوعين وأكتر، والوسط ٢٤ بوصة (٦٥×٤١×٢٦ سم) لرحلة من أسبوع لعشر أيام، والكابينة ٢٠ بوصة (٥٥×٣٥×٢٢ سم) اللي تطلع معاك الطيارة. ${SINGLES_AR} متوفر بـ ٥ ألوان: بيبي بلو، نبيتي، وردي، أخضر فستقي، وأسود. ${PAY_AR}`,
-    description_en: `The ET (Egyptian Traveller) 3-piece hard-shell set, with raised horizontal ribs that hide scuffs and silver corner details. Flexible silicone that resists knocks and breaking, four double 360° spinner wheels, a telescopic aluminium handle, fixed top and side handles and a built-in combination lock. The set, approximately: a 28-inch large case (75×47×30 cm) for trips of two weeks or more, a 24-inch medium (65×41×26 cm) for one week to ten days, and a 20-inch cabin case (55×35×22 cm) you can take on board. ${SINGLES_EN} In 5 colours: baby blue, burgundy, pink, pistachio green and black. ${PAY_EN}`,
-    material_ar: "سيليكون مرن مقاوم للصدمات والكسر",
-    material_en: "Flexible silicone, impact- and shatter-resistant",
+    description_ar: `طقم شنط سفر ET (المسافر المصري) هارد ٣ قطع، بخطوط عرضية بارزة بتقلل ظهور الخدوش وتفاصيل فضي في الأركان. خامة PP سيليكون مرنة مقاومة للصدمات والكسر، ٤ عجلات مزدوجة بتلف ٣٦٠ درجة، يد ألومنيوم بتطول، ومسكات ثابتة من فوق ومن الجنب، وفيها قفل أرقام مدمج. الطقم تقريبًا: الكبيرة ٢٨ بوصة (٧٥×٤٧×٣٠ سم) للسفريات من أسبوعين وأكتر، والوسط ٢٤ بوصة (٦٥×٤١×٢٦ سم) لرحلة من أسبوع لعشر أيام، والكابينة ٢٠ بوصة (٥٥×٣٥×٢٢ سم) اللي تطلع معاك الطيارة. ${SINGLES_AR} متوفر بـ ٥ ألوان: بيبي بلو، نبيتي، وردي، أخضر فستقي، وأسود. ${PAY_AR}`,
+    description_en: `The ET (Egyptian Traveller) 3-piece hard-shell set, with raised horizontal ribs that hide scuffs and silver corner details. Flexible PP silicone that resists knocks and breaking, four double 360° spinner wheels, a telescopic aluminium handle, fixed top and side handles and a built-in combination lock. The set, approximately: a 28-inch large case (75×47×30 cm) for trips of two weeks or more, a 24-inch medium (65×41×26 cm) for one week to ten days, and a 20-inch cabin case (55×35×22 cm) you can take on board. ${SINGLES_EN} In 5 colours: baby blue, burgundy, pink, pistachio green and black. ${PAY_EN}`,
+    material_ar: PP_AR,
+    material_en: PP_EN,
     keywords: ["شنط سفر et", "المسافر المصري", "egyptian traveller", "et luggage", "طقم شنط سفر ٣ قطع", "طقم شنط سفر 3 قطع", "شنط سفر بيبي بلو", "شنط سفر هارد", "شنطة كابينة 20", "شنطة سفر 24", "شنطة سفر 28"],
     colours: [
       { file: "7d7b8d75-4c58-4a78-a4ae-98040446ef56.jpg", hex: "#9ac2d3", ar: "بيبي بلو", en: "Baby Blue" },
@@ -500,10 +503,8 @@ async function main() {
       tags: [],
       material_ar: plan.material_ar,
       material_en: plan.material_en,
-      // Same family label as the other silicone hard-shell sets, so they
-      // land in the same Shop-by-Material bucket; the prose material is
-      // what the product page shows.
-      material_type: "Polycarbonate",
+      // Every model in these series is PP silicone (owner, 2026-12-17).
+      material_type: "PP Silicone",
       dimensions: '20" / 24" / 28"',
       wheel_type: "360° Spinner",
       lock_type: "Combination Lock",

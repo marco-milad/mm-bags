@@ -8,6 +8,7 @@ import {
   type ProductWithVariants,
 } from "@/lib/catalog-shared";
 import { cn, formatPriceEGP } from "@/lib/utils";
+import { materialName } from "@/lib/materials-config";
 
 /**
  * Side-by-side product comparison.
@@ -127,7 +128,8 @@ export function CompareTable({
     {
       key: "material",
       label: isRTL ? "المادة" : "Material",
-      render: (d) => d.product.material_type || <Dash />,
+      render: (d) =>
+        d.product.material_type ? materialName(d.product.material_type, locale) : <Dash />,
     },
     {
       key: "wheels",

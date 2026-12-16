@@ -13,6 +13,7 @@ import {
 } from "@/lib/seo/jsonld";
 import { clipWords, productDescription, productTitle } from "@/lib/seo/product-meta";
 import { luggageFacts } from "@/lib/product/luggage";
+import { materialName } from "@/lib/materials-config";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ViewItemTracker } from "@/components/analytics/ViewItemTracker";
 import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/lib/queries/catalog";
@@ -130,6 +131,9 @@ export default async function ProductDetailPage({
     name,
     url: `/${locale}/products/${product.slug}`,
   });
+  const material = product.material_type ? materialName(product.material_type, locale) : null;
+  const materialProse =
+    (locale === "ar" ? product.material_ar : product.material_en)?.trim() || null;
   const pdpSchemas = [
     productSchema({
       name,
@@ -144,6 +148,7 @@ export default async function ProductDetailPage({
       reviewCount: summary.total,
       shippingZones,
       luggageSizes: luggage?.sizes,
+      material: materialProse ?? material,
     }),
     breadcrumbSchema(breadcrumbItems),
   ];
@@ -198,6 +203,16 @@ export default async function ProductDetailPage({
             {locale === "ar" && product.name_en && (
               <p className="text-sm text-[var(--color-text-secondary)]">
                 {product.name_en}
+              </p>
+            )}
+            {/* The material up front (owner, 2026-12-17): PP silicone or ABS
+                is the first thing a luggage shopper compares. */}
+            {material && (
+              <p className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--color-surface-2)] px-3 py-1 text-xs font-medium text-[var(--color-text)]">
+                <span className="text-[var(--color-text-secondary)]">
+                  {locale === "ar" ? "الخامة:" : "Material:"}
+                </span>
+                {material}
               </p>
             )}
             {summary.total > 0 && (

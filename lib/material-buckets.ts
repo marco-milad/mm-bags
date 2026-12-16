@@ -77,6 +77,14 @@ const BUCKETS: ReadonlyArray<MaterialBucketMeta> = [
     matches: (m) => /leather/i.test(m),
   },
   // ─── Standalone material families ─────────────────────────────────
+  // PP = polypropylene, what the Egyptian market calls "silicone" luggage.
+  {
+    id: "pp-silicone",
+    ar: "PP سيليكون",
+    en: "PP Silicone",
+    icon: Shield,
+    matches: (m) => /\bpp\b|polypropylene/i.test(m),
+  },
   {
     id: "polycarbonate",
     ar: "بولي كاربونيت",

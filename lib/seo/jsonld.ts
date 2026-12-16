@@ -134,6 +134,8 @@ export type ProductSchemaInput = {
   /** The suitcase sizes the page's own table lists (luggageFacts); leave out
    *  for anything else, so no weight or size is claimed that isn't shown. */
   luggageSizes?: ReadonlyArray<SizeSpec>;
+  /** The shell material as the page states it ("PP سيليكون (بولي بروبيلين)"). */
+  material?: string | null;
 };
 
 /** A variant as the PDP loads it; the identity fields feed the ProductGroup. */
@@ -269,6 +271,7 @@ function productGroupSchema(p: ProductSchemaInput, url: string): Record<string, 
     url,
     productGroupID: p.sku ?? p.slug,
     brand: { "@type": "Brand", name: SITE_NAME },
+    ...(p.material ? { material: p.material } : {}),
     ...(variesBy.length > 0 ? { variesBy } : {}),
     hasVariant,
   };
@@ -290,6 +293,7 @@ export function productSchema(p: ProductSchemaInput): Record<string, unknown> {
     // Always the house brand: the CK / LV collections are "inspired" designs
     // (owner, 2026-10-28), so naming those brands here would be false.
     brand: { "@type": "Brand", name: SITE_NAME },
+    ...(p.material ? { material: p.material } : {}),
     offers: buildOffers({
       url,
       variants: p.variants,

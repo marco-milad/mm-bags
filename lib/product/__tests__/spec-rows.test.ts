@@ -25,9 +25,21 @@ const row = (p: Specs, key: string, luggage: LuggageFacts | null = null) =>
   buildSpecRows(p, "ar", luggage).find((r) => r.key === key);
 
 describe("buildSpecRows", () => {
-  it("drops material_type when the product has its own material text", () => {
-    expect(row(bag, "material")?.value).toBe("Polycarbonate");
-    expect(row({ ...bag, material_ar: "سيليكون مستورد" }, "material")).toBeUndefined();
+  // Owner, 2026-12-17: the material leads, and says PP silicone or ABS.
+  it("leads with the material: the full wording, the short name for chips", () => {
+    const pp = { ...bag, material_type: "PP Silicone", material_ar: "PP سيليكون (بولي بروبيلين)" };
+    const rows = buildSpecRows(pp, "ar");
+    expect(rows[0]).toMatchObject({ key: "material", label: "الخامة", value: "PP سيليكون (بولي بروبيلين)", short: "PP سيليكون" });
+    expect(buildSpecRows(pp, "en")[0]).toMatchObject({ label: "Material", short: "PP Silicone" });
+  });
+
+  it("falls back to the short name, or to the prose alone", () => {
+    expect(row({ ...bag, material_type: "ABS" }, "material")).toMatchObject({ value: "ABS", short: "ABS" });
+    expect(row({ ...bag, material_type: null, material_ar: "جلد طبيعي" }, "material")).toMatchObject({
+      value: "جلد طبيعي",
+      short: undefined,
+    });
+    expect(row({ ...bag, material_type: null }, "material")).toBeUndefined();
   });
 
   it("replaces the cabin text on a model without a 20-inch, and only there", () => {

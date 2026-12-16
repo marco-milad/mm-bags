@@ -28,6 +28,8 @@ type MaterialMeta = {
 // before any other "leather" rule so it doesn't get caught by the generic
 // faux-leather branch.
 const RULES: ReadonlyArray<{ test: RegExp; meta: MaterialMeta }> = [
+  // PP = polypropylene, sold in Egypt as "سيليكون" luggage (owner, 2026-12-17).
+  { test: /\bpp\b|polypropylene/i,       meta: { icon: Shield,    ar: "PP سيليكون" } },
   { test: /polycarbonate/i,                meta: { icon: Shield,    ar: "بولي كاربونيت" } },
   { test: /\babs\b/i,                      meta: { icon: Box,       ar: "ABS" } },
   { test: /genuine\s*leather|real\s*leather/i, meta: { icon: Award,     ar: "جلد طبيعي" } },
@@ -59,4 +61,9 @@ export function materialNameAr(material: string): string {
 export function materialNameEn(material: string): string {
   // Pass-through for EN since material_type is stored in English already.
   return material;
+}
+
+/** The short material name for a locale: "PP سيليكون" / "PP Silicone". */
+export function materialName(material: string, locale: string): string {
+  return locale === "ar" ? materialNameAr(material) : materialNameEn(material);
 }

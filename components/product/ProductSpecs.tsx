@@ -15,6 +15,7 @@ import type { Locale } from "@/lib/i18n-config";
 import type { Product } from "@/lib/supabase/types";
 import type { LuggageFacts } from "@/lib/product/luggage";
 import { dimsText } from "@/lib/product/size-specs";
+import { materialIcon, materialName } from "@/lib/materials-config";
 
 type SpecsSubset = Pick<
   Product,
@@ -41,6 +42,8 @@ export type SpecRow = {
   Icon: LucideIcon;
   label: string;
   value: string;
+  /** What a card chip shows when `value` is too long for it. */
+  short?: string;
 };
 
 /**
@@ -56,6 +59,22 @@ export function buildSpecRows(
 ): SpecRow[] {
   const isRTL = locale === "ar";
   const rows: SpecRow[] = [];
+
+  // Material first (owner, 2026-12-17): PP silicone vs ABS is what a shopper
+  // compares, so it leads the specs and the card chips. The prose line
+  // (material_ar/en) is the full wording; material_type gives the short name.
+  const prose = (isRTL ? product.material_ar : product.material_en)?.trim()
+    || (isRTL ? product.material_en : product.material_ar)?.trim();
+  const shortMaterial = product.material_type ? materialName(product.material_type, locale) : null;
+  if (prose || shortMaterial) {
+    rows.push({
+      key: "material",
+      Icon: product.material_type ? materialIcon(product.material_type) : Layers,
+      label: isRTL ? "الخامة" : "Material",
+      value: (prose || shortMaterial)!,
+      short: shortMaterial ?? undefined,
+    });
+  }
 
   if (product.dimensions) {
     const sizes = luggage?.sizes ?? [];
@@ -94,17 +113,6 @@ export function buildSpecRows(
       value: isRTL
         ? `حتى ${product.laptop_inches} بوصة`
         : `Up to ${product.laptop_inches}″`,
-    });
-  }
-  // The prose material wins: material_type says "Polycarbonate" on products
-  // whose own copy says silicone, and showing both contradicts itself.
-  const hasProseMaterial = !!(product.material_ar?.trim() || product.material_en?.trim());
-  if (product.material_type && !hasProseMaterial) {
-    rows.push({
-      key: "material",
-      Icon: Layers,
-      label: isRTL ? "المادة" : "Material",
-      value: product.material_type,
     });
   }
   if (product.capacity_liters !== null && product.capacity_liters !== undefined) {
@@ -217,19 +225,21 @@ export function ProductSpecsChips({
   // and on the 22/26/30" models it isn't their size at all.
   const rows = buildSpecRows(product, locale)
     .filter((r) => r.key !== "dimensions" || !isCabinOnlyText(product.dimensions))
+    // A material known only as free prose is too long for a chip.
+    .filter((r) => r.key !== "material" || r.short)
     .slice(0, max);
   if (rows.length === 0) return null;
 
   return (
     <ul className="flex flex-wrap items-center gap-1.5">
-      {rows.map(({ key, Icon, label, value }) => (
+      {rows.map(({ key, Icon, label, value, short }) => (
         <li
           key={key}
           title={`${label}: ${value}`}
           className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-2)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)]"
         >
           <Icon className="h-3 w-3" strokeWidth={1.75} aria-hidden />
-          <span className="leading-none">{shortValue(key, value)}</span>
+          <span className="leading-none">{short ?? shortValue(key, value)}</span>
         </li>
       ))}
     </ul>

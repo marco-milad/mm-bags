@@ -47,7 +47,10 @@ const STOCK = 999;
 const NAMES = ["الشنطة الصغيرة", "الشنطة الوسط", "الشنطة الكبيرة"] as const;
 
 /** Sets-only travel models, owner-approved 2026-12-15. Two-piece sets are
- *  left out (a 2-piece set is already "one or two"). */
+ *  left out (a 2-piece set is already "one or two"). The pistachio, gray,
+ *  pink, black-premium, blue-ocean and pink-light sets were merged into
+ *  pp-silicone-3-piece-travel-set on 2026-12-17 with their singles (see
+ *  scripts/merge-travel-sets.ts), so they are no longer listed here. */
 const SLUGS = [
   "bs-milano-302",
   "bs-milano-189",
@@ -55,17 +58,11 @@ const SLUGS = [
   "bs-050-4-piece-luggage-set",
   "bs-001-3-piece-luggage-set",
   "lv-3-piece-set",
-  "travel-set-pink-light",
   "travel-set-silver",
   "travel-set-black",
-  "travel-set-gray",
   "travel-set-beige",
-  "travel-set-pink",
   "travel-set-kashmir",
-  "travel-set-blue-ocean",
   "travel-set-silver-elite",
-  "travel-set-pistachio",
-  "travel-set-black-premium",
   "travel-set-silver-classic",
 ];
 

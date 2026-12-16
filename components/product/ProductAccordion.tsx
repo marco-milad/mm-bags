@@ -86,11 +86,6 @@ export function ProductAccordion({
     product.description_en,
     isAr,
   );
-  // Fallback prose-material line (material_ar/material_en) — surfaces above
-  // the icon grid since it's free-form and complements the structured
-  // material_type chip. Keeps backwards compat for products imported before
-  // the specs migration.
-  const proseMaterial = pickLocalized(product.material_ar, product.material_en, isAr);
 
   const sections: { title: string; content: React.ReactNode }[] = [
     {
@@ -107,14 +102,7 @@ export function ProductAccordion({
     {
       title: locale === "ar" ? "المواصفات" : "Specifications",
       content: (
-        <div className="flex flex-col gap-5">
-          {proseMaterial && (
-            <p dir="auto" className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              {proseMaterial}
-            </p>
-          )}
-          <ProductSpecs product={product} locale={locale} luggage={luggage} />
-        </div>
+        <ProductSpecs product={product} locale={locale} luggage={luggage} />
       ),
     },
     {
