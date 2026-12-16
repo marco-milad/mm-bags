@@ -6,8 +6,7 @@
  * material words in each description, which said "silicone", "fiber" or
  * "90% silicone / 10% fiber" without naming PP or ABS — on ABS models too.
  *
- * Not touched: the travel case (material not confirmed yet) and the packing
- * cubes (nylon). A merged product gets its material from merge-travel-sets.
+ * Not touched: the packing cubes (nylon). A merged product gets its material from merge-travel-sets.
  *
  * Dry run by default (prints every text change); --apply writes. Re-running
  * is a no-op: the rewrites skip text that already names PP or ABS.
@@ -29,7 +28,8 @@ export const PP = {
   ar: "PP سيليكون (بولي بروبيلين)",
   en: "PP silicone (polypropylene)",
 } as const;
-export const ABS = { type: "ABS", ar: "ABS", en: "ABS" } as const;
+/** ABS is sold in Egypt as "فايبر" (owner, 2026-12-17). */
+export const ABS = { type: "ABS", ar: "ABS فايبر", en: "ABS" } as const;
 
 /** The owner's PP silicone list, 2026-12-17. */
 const PP_SLUGS = [
@@ -59,6 +59,7 @@ const PP_SLUGS = [
   "airplane-flower-4-piece-luggage-set",
   "airplane-journey-3-piece-luggage-set",
   "et-egyptian-traveller-3-piece-luggage-set",
+  "travel-case-makeup-organizer", // owner, 2026-12-17
 ];
 
 /** "The rest of the models are ABS" (owner, 2026-12-17). */
@@ -97,12 +98,14 @@ export function ppEn(t: string): string {
   return t.replace(/\bsilicone\b/i, "PP silicone");
 }
 export function absAr(t: string): string {
-  if (NAMES_IT.test(t)) return t;
+  if (t.includes("ABS فايبر")) return t;
+  if (/\bABS\b/.test(t)) return t.replace("ABS", "ABS فايبر"); // first pass said "ABS" alone
+  if (/\bPP\b/.test(t)) return t;
   return t
-    .replace("سيليكون ٩٠٪ مع ألياف ١٠٪", "ABS")
-    .replace("٩٠٪ سيليكون و١٠٪ ألياف", "ABS")
-    .replace("فايبر", "ABS")
-    .replace("سيليكون", "ABS");
+    .replace("سيليكون ٩٠٪ مع ألياف ١٠٪", "ABS فايبر")
+    .replace("٩٠٪ سيليكون و١٠٪ ألياف", "ABS فايبر")
+    .replace("فايبر", "ABS فايبر")
+    .replace("سيليكون", "ABS فايبر");
 }
 export function absEn(t: string): string {
   if (NAMES_IT.test(t)) return t;

@@ -94,7 +94,7 @@ const BUCKETS: ReadonlyArray<MaterialBucketMeta> = [
   },
   {
     id: "abs",
-    ar: "ABS",
+    ar: "ABS فايبر",
     en: "ABS",
     icon: Box,
     matches: (m) => /\babs\b/i.test(m),

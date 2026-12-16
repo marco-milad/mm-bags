@@ -31,7 +31,8 @@ const RULES: ReadonlyArray<{ test: RegExp; meta: MaterialMeta }> = [
   // PP = polypropylene, sold in Egypt as "سيليكون" luggage (owner, 2026-12-17).
   { test: /\bpp\b|polypropylene/i,       meta: { icon: Shield,    ar: "PP سيليكون" } },
   { test: /polycarbonate/i,                meta: { icon: Shield,    ar: "بولي كاربونيت" } },
-  { test: /\babs\b/i,                      meta: { icon: Box,       ar: "ABS" } },
+  // ABS is what the Egyptian market calls "فايبر" (owner, 2026-12-17).
+  { test: /\babs\b/i,                      meta: { icon: Box,       ar: "ABS فايبر" } },
   { test: /genuine\s*leather|real\s*leather/i, meta: { icon: Award,     ar: "جلد طبيعي" } },
   { test: /vegan\s*leather/i,              meta: { icon: Briefcase, ar: "جلد نباتي" } },
   { test: /pu\s*leather/i,                 meta: { icon: Briefcase, ar: "جلد PU" } },

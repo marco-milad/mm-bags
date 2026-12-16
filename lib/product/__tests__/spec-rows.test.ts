@@ -34,7 +34,7 @@ describe("buildSpecRows", () => {
   });
 
   it("falls back to the short name, or to the prose alone", () => {
-    expect(row({ ...bag, material_type: "ABS" }, "material")).toMatchObject({ value: "ABS", short: "ABS" });
+    expect(row({ ...bag, material_type: "ABS" }, "material")).toMatchObject({ value: "ABS فايبر", short: "ABS فايبر" });
     expect(row({ ...bag, material_type: null, material_ar: "جلد طبيعي" }, "material")).toMatchObject({
       value: "جلد طبيعي",
       short: undefined,

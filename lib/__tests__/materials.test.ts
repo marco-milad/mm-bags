@@ -13,7 +13,8 @@ describe("luggage materials", () => {
   it("names them per locale", () => {
     expect(materialName("PP Silicone", "ar")).toBe("PP سيليكون");
     expect(materialName("PP Silicone", "en")).toBe("PP Silicone");
-    expect(materialName("ABS", "ar")).toBe("ABS");
+    expect(materialName("ABS", "ar")).toBe("ABS فايبر");
+    expect(materialName("ABS", "en")).toBe("ABS");
   });
 
   it("does not read PP into other words", () => {
