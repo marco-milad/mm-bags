@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * Sells each suitcase of a luggage set on its own (owner, 2026-12-15: the
  * supplier sells every model by the piece, "طبق وبعدين هنبقي نراجع الاسعار

@@ -17,7 +17,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { ViewItemTracker } from "@/components/analytics/ViewItemTracker";
 import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/lib/queries/catalog";
 import { ProductDetailLayout } from "@/components/product/ProductDetailLayout";
-import { ProductSizesPrices } from "@/components/product/ProductSizesPrices";
+import { ProductSizes } from "@/components/product/ProductSizes";
 import { ProductCard } from "@/components/product/ProductCard";
 import { FirstOrderCoupon } from "@/components/coupons/FirstOrderCoupon";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
@@ -218,7 +218,7 @@ export default async function ProductDetailPage({
         }
       />
 
-      <ProductSizesPrices product={product} luggage={luggage} name={name} locale={locale} />
+      <ProductSizes luggage={luggage} name={name} locale={locale} />
 
       {/* Reviews */}
       <ReviewsSection

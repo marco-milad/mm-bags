@@ -1,15 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n-config";
-import type { ProductWithVariants } from "@/lib/catalog-shared";
 import type { LuggageFacts } from "@/lib/product/luggage";
-import {
-  colorsText,
-  optionName,
-  priceRows,
-  priceSentence,
-  priceText,
-  type PriceRow,
-} from "@/lib/product/price-table";
 import {
   AIRLINE_MAX_BAG_KG,
   CHECKED_LINEAR_CM,
@@ -20,36 +11,27 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Sizes, weights and every price of the product as plain text under the buy
- * box. The picker shows one combination at a time; shoppers comparing sizes,
- * and the assistants that send them here, need all of it without tapping.
- * Server component: the tables are in the HTML.
+ * Sizes and weights of a suitcase as plain text under the buy box: shoppers
+ * comparing sizes, and the assistants that send them here, need all of it
+ * without tapping. Server component: the table is in the HTML.
+ *
+ * Prices are not repeated here (owner, 2026-12-16): the buy box shows the
+ * price of whatever size and colour is picked, and every price is still in
+ * the Product JSON-LD offers.
  */
-export function ProductSizesPrices({
-  product,
+export function ProductSizes({
   luggage,
   name,
   locale,
 }: {
-  product: ProductWithVariants;
   luggage: LuggageFacts | null;
   name: string;
   locale: Locale;
 }) {
-  const showSizes = !!luggage && luggage.sizes.length > 0;
-  const rows =
-    product.product_variants.length >= 2 ? priceRows(product, product.product_variants) : [];
-  if (!showSizes && rows.length === 0) return null;
-
+  if (!luggage || luggage.sizes.length === 0) return null;
   return (
-    <div
-      className={cn(
-        "mt-12 grid gap-10 [&>*]:min-w-0",
-        showSizes && rows.length > 1 && "lg:grid-cols-2 lg:items-start lg:gap-12",
-      )}
-    >
-      {showSizes && <SizesTable luggage={luggage} name={name} locale={locale} />}
-      {rows.length > 0 && <PricesTable rows={rows} name={name} locale={locale} />}
+    <div className="mt-12 max-w-3xl">
+      <SizesTable luggage={luggage} name={name} locale={locale} />
     </div>
   );
 }
@@ -174,63 +156,6 @@ function SizesTable({
           </p>
         </div>
       </div>
-    </section>
-  );
-}
-
-function PricesTable({ rows, name, locale }: { rows: PriceRow[]; name: string; locale: Locale }) {
-  const isAr = locale === "ar";
-  const hasOptions = rows.some((r) => r.option);
-  const hasColors = rows.some((r) => r.colors.length > 0);
-  const hasInches = rows.some((r) => r.option && r.option.inches !== null);
-  const hasNamed = rows.some((r) => r.option && r.option.inches === null);
-
-  return (
-    <section>
-      <h2 className="font-display text-2xl md:text-3xl">{isAr ? "الأسعار" : "Prices"}</h2>
-      {rows.length === 1 ? (
-        <p className="mt-3 text-sm leading-7 text-[var(--color-text)]">{priceSentence(rows[0], isAr)}</p>
-      ) : (
-        <div className="mt-4">
-          <TableFrame caption={isAr ? `أسعار ${name}` : `${name}: prices`}>
-            <thead className="bg-[var(--color-surface)]">
-              <tr>
-                {hasOptions && (
-                  <th scope="col" className={TH}>
-                    {/* Same wording as the picker in the buy box. */}
-                    {hasInches && hasNamed
-                      ? isAr ? "المقاس أو الطقم" : "Size or set"
-                      : hasInches
-                        ? isAr ? "المقاس" : "Size"
-                        : isAr ? "الاختيار" : "Option"}
-                  </th>
-                )}
-                <th scope="col" className={TH}>{isAr ? "السعر" : "Price"}</th>
-                {hasColors && <th scope="col" className={TH}>{isAr ? "الألوان" : "Colours"}</th>}
-                <th scope="col" className={TH}>{isAr ? "متاح؟" : "Stock"}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.key} className="border-t border-[var(--color-border)]">
-                  {hasOptions && (
-                    <th scope="row" className={cn(ROW_HEAD, "whitespace-nowrap")}>
-                      {optionName(r.option, isAr)}
-                    </th>
-                  )}
-                  <td className={cn(TD, "whitespace-nowrap font-medium text-[var(--color-text)]")}>
-                    {priceText(r.price, isAr)}
-                  </td>
-                  {hasColors && <td className={TD}>{colorsText(r, isAr)}</td>}
-                  <td className={cn(TD, "whitespace-nowrap", r.inStock && "text-[var(--color-success)]")}>
-                    {r.inStock ? (isAr ? "متوفر" : "In stock") : isAr ? "خلصان" : "Sold out"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </TableFrame>
-        </div>
-      )}
     </section>
   );
 }
