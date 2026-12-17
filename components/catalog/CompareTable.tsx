@@ -9,6 +9,7 @@ import {
 } from "@/lib/catalog-shared";
 import { cn, formatPriceEGP } from "@/lib/utils";
 import { materialName } from "@/lib/materials-config";
+import { lockName, wheelName } from "@/lib/product/features";
 
 /**
  * Side-by-side product comparison.
@@ -134,12 +135,12 @@ export function CompareTable({
     {
       key: "wheels",
       label: isRTL ? "نوع العجل" : "Wheels",
-      render: (d) => d.product.wheel_type || <Dash />,
+      render: (d) => d.product.wheel_type ? wheelName(d.product.wheel_type, locale) : <Dash />,
     },
     {
       key: "lock",
       label: isRTL ? "نوع القفل" : "Lock",
-      render: (d) => d.product.lock_type || <Dash />,
+      render: (d) => d.product.lock_type ? lockName(d.product.lock_type, locale) : <Dash />,
     },
     {
       key: "expandable",

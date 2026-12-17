@@ -62,6 +62,7 @@ export async function GET() {
 - Payment: cash on delivery (the courier's collection fee: EGP ${COD_FEE_BASE} up to EGP ${COD_FEE_BAND.toLocaleString("en-US")}, plus EGP ${COD_FEE_STEP} per further EGP ${COD_FEE_BAND.toLocaleString("en-US")}) or InstaPay transfer with no fee. No card payments or instalments.
 - Returns: 14 days from delivery, unused with invoice; the customer pays return shipping (the same as the shipping price for their area) on a change of mind, the store pays for manufacturing defects.
 - Warranty: one year against manufacturing defects (wheels, handles, zippers, shell).
+- Every suitcase has a combination lock, an expansion zipper and double 360° spinner wheels. Shells are PP silicone (polypropylene) or ABS; each product page says which.
 - Contact: WhatsApp ${phone}. Instagram/Facebook/TikTok: @mmbags.eg.
 - Website languages: Arabic (default) and English.
 

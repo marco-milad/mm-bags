@@ -155,7 +155,7 @@ export default async function CollectionPage({
   // series set up like it. Other collections can opt in by extending this
   // allow-list; we keep it explicit so a random collection doesn't surface
   // an unhelpful 1-product comparison table.
-  const COMPARE_ENABLED = new Set(["milano-series", "airplane-bags", "egyptian-traveller"]);
+  const COMPARE_ENABLED = new Set(["milano-series", "airplane-bags", "egyptian-traveller", "pp-samsonite"]);
   const compareHref =
     COMPARE_ENABLED.has(collection.slug) && products.length >= 2
       ? `/${locale}/catalog/${collection.slug}/compare`

@@ -42,6 +42,7 @@ const COMPACT_COLLECTION_SLUGS: ReadonlySet<string> = new Set([
   // the thumbnail rail's min-content reaches ~1024 px on mobile and
   // drags the whole grid column past the viewport.
   "calvin-klein",
+  "pp-samsonite",
 ]);
 
 export function ProductDetailLayout({

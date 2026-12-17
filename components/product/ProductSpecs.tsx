@@ -14,6 +14,7 @@ import {
 import type { Locale } from "@/lib/i18n-config";
 import type { Product } from "@/lib/supabase/types";
 import type { LuggageFacts } from "@/lib/product/luggage";
+import { lockName, wheelName } from "@/lib/product/features";
 import { dimsText } from "@/lib/product/size-specs";
 import { materialIcon, materialName } from "@/lib/materials-config";
 
@@ -125,20 +126,22 @@ export function buildSpecRows(
         : `${product.capacity_liters}L`,
     });
   }
-  if (product.wheel_type) {
-    rows.push({
-      key: "wheels",
-      Icon: RotateCw,
-      label: isRTL ? "نوع العجل" : "Wheels",
-      value: product.wheel_type,
-    });
-  }
+  // The lock before the wheels (owner, 2026-12-17): a card has room for three
+  // chips, and the wheels would push the lock off it.
   if (product.lock_type) {
     rows.push({
       key: "lock",
       Icon: Lock,
       label: isRTL ? "نوع القفل" : "Lock",
-      value: product.lock_type,
+      value: lockName(product.lock_type, locale),
+    });
+  }
+  if (product.wheel_type) {
+    rows.push({
+      key: "wheels",
+      Icon: RotateCw,
+      label: isRTL ? "نوع العجل" : "Wheels",
+      value: wheelName(product.wheel_type, locale),
     });
   }
   if (product.is_water_resistant) {
@@ -155,6 +158,8 @@ export function buildSpecRows(
       Icon: Maximize2,
       label: isRTL ? "قابل للتمديد" : "Expandable",
       value: isRTL ? "نعم" : "Yes",
+      // A chip has no label, so "Yes" alone says nothing there.
+      short: isRTL ? "سوستة توسيع" : "Expandable",
     });
   }
 

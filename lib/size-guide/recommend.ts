@@ -50,7 +50,9 @@ function sizeFacts(size: RecommendedSize): Facts {
       alt: null,
     };
   }
-  const [main, close] = CLOSEST[size].map(spec);
+  const [mainInches, closeInches] = CLOSEST[size];
+  const main = spec(mainInches);
+  const close = spec(closeInches);
   // What the next size up means at the airport.
   const noteAr =
     close.inches === 22
@@ -67,7 +69,7 @@ function sizeFacts(size: RecommendedSize): Facts {
   return {
     facts_ar: `حوالي ${dimsText(main)} سم بالعجل، وبتشيل لحد ${main.maxKg} كيلو تقريبًا. أغلب موديلات ميلانو أقرب مقاس فيها ${close.inches} بوصة: حوالي ${dimsText(close)} سم، ولحد ${close.maxKg} كيلو تقريبًا.${noteAr}`,
     facts_en: `About ${dimsText(main)} cm including wheels, packs up to about ${main.maxKg} kg. In most Milano models the closest size is ${close.inches}-inch: about ${dimsText(close)} cm, up to about ${close.maxKg} kg.${noteEn}`,
-    alt: { inches: close.inches, filter: `?size=${close.inches}` },
+    alt: { inches: closeInches, filter: `?size=${closeInches}` },
   };
 }
 

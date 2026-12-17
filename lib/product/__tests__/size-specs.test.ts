@@ -3,6 +3,7 @@ import {
   AIRLINE_MAX_BAG_KG,
   CHECKED_LINEAR_CM,
   LUGGAGE_INCHES,
+  PRODUCT_INCHES,
   dimsText,
   linearCm,
   productLuggageSizes,
@@ -18,7 +19,7 @@ describe("size specs", () => {
   });
 
   it("every step up is bigger and takes more", () => {
-    const all = LUGGAGE_INCHES.map((i) => sizeSpec(i)!);
+    const all = PRODUCT_INCHES.map((i) => sizeSpec(i)!);
     for (let i = 1; i < all.length; i++) {
       expect(all[i].heightCm).toBeGreaterThan(all[i - 1].heightCm);
       expect(all[i].maxKg).toBeGreaterThan(all[i - 1].maxKg);
@@ -59,6 +60,14 @@ describe("productLuggageSizes", () => {
     expect(sizes({ description_ar: "من ٣ قطع بمقاسات ٢٢ و٢٦ و٣٠ بوصة. خامة سيليكون" })).toEqual([22, 26, 30]);
     expect(sizes({ description_ar: "مقاس كبير ٢٨ بوصة (L) + وسط ٢٤ بوصة (M) + كابن ٢٠ بوصة (S)" })).toEqual([20, 24, 28]);
     expect(sizes({ description_ar: "٣ قطع: ٢٠ بوصة مقاس كابينة، و٢٤ بوصة لرحلة ٤–٧ أيام، و٢٨ بوصة لأسبوع" })).toEqual([20, 24, 28]);
+  });
+
+  it("knows the odd sizes some sets have, without adding them to the guides", () => {
+    expect(
+      sizes({ product_variants: [32, 18, 28, 20, 24].map((n) => ({ size_inches: n })) }),
+    ).toEqual([18, 20, 24, 28, 32]);
+    expect(sizes({ collectionSlug: "pp-samsonite", description_ar: "كابينة ١٩ بوصة، وسط ٢٣ بوصة، وكبيرة ٢٧ بوصة" })).toEqual([19, 23, 27]);
+    expect(LUGGAGE_INCHES).toEqual([20, 22, 24, 26, 28, 30]);
   });
 
   it("falls back to the dimensions text", () => {

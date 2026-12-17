@@ -12,14 +12,24 @@
  * published figures for the same sizes (Milano sets on Egyptian stores,
  * Xiaomi and American Tourister specs), checked 2026-12-13. Replace them with
  * a tape measurement when we have one: this table is the only place to edit.
+ *
+ * 18/19/23/27/32" only exist as pieces of a few sets. 19, 23 and 27 sit
+ * between their neighbours here; 18 and 32 follow the range sellers publish
+ * (18": 45-58 cm tall, 32": 81-86 cm tall, checked 2026-12-17). Their kilos
+ * continue the same steps; the owner approved them on 2026-12-17.
  */
 import { toLatinDigits } from "./digits";
 
+/** The shelf sizes the guides, the FAQ and the size quiz talk about. */
 export const LUGGAGE_INCHES = [20, 22, 24, 26, 28, 30] as const;
 export type LuggageInches = (typeof LUGGAGE_INCHES)[number];
 
+/** Every size a product can come in: the shelf sizes plus the odd ones. */
+export const PRODUCT_INCHES = [18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 32] as const;
+export type ProductInches = (typeof PRODUCT_INCHES)[number];
+
 export type SizeSpec = {
-  inches: LuggageInches;
+  inches: ProductInches;
   /** Shelf name shoppers use. */
   nameAr: string;
   nameEn: string;
@@ -32,7 +42,17 @@ export type SizeSpec = {
   tripEn: string;
 };
 
-const SPECS: Record<LuggageInches, SizeSpec> = {
+const SPECS: Record<ProductInches, SizeSpec> = {
+  18: {
+    inches: 18, nameAr: "كابينة صغيرة", nameEn: "Small cabin",
+    heightCm: 50, widthCm: 34, depthCm: 20, maxKg: 8,
+    tripAr: "1–3 أيام", tripEn: "1–3 days",
+  },
+  19: {
+    inches: 19, nameAr: "كابينة", nameEn: "Cabin",
+    heightCm: 53, widthCm: 36, depthCm: 21, maxKg: 9,
+    tripAr: "1–3 أيام", tripEn: "1–3 days",
+  },
   20: {
     inches: 20, nameAr: "كابينة", nameEn: "Cabin",
     heightCm: 55, widthCm: 38, depthCm: 22, maxKg: 10,
@@ -43,6 +63,11 @@ const SPECS: Record<LuggageInches, SizeSpec> = {
     heightCm: 59, widthCm: 36, depthCm: 23, maxKg: 12,
     tripAr: "3–4 أيام", tripEn: "3–4 days",
   },
+  23: {
+    inches: 23, nameAr: "وسط", nameEn: "Medium",
+    heightCm: 62, widthCm: 39, depthCm: 26, maxKg: 16,
+    tripAr: "4–7 أيام", tripEn: "4–7 days",
+  },
   24: {
     inches: 24, nameAr: "وسط", nameEn: "Medium",
     heightCm: 65, widthCm: 41, depthCm: 28, maxKg: 20,
@@ -51,6 +76,11 @@ const SPECS: Record<LuggageInches, SizeSpec> = {
   26: {
     inches: 26, nameAr: "وسط", nameEn: "Medium",
     heightCm: 69, widthCm: 43, depthCm: 29, maxKg: 25,
+    tripAr: "أسبوع لأسبوعين", tripEn: "1–2 weeks",
+  },
+  27: {
+    inches: 27, nameAr: "كبيرة", nameEn: "Large",
+    heightCm: 73, widthCm: 46, depthCm: 31, maxKg: 27,
     tripAr: "أسبوع لأسبوعين", tripEn: "1–2 weeks",
   },
   28: {
@@ -63,6 +93,11 @@ const SPECS: Record<LuggageInches, SizeSpec> = {
     heightCm: 80, widthCm: 50, depthCm: 33, maxKg: 35,
     tripAr: "أكتر من أسبوعين", tripEn: "2 weeks or more",
   },
+  32: {
+    inches: 32, nameAr: "كبيرة جدًا", nameEn: "Extra large",
+    heightCm: 85, widthCm: 55, depthCm: 34, maxKg: 38,
+    tripAr: "أكتر من أسبوعين", tripEn: "2 weeks or more",
+  },
 };
 
 /** Airlines refuse a single checked bag above this, whatever the case takes. */
@@ -73,7 +108,7 @@ export const COMMON_ALLOWANCE_KG = 23;
 export const CHECKED_LINEAR_CM = 158;
 
 export function sizeSpec(inches: number | null | undefined): SizeSpec | null {
-  return inches != null && inches in SPECS ? SPECS[inches as LuggageInches] : null;
+  return inches != null && inches in SPECS ? SPECS[inches as ProductInches] : null;
 }
 
 /** "69 × 43 × 29" — add the unit in the caller's language. */
@@ -95,12 +130,14 @@ export function sizeSentence(s: SizeSpec, isAr: boolean): string {
 /** Collections whose products are suitcases (the rest have no luggage sizes). */
 export const LUGGAGE_COLLECTION_SLUGS = [
   "milano-series", "travel-sets", "two-piece-sets", "travel-bags", "calvin-klein", "lv-collection",
-  "airplane-bags", "egyptian-traveller",
+  "airplane-bags", "egyptian-traveller", "pp-samsonite",
 ] as const;
 
 export function isLuggageCollection(slug: string | null | undefined): boolean {
   return !!slug && (LUGGAGE_COLLECTION_SLUGS as readonly string[]).includes(slug);
 }
+
+const INCHES_IN_TEXT = new RegExp(`(?<!\\d)(${PRODUCT_INCHES.join("|")})\\s*(?:"|”|″|بوصة|inch)`, "g");
 
 /**
  * Suitcase sizes a product comes in, ascending: the sizes sold singly
@@ -120,7 +157,7 @@ export function productLuggageSizes(p: {
     const t = toLatinDigits(text ?? "");
     // `20"`, "20 بوصة", "20 inch" — or a list whose last item has the unit
     // or that follows "مقاس/المقاسات" ("المقاسات 22 و 26 و 30").
-    for (const m of t.matchAll(/(?<!\d)(20|22|24|26|28|30)\s*(?:"|”|″|بوصة|inch)/g)) found.add(Number(m[1]));
+    for (const m of t.matchAll(INCHES_IN_TEXT)) found.add(Number(m[1]));
     for (const m of t.matchAll(/(?:مقاس|المقاسات|مقاسات)\s*((?:\d{2}(?!\d)\s*(?:و\s*|\/\s*|،\s*)?)+)/g)) {
       for (const n of m[1].matchAll(/\d{2}/g)) found.add(Number(n[0]));
     }
@@ -134,5 +171,5 @@ export function productLuggageSizes(p: {
   // only needed for sets, and the description names the pieces exactly.
   if (found.size === 0) collect(p.description_ar);
   if (found.size === 0) collect(p.dimensions);
-  return LUGGAGE_INCHES.filter((i) => found.has(i)).map((i) => SPECS[i]);
+  return PRODUCT_INCHES.filter((i) => found.has(i)).map((i) => SPECS[i]);
 }

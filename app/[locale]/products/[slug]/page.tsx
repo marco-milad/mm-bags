@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getActiveShippingZones } from "@/lib/shipping/zones";
 import { notFound } from "next/navigation";
+import { Check } from "lucide-react";
 import { hasLocale } from "@/lib/i18n-config";
 import {
   absoluteUrl,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/seo/jsonld";
 import { clipWords, productDescription, productTitle } from "@/lib/seo/product-meta";
 import { luggageFacts } from "@/lib/product/luggage";
+import { luggageHighlights } from "@/lib/product/features";
 import { materialName } from "@/lib/materials-config";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ViewItemTracker } from "@/components/analytics/ViewItemTracker";
@@ -132,6 +134,7 @@ export default async function ProductDetailPage({
     url: `/${locale}/products/${product.slug}`,
   });
   const material = product.material_type ? materialName(product.material_type, locale) : null;
+  const highlights = luggageHighlights(product, locale);
   const materialProse =
     (locale === "ar" ? product.material_ar : product.material_en)?.trim() || null;
   const pdpSchemas = [
@@ -214,6 +217,24 @@ export default async function ProductDetailPage({
                 </span>
                 {material}
               </p>
+            )}
+            {/* Lock, expansion and wheels next to it (owner, 2026-12-17). */}
+            {highlights.length > 0 && (
+              <ul className="flex flex-wrap gap-1.5">
+                {highlights.map((h) => (
+                  <li
+                    key={h.key}
+                    className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-2)] px-3 py-1 text-xs font-medium text-[var(--color-text)]"
+                  >
+                    <Check
+                      aria-hidden
+                      className="h-3.5 w-3.5 text-[var(--color-success)]"
+                      strokeWidth={2.25}
+                    />
+                    {h.label}
+                  </li>
+                ))}
+              </ul>
             )}
             {summary.total > 0 && (
               <a

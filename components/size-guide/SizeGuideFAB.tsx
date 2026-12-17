@@ -23,12 +23,13 @@ const TRAVEL_CATALOG_SLUGS = new Set([
   "travel-accessories",
   "airplane-bags",
   "egyptian-traveller",
+  "pp-samsonite",
 ]);
 
 // Product slugs that belong to a travel-bag family. We match by slug prefix
 // rather than walking a join to product.collection because this runs on
 // every route change and we already have the slug in the URL.
-const TRAVEL_PRODUCT_PREFIXES = ["bs-milano-", "ck-", "airplane-", "et-"];
+const TRAVEL_PRODUCT_PREFIXES = ["bs-milano-", "milano-", "pp-samsonite-", "ck-", "airplane-", "et-"];
 
 // Path-based visibility. Show ONLY on travel-bag catalogs + travel-bag
 // product detail pages.
