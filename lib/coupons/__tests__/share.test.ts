@@ -54,6 +54,21 @@ describe("firstOrderCodeText", () => {
     expect(t).toContain("MM-ABC234");
   });
 
+  it("a code the owner made himself doesn't say the customer asked for it", () => {
+    const ar = firstOrderCodeText({ ...base, percentOff: 15, asked: false });
+    expect(ar).toContain("خاص بيك");
+    expect(ar).not.toContain("اللي طلبته");
+    expect(ar).toContain("15%");
+    const en = firstOrderCodeText({ ...base, locale: "en", asked: false });
+    expect(en).toContain("just for you");
+    expect(en).not.toContain("you asked for");
+  });
+
+  it("the code on its own opens the chat with nothing but the code", () => {
+    const url = new URL(customerWhatsappHref("01012345678", "MM-ABC234")!);
+    expect(url.searchParams.get("text")).toBe("MM-ABC234");
+  });
+
   it("works without an expiry, and opens a chat with the stored number", () => {
     const t = firstOrderCodeText({ ...base, expiresAt: null });
     expect(t).not.toContain("صالح لحد");

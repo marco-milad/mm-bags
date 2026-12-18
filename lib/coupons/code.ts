@@ -23,6 +23,15 @@ export const COUPON_VALID_DAYS = 60;
 export const FIRST_ORDER_PERCENT_OFF = 10;
 /** Counted from the owner's approval. */
 export const FIRST_ORDER_VALID_DAYS = 14;
+/**
+ * Codes the owner makes from the dashboard (owner, 2026-12-18): his
+ * percentage and validity, still one per number and first order only.
+ * Capped at 50% so a slip of the finger can't give the products away.
+ */
+export const MANUAL_PERCENT_MIN = 1;
+export const MANUAL_PERCENT_MAX = 50;
+export const MANUAL_DAYS_MIN = 1;
+export const MANUAL_DAYS_MAX = 60;
 /** How soon the shopper is told to expect an answer on WhatsApp. */
 export const COUPON_REPLY_HOURS = 24;
 /** Codes are short; anything longer than this is not a code. */
@@ -201,6 +210,45 @@ export function firstOrderStep(
   const status = couponStatus(existing, now);
   if (status === "used") return "used";
   return status === "expired" ? "renew" : "reuse";
+}
+
+export type ManualCouponInput = {
+  phone: unknown;
+  percent: unknown;
+  days: unknown;
+  locale: unknown;
+};
+
+export type ManualCouponTerms = {
+  /** Last 10 digits, what coupons.phone holds. */
+  phoneKey: string;
+  percentOff: number;
+  validDays: number;
+  locale: "ar" | "en";
+};
+
+/** Whole numbers only, from a form field or a number. */
+function wholeNumber(raw: unknown): number | null {
+  const s = typeof raw === "number" ? String(raw) : typeof raw === "string" ? raw.trim() : "";
+  const latin = s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  return /^\d{1,3}$/.test(latin) ? Number(latin) : null;
+}
+
+/** Checks what the owner typed into the "new coupon" form. */
+export function parseManualCoupon(
+  input: ManualCouponInput,
+): { ok: true; terms: ManualCouponTerms } | { ok: false; reason: "invalid_phone" | "invalid_percent" | "invalid_days" } {
+  const phoneKey = couponPhoneKey(input.phone);
+  if (!phoneKey) return { ok: false, reason: "invalid_phone" };
+  const percentOff = wholeNumber(input.percent);
+  if (percentOff === null || percentOff < MANUAL_PERCENT_MIN || percentOff > MANUAL_PERCENT_MAX) {
+    return { ok: false, reason: "invalid_percent" };
+  }
+  const validDays = wholeNumber(input.days);
+  if (validDays === null || validDays < MANUAL_DAYS_MIN || validDays > MANUAL_DAYS_MAX) {
+    return { ok: false, reason: "invalid_days" };
+  }
+  return { ok: true, terms: { phoneKey, percentOff, validDays, locale: input.locale === "en" ? "en" : "ar" } };
 }
 
 export type FirstOrderRefusal =

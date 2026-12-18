@@ -111,7 +111,7 @@ export default async function OrderConfirmationPage({
   const { data: order } = await admin
     .from("orders")
     .select(
-      "id, order_number, user_id, guest_email, status, payment_method, payment_status, subtotal, discount_amount, shipping_fee, cod_fee, total, shipping_address, created_at, order_items (qty, unit_price, snapshot_name)",
+      "id, order_number, user_id, guest_email, status, payment_method, payment_status, subtotal, discount_amount, manual_discount, shipping_fee, cod_fee, total, shipping_address, created_at, order_items (qty, unit_price, snapshot_name)",
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -323,6 +323,12 @@ export default async function OrderConfirmationPage({
               <Row
                 label={locale === "ar" ? "خصم الكود" : "Code discount"}
                 value={`− ${formatPriceEGP(Number(order.discount_amount), locale)}`}
+              />
+            )}
+            {Number(order.manual_discount ?? 0) > 0 && (
+              <Row
+                label={locale === "ar" ? "خصم إضافي" : "Extra discount"}
+                value={`− ${formatPriceEGP(Number(order.manual_discount), locale)}`}
               />
             )}
             <Row

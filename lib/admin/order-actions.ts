@@ -10,6 +10,16 @@ import { buildPostDeliveryMessage } from "@/lib/reviews/post-delivery";
 import type { Locale } from "@/lib/i18n-config";
 import type { OrderStatus } from "@/lib/supabase/types";
 import { COURIER_NAME, cairoDateISO, deliveryDeadline } from "@/lib/shipping/shared";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  MANUAL_DISCOUNT_NOTE_MAX,
+  MANUAL_DISCOUNT_STATUSES,
+  canSetManualDiscount,
+  manualDiscountAmount,
+  manualDiscountRoom,
+  totalsWithManualDiscount,
+  type ManualDiscountMode,
+} from "@/lib/orders/manual-discount";
 
 const ORDER_STATUSES: ReadonlyArray<OrderStatus> = [
   "pending",
@@ -235,6 +245,155 @@ async function sendDeliveryWhatsAppBestEffort(
       res.error,
     );
   }
+}
+
+// ─── Reopen a cancelled order (0035) ─────────────────────────────────
+
+/** Where a cancelled order can be sent back to: anywhere before delivery. */
+const REOPEN_STATUSES = ["pending", "confirmed", "processing", "shipped", "out_for_delivery"] as const;
+
+export type ReopenResult =
+  | { ok: true; status: OrderStatus; movedFromPending: boolean }
+  | { ok: false; reason: "stock"; item: string; have: number; need: number }
+  | { ok: false; reason: "gone" | "not_cancelled" | "invalid" | "unavailable" };
+
+/**
+ * Takes back a cancellation (owner, 2026-12-18). The cancel put the stock
+ * back, so reopen_cancelled_order takes it out again in the same
+ * transaction as the status change, or refuses and changes nothing when a
+ * piece has sold out since. An unpaid InstaPay order lands on "confirmed",
+ * not "pending": the expiry sweep would cancel a pending one again at once.
+ */
+export async function reopenCancelledOrder(input: { orderId: string; status: string }): Promise<ReopenResult> {
+  await requireAdmin(["admin", "manager"]);
+  const parsed = z
+    .object({ orderId: z.uuid(), status: z.enum(REOPEN_STATUSES) })
+    .safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { orderId, status } = parsed.data;
+
+  const {
+    data: { user },
+  } = await (await createSupabaseServerClient()).auth.getUser();
+  const admin = getSupabaseAdminClient();
+  const { data, error } = await admin.rpc("reopen_cancelled_order", {
+    p_order_id: orderId,
+    p_status: status,
+    p_by: user?.id ?? null,
+  });
+
+  if (error) {
+    if (error.message.includes("is not cancelled")) return { ok: false, reason: "not_cancelled" };
+    if (error.code === "P0002") return { ok: false, reason: "gone" };
+    const short = /has (-?\d+) in stock, needs (\d+)/.exec(error.message);
+    if (short) {
+      const { data: v } = await admin
+        .from("product_variants")
+        .select("color_ar, size_label_ar, product:products(name_ar)")
+        .eq("id", error.hint ?? "")
+        .maybeSingle();
+      const row = v as unknown as {
+        color_ar: string | null;
+        size_label_ar: string | null;
+        product: { name_ar: string } | null;
+      } | null;
+      const item = row
+        ? [row.product?.name_ar, row.color_ar, row.size_label_ar].filter(Boolean).join(" · ")
+        : "";
+      return { ok: false, reason: "stock", item, have: Number(short[1]), need: Number(short[2]) };
+    }
+    console.error(`[orders/${orderId}] reopen failed:`, error.message);
+    return { ok: false, reason: "unavailable" };
+  }
+
+  const reopened = Array.isArray(data) ? data[0] : null;
+  revalidateProduct();
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin/stock");
+  revalidatePath("/admin");
+  const finalStatus = (reopened?.new_status ?? status) as OrderStatus;
+  return { ok: true, status: finalStatus, movedFromPending: status === "pending" && finalStatus !== "pending" };
+}
+
+// ─── Manual discount (0035) ──────────────────────────────────────────
+
+export type ManualDiscountResult =
+  | { ok: true; total: number; refund: number; owed: number }
+  | { ok: false; reason: "invalid" | "too_much" | "locked" | "changed" | "unavailable"; room?: number };
+
+const manualDiscountSchema = z.object({
+  orderId: z.uuid(),
+  mode: z.enum(["percent", "amount"]),
+  value: z.number(),
+  note: z.string().trim().max(MANUAL_DISCOUNT_NOTE_MAX).optional(),
+});
+
+/**
+ * Sets (or with 0, removes) the owner's own discount on an online order,
+ * before it goes to the courier: a shopper mistyped their code, say. The
+ * total and the COD fee move with it in ONE conditional UPDATE that only
+ * matches the order as it was read, so two tabs can't both apply theirs on
+ * top of each other. A paid InstaPay order is allowed; the result says how
+ * much to send back.
+ */
+export async function setManualDiscount(input: {
+  orderId: string;
+  mode: ManualDiscountMode;
+  value: number;
+  note?: string;
+}): Promise<ManualDiscountResult> {
+  await requireAdmin(["admin", "manager"]);
+  const parsed = manualDiscountSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { orderId, mode, value, note } = parsed.data;
+
+  const admin = getSupabaseAdminClient();
+  const { data: order, error: readErr } = await admin
+    .from("orders")
+    .select(
+      "status, payment_method, payment_status, subtotal, discount_amount, loyalty_discount, manual_discount, cod_fee, total",
+    )
+    .eq("id", orderId)
+    .maybeSingle();
+  if (readErr || !order) return { ok: false, reason: "unavailable" };
+  if (!canSetManualDiscount(order)) return { ok: false, reason: "locked" };
+
+  const amount = manualDiscountAmount(mode, value, order.subtotal);
+  if (amount === null) return { ok: false, reason: "invalid" };
+  const room = manualDiscountRoom(order);
+  if (amount > room) return { ok: false, reason: "too_much", room };
+
+  const totals = totalsWithManualDiscount(order, amount);
+  const {
+    data: { user },
+  } = await (await createSupabaseServerClient()).auth.getUser();
+  const { data: saved, error } = await admin
+    .from("orders")
+    .update({
+      manual_discount: amount,
+      manual_discount_note: amount > 0 ? note || null : null,
+      manual_discount_by: amount > 0 ? (user?.id ?? null) : null,
+      manual_discount_at: amount > 0 ? new Date().toISOString() : null,
+      total: totals.total,
+      cod_fee: totals.codFee,
+    })
+    .eq("id", orderId)
+    .eq("total", order.total)
+    .eq("manual_discount", order.manual_discount ?? 0)
+    .in("status", [...MANUAL_DISCOUNT_STATUSES])
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    console.error(`[orders/${orderId}] manual discount failed:`, error.message);
+    return { ok: false, reason: "unavailable" };
+  }
+  if (!saved) return { ok: false, reason: "changed" };
+
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin");
+  return { ok: true, total: totals.total, refund: totals.refund, owed: totals.owed };
 }
 
 // ─── COD tracking ────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Copy, MessageCircle } from "lucide-react";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
 import { orderStatusLabel } from "@/lib/admin/labels";
@@ -17,7 +17,7 @@ import { formatPriceEGP } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-/** One discount request: decide, then answer the customer on WhatsApp. */
+/** One discount request (or a code the owner made himself): decide, then answer the customer on WhatsApp. */
 export default async function CouponRequestPage({ params }: PageProps<"/admin/coupons/[id]">) {
   await requireAdmin(["admin", "manager"]);
   const locale = await getAdminLocale();
@@ -28,6 +28,9 @@ export default async function CouponRequestPage({ params }: PageProps<"/admin/co
   const orders = await listOrdersOfMobile(request.mobile);
 
   const { state, coupon } = request;
+  const byOwner = request.origin === "admin";
+  // The code's own terms once there is one; the site offer before.
+  const percent = coupon?.percent_off ?? FIRST_ORDER_PERCENT_OFF;
   // Same rule as checkout: a cancelled order doesn't count as their first.
   const hasOrdered = orders.some((o) => o.status !== "cancelled");
   const BackArrow = isAr ? ArrowRight : ArrowLeft;
@@ -51,6 +54,7 @@ export default async function CouponRequestPage({ params }: PageProps<"/admin/co
           siteUrl: SITE_URL,
           productSlug: request.product?.slug,
           reminder,
+          asked: !byOwner,
         })
       : firstOrderGreetingText(request.locale);
   const canApprove = !hasOrdered && (state === "pending" || state === "expired" || state === "rejected");
@@ -68,15 +72,19 @@ export default async function CouponRequestPage({ params }: PageProps<"/admin/co
       <header className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            {isAr
-              ? `طلب خصم ${FIRST_ORDER_PERCENT_OFF}% على أول طلب`
-              : `Request for ${FIRST_ORDER_PERCENT_OFF}% off a first order`}
+            {byOwner
+              ? isAr
+                ? `كود خصم ${percent}% على أول طلب، عملته من لوحة التحكم`
+                : `${percent}% first-order code you made from the dashboard`
+              : isAr
+                ? `طلب خصم ${percent}% على أول طلب`
+                : `Request for ${percent}% off a first order`}
           </p>
           <h1 className="font-display text-2xl text-[var(--color-text)]">
             <span dir="ltr">{request.mobile}</span>
           </h1>
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-            {isAr ? "اتطلب " : "Asked "}
+            {byOwner ? (isAr ? "اتعمل " : "Made ") : isAr ? "اتطلب " : "Asked "}
             {when(request.requested_at)}
           </p>
         </div>
@@ -120,8 +128,8 @@ export default async function CouponRequestPage({ params }: PageProps<"/admin/co
             <div className="space-y-3">
               <p className="text-xs leading-5 text-[var(--color-text-secondary)]">
                 {isAr
-                  ? `لما توافق، بيطلع كود خصم ${FIRST_ORDER_PERCENT_OFF}% للرقم ده بس، صالح ${FIRST_ORDER_VALID_DAYS} يوم من دلوقتي. بعدها هيظهرلك زرار تبعته بيه على واتساب.`
-                  : `Approving creates a ${FIRST_ORDER_PERCENT_OFF}% code for this number only, valid for ${FIRST_ORDER_VALID_DAYS} days from now. You'll then get a button to send it on WhatsApp.`}
+                  ? `لما توافق، بيطلع كود خصم ${percent}% للرقم ده بس، صالح ${FIRST_ORDER_VALID_DAYS} يوم من دلوقتي. بعدها هيظهرلك زرار تبعته بيه على واتساب.`
+                  : `Approving creates a ${percent}% code for this number only, valid for ${FIRST_ORDER_VALID_DAYS} days from now. You'll then get a button to send it on WhatsApp.`}
               </p>
               <ReviewButtons
                 id={request.id}
@@ -164,6 +172,17 @@ export default async function CouponRequestPage({ params }: PageProps<"/admin/co
             </a>
             {live && (
               <a
+                href={whatsapp(live.code) ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#25D366] px-5 text-sm font-semibold text-[#128C7E] transition hover:bg-[#25D366]/10"
+              >
+                <Copy className="h-4 w-4 shrink-0" />
+                {isAr ? "ابعت الكود لوحده" : "Send the code on its own"}
+              </a>
+            )}
+            {live && (
+              <a
                 href={whatsapp(codeText(true)) ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -173,13 +192,26 @@ export default async function CouponRequestPage({ params }: PageProps<"/admin/co
               </a>
             )}
           </div>
+          {live && (
+            <p className="text-xs leading-5 text-[var(--color-text-secondary)]">
+              {isAr
+                ? "ابعت الرسالة الأول، وبعدها «الكود لوحده» في رسالة تانية: العميل يضغط عليها ضغطة طويلة وينسخ الكود بس، من غير باقي الكلام."
+                : "Send the message first, then the code on its own as a second message: the customer long-presses it and copies just the code."}
+            </p>
+          )}
         </section>
 
         <section className="space-y-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
           <h2 className="text-sm font-semibold text-[var(--color-text)]">{isAr ? "التفاصيل" : "Details"}</h2>
           <dl className="space-y-2 text-sm">
             <Row label={isAr ? "طلبه من" : "Asked from"}>
-              {request.product ? (
+              {byOwner ? (
+                isAr ? (
+                  "إنت من لوحة التحكم"
+                ) : (
+                  "You, from the dashboard"
+                )
+              ) : request.product ? (
                 <Link
                   href={`/${locale}/products/${request.product.slug}`}
                   target="_blank"
@@ -206,6 +238,7 @@ export default async function CouponRequestPage({ params }: PageProps<"/admin/co
                     {coupon.code}
                   </span>
                 </Row>
+                <Row label={isAr ? "النسبة" : "Discount"}>{coupon.percent_off}%</Row>
                 {coupon.expires_at && (
                   <Row label={isAr ? "صالح لحد" : "Valid until"}>{couponDateText(coupon.expires_at, isAr)}</Row>
                 )}

@@ -68,16 +68,21 @@ export function firstOrderCodeText(opts: {
   /** The product they asked from, so the link takes them back to it. */
   productSlug?: string | null;
   reminder?: boolean;
+  /** False for a code the owner made himself: nobody asked on the site. */
+  asked?: boolean;
 }): string {
   const isAr = opts.locale === "ar";
   const until = opts.expiresAt ? couponDateText(opts.expiresAt, isAr) : null;
   const path = opts.productSlug ? `products/${opts.productSlug}` : "catalog";
   const link = `${opts.siteUrl.replace(/\/+$/, "")}/${opts.locale}/${path}`;
+  const asked = opts.asked ?? true;
   if (isAr) {
     return [
       opts.reminder
         ? `أهلاً بيك من M.M Bags 👋 كود خصم ${opts.percentOff}% على أول طلب لسه مستنيك:`
-        : `أهلاً بيك من M.M Bags 👋 ده كود خصم ${opts.percentOff}% اللي طلبته على أول طلب:`,
+        : asked
+          ? `أهلاً بيك من M.M Bags 👋 ده كود خصم ${opts.percentOff}% اللي طلبته على أول طلب:`
+          : `أهلاً بيك من M.M Bags 👋 ده كود خصم ${opts.percentOff}% خاص بيك على أول طلب:`,
       "",
       opts.code,
       "",
@@ -90,7 +95,9 @@ export function firstOrderCodeText(opts: {
   return [
     opts.reminder
       ? `Hello from M.M Bags 👋 Your ${opts.percentOff}% code for your first order is still waiting:`
-      : `Hello from M.M Bags 👋 Here is the ${opts.percentOff}% code you asked for, for your first order:`,
+      : asked
+        ? `Hello from M.M Bags 👋 Here is the ${opts.percentOff}% code you asked for, for your first order:`
+        : `Hello from M.M Bags 👋 Here is a ${opts.percentOff}% code just for you, for your first order:`,
     "",
     opts.code,
     "",

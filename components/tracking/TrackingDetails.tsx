@@ -141,6 +141,12 @@ export function TrackingDetails({
                     value={`− ${formatPriceEGP(details.discount, locale)}`}
                   />
                 )}
+                {details.manualDiscount > 0 && (
+                  <Line
+                    label={locale === "ar" ? "خصم إضافي" : "Extra discount"}
+                    value={`− ${formatPriceEGP(details.manualDiscount, locale)}`}
+                  />
+                )}
                 <Line
                   label={locale === "ar" ? "الشحن" : "Shipping"}
                   value={

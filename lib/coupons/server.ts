@@ -154,10 +154,15 @@ type IssueResult =
  * The code for an approved number (last 10 digits): a new one, the one it
  * already has, or that one renewed if it expired unused. The caller has
  * checked that the number hasn't ordered before.
+ *
+ * `terms` come from a coupon the owner makes in the dashboard: his
+ * percentage and validity. Then a number's unused code is not handed back
+ * as it is but rewritten with them (still the same code: one per number).
  */
 export async function issueFirstOrderCoupon(
   phoneKey: string,
   createdBy: string | null = null,
+  terms?: { percentOff: number; validDays: number },
 ): Promise<IssueResult> {
   const admin = getSupabaseAdminClient();
   // Every lost race starts over from the read: if a parallel request made
@@ -173,11 +178,13 @@ export async function issueFirstOrderCoupon(
 
     const step = firstOrderStep(existing);
     if (step === "used") return { ok: false, reason: "used" };
-    if (step === "reuse" && existing) return { ok: true, id: existing.id, code: existing.code };
+    if (step === "reuse" && existing && !terms) return { ok: true, id: existing.id, code: existing.code };
 
     const offer = {
-      percent_off: FIRST_ORDER_PERCENT_OFF,
-      expires_at: couponExpiry(new Date(), FIRST_ORDER_VALID_DAYS).toISOString(),
+      // A renewal keeps the code's own percentage (one the owner set by hand
+      // stays his); only a brand-new code from a site request gets the offer.
+      percent_off: terms?.percentOff ?? existing?.percent_off ?? FIRST_ORDER_PERCENT_OFF,
+      expires_at: couponExpiry(new Date(), terms?.validDays ?? FIRST_ORDER_VALID_DAYS).toISOString(),
     };
     const { data: row, error: writeErr } = existing
       ? await admin

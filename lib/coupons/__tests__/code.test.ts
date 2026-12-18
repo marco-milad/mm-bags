@@ -5,6 +5,7 @@ import {
   couponExpiry,
   generateCouponCode,
   normalizeCouponCode,
+  parseManualCoupon,
 } from "@/lib/coupons/code";
 import { FREE_SHIPPING_THRESHOLD, calcTotals } from "@/lib/checkout/schema";
 
@@ -100,5 +101,30 @@ describe("calcTotals shipping by area", () => {
 
   it("has no COD fee with InstaPay", () => {
     expect(calcTotals([{ qty: 1, unitPrice: 1150 }], "instapay", 0, 135).codFee).toBe(0);
+  });
+});
+
+describe("parseManualCoupon", () => {
+  const ok = { phone: "01012345678", percent: "15", days: "14", locale: "ar" };
+
+  it("reads the owner's terms, forgiving how the number is written", () => {
+    const r = parseManualCoupon({ ...ok, phone: "+20 101 234 5678", percent: "١٥" });
+    expect(r).toEqual({ ok: true, terms: { phoneKey: "1012345678", percentOff: 15, validDays: 14, locale: "ar" } });
+  });
+
+  it("English only when asked; Arabic otherwise", () => {
+    const en = parseManualCoupon({ ...ok, locale: "en" });
+    expect(en.ok && en.terms.locale).toBe("en");
+    const other = parseManualCoupon({ ...ok, locale: "fr" });
+    expect(other.ok && other.terms.locale).toBe("ar");
+  });
+
+  it("refuses a bad number, percentage or validity", () => {
+    expect(parseManualCoupon({ ...ok, phone: "0101234" })).toEqual({ ok: false, reason: "invalid_phone" });
+    expect(parseManualCoupon({ ...ok, percent: "0" })).toEqual({ ok: false, reason: "invalid_percent" });
+    expect(parseManualCoupon({ ...ok, percent: "51" })).toEqual({ ok: false, reason: "invalid_percent" });
+    expect(parseManualCoupon({ ...ok, percent: "12.5" })).toEqual({ ok: false, reason: "invalid_percent" });
+    expect(parseManualCoupon({ ...ok, days: "0" })).toEqual({ ok: false, reason: "invalid_days" });
+    expect(parseManualCoupon({ ...ok, days: "61" })).toEqual({ ok: false, reason: "invalid_days" });
   });
 });

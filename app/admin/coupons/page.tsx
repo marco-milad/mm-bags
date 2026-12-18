@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getAdminLocale } from "@/lib/admin/locale";
 import { listCouponRequests } from "@/lib/queries/admin-coupons";
@@ -13,7 +14,7 @@ import { EnableDesktopAlerts } from "@/components/admin/orders/NewOrderAlert";
 
 export const dynamic = "force-dynamic";
 
-/** /admin/coupons — everyone who asked for the first-order discount. */
+/** /admin/coupons — everyone who asked for the first-order discount, and the codes the owner made himself. */
 export default async function CouponRequestsPage({ searchParams }: PageProps<"/admin/coupons">) {
   await requireAdmin(["admin", "manager"]);
   const isAr = (await getAdminLocale()) === "ar";
@@ -31,11 +32,20 @@ export default async function CouponRequestsPage({ searchParams }: PageProps<"/a
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-[var(--color-text-secondary)]">
             {isAr
-              ? `كل اللي طلبوا خصم ${FIRST_ORDER_PERCENT_OFF}% على أول طلب. افتح الطلب، وافق عليه، وابعت الكود على واتساب. العميل مستني ردك خلال ${COUPON_REPLY_HOURS} ساعة.`
-              : `Everyone who asked for ${FIRST_ORDER_PERCENT_OFF}% off their first order. Open a request, approve it and send the code on WhatsApp. Customers expect a reply within ${COUPON_REPLY_HOURS} hours.`}
+              ? `كل اللي طلبوا خصم ${FIRST_ORDER_PERCENT_OFF}% على أول طلب، والأكواد اللي عملتها بإيدك. افتح الطلب، وافق عليه، وابعت الكود على واتساب. العميل مستني ردك خلال ${COUPON_REPLY_HOURS} ساعة.`
+              : `Everyone who asked for ${FIRST_ORDER_PERCENT_OFF}% off their first order, and the codes you made yourself. Open a request, approve it and send the code on WhatsApp. Customers expect a reply within ${COUPON_REPLY_HOURS} hours.`}
           </p>
         </div>
-        <EnableDesktopAlerts isAr={isAr} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/coupons/new"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-light)]"
+          >
+            <Plus className="h-4 w-4" />
+            {isAr ? "كوبون جديد" : "New code"}
+          </Link>
+          <EnableDesktopAlerts isAr={isAr} />
+        </div>
       </header>
 
       <form
@@ -88,8 +98,8 @@ export default async function CouponRequestsPage({ searchParams }: PageProps<"/a
       {requests === null ? (
         <p className="rounded-lg border border-[var(--color-warning)]/40 bg-[var(--color-warning)]/10 p-4 text-sm text-[var(--color-text)]">
           {isAr
-            ? "الطلبات مش ظاهرة: لازم ملف قاعدة البيانات 0033 يتشغّل الأول في Supabase."
-            : "Requests can't be shown: run database migration 0033 in Supabase first."}
+            ? "الطلبات مش ظاهرة: لازم ملفات قاعدة البيانات 0033 و0035 يتشغّلوا الأول في Supabase."
+            : "Requests can't be shown: run database migrations 0033 and 0035 in Supabase first."}
         </p>
       ) : (
         <>
@@ -129,7 +139,11 @@ export default async function CouponRequestsPage({ searchParams }: PageProps<"/a
                       </RequestStateBadge>
                     </td>
                     <td className="max-w-56 truncate px-3 py-2 text-[var(--color-text)]">
-                      {r.product
+                      {r.origin === "admin"
+                        ? isAr
+                          ? "إنت من لوحة التحكم"
+                          : "You, from the dashboard"
+                        : r.product
                         ? isAr
                           ? r.product.name_ar
                           : r.product.name_en
@@ -138,7 +152,9 @@ export default async function CouponRequestsPage({ searchParams }: PageProps<"/a
                           : "Homepage"}
                     </td>
                     <td className="px-3 py-2 font-mono text-[12px]">
-                      <span dir="ltr">{r.state === "pending" ? "—" : (r.coupon?.code ?? "—")}</span>
+                      <span dir="ltr">
+                        {r.state === "pending" || !r.coupon ? "—" : `${r.coupon.code} · ${r.coupon.percent_off}%`}
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-[11px] text-[var(--color-text-secondary)]">
                       {new Date(r.requested_at).toLocaleString(isAr ? "ar-EG" : "en-US", {

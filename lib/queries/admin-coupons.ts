@@ -3,7 +3,7 @@ import "server-only";
 import { requireStaff } from "@/lib/admin/auth";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { couponRequestState, type CouponRequestState } from "@/lib/coupons/code";
-import type { CouponRequestStatus, OrderStatus } from "@/lib/supabase/types";
+import type { CouponRequestOrigin, CouponRequestStatus, OrderStatus } from "@/lib/supabase/types";
 
 /**
  * Admin queries for /admin/coupons — first-order discount requests (0033).
@@ -15,6 +15,8 @@ export type CouponRequest = {
   /** "01xxxxxxxxx" — the table keeps the last 10 digits. */
   mobile: string;
   locale: "ar" | "en";
+  /** 'admin' = the owner made the code from the dashboard (0035). */
+  origin: CouponRequestOrigin;
   state: CouponRequestState;
   requested_at: string;
   reviewed_at: string | null;
@@ -31,13 +33,14 @@ export type CouponRequest = {
 };
 
 const SELECT =
-  "id, phone, locale, status, requested_at, reviewed_at, product:products(slug, name_ar, name_en), " +
+  "id, phone, locale, origin, status, requested_at, reviewed_at, product:products(slug, name_ar, name_en), " +
   "coupon:coupons(code, percent_off, expires_at, used_at, order_id, orders(order_number))";
 
 type Raw = {
   id: string;
   phone: string;
   locale: "ar" | "en";
+  origin: CouponRequestOrigin;
   status: CouponRequestStatus;
   requested_at: string;
   reviewed_at: string | null;
@@ -54,6 +57,7 @@ function toRequest(r: Raw): CouponRequest {
     id: r.id,
     mobile: `0${r.phone}`,
     locale: r.locale,
+    origin: r.origin === "admin" ? "admin" : "site",
     state: couponRequestState(r),
     requested_at: r.requested_at,
     reviewed_at: r.reviewed_at,
@@ -69,7 +73,7 @@ function toRequest(r: Raw): CouponRequest {
   };
 }
 
-/** Latest 500, newest first; null before migration 0033 is applied. */
+/** Latest 500, newest first; null before migrations 0033 and 0035 are applied. */
 export async function listCouponRequests(filters: {
   q?: string;
   state?: CouponRequestState;

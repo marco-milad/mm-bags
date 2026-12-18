@@ -20,6 +20,8 @@ import {
 } from "@/lib/shipping/shared";
 import { formatDeadline } from "@/lib/orders/confirm-window";
 import { StatusDropdown } from "@/components/admin/orders/StatusDropdown";
+import { ManualDiscountForm } from "@/components/admin/orders/ManualDiscountForm";
+import { canSetManualDiscount } from "@/lib/orders/manual-discount";
 import { PrintInvoiceButton } from "@/components/admin/orders/PrintButton";
 import { ReturnOrderDialog } from "@/components/admin/orders/ReturnOrderDialog";
 import { getAdminLocale } from "@/lib/admin/locale";
@@ -316,6 +318,17 @@ export default async function OrderDetailPage({
                   value={`- ${formatPriceEGP(order.loyalty_discount ?? 0)}`}
                 />
               )}
+              {Number(order.manual_discount ?? 0) > 0 && (
+                <DL
+                  label={isAr ? "خصم إضافي" : "Extra discount"}
+                  value={`- ${formatPriceEGP(Number(order.manual_discount))}`}
+                />
+              )}
+              {Number(order.manual_discount ?? 0) > 0 && order.manual_discount_note && (
+                <p className="text-end text-[11px] text-[var(--color-text-secondary)] print:hidden">
+                  {order.manual_discount_note}
+                </p>
+              )}
               <div className="my-1 border-t border-dashed border-[var(--color-border)]" />
               <DL
                 label={isAr ? "الإجمالي" : "Total"}
@@ -331,6 +344,15 @@ export default async function OrderDetailPage({
                 value={paymentStatusLabel(order.payment_status, locale)}
               />
             </dl>
+
+            {canSetManualDiscount(order) && (
+              <ManualDiscountForm
+                orderId={order.id}
+                order={order}
+                note={order.manual_discount_note ?? null}
+                isAr={isAr}
+              />
+            )}
           </section>
         </div>
 

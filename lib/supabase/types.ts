@@ -24,6 +24,8 @@ export type PaymentMethod = "card" | "cod" | "instapay";
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 export type SubscriberStatus = "pending" | "approved" | "rejected";
 export type CouponRequestStatus = "pending" | "approved" | "rejected";
+/** Who started a first-order coupon request (0035). */
+export type CouponRequestOrigin = "site" | "admin";
 export type NotificationChannel = "email" | "whatsapp";
 
 // ─── ERP enums (see supabase/migrations/0003_erp_schema.sql) ──────────────
@@ -343,6 +345,13 @@ export type Database = {
           /** Sum of refund_amount across all order_returns rows for
               this order. Used in net-revenue reports. */
           returns_total: number;
+          /** Discount the owner set by hand after the order came in (0035);
+              on top of discount_amount (the coupon's). Already in total. */
+          manual_discount: number;
+          /** Why, for the admin; not shown to the customer. */
+          manual_discount_note: string | null;
+          manual_discount_by: string | null;
+          manual_discount_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -370,6 +379,10 @@ export type Database = {
           shipped_at?: string | null;
           has_returns?: boolean;
           returns_total?: number;
+          manual_discount?: number;
+          manual_discount_note?: string | null;
+          manual_discount_by?: string | null;
+          manual_discount_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -396,6 +409,10 @@ export type Database = {
           shipped_at?: string | null;
           has_returns?: boolean;
           returns_total?: number;
+          manual_discount?: number;
+          manual_discount_note?: string | null;
+          manual_discount_by?: string | null;
+          manual_discount_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -826,6 +843,8 @@ export type Database = {
           requested_at: string;
           reviewed_at: string | null;
           coupon_id: string | null;
+          /** 'site' = the shopper asked; 'admin' = made from the dashboard (0035). */
+          origin: CouponRequestOrigin;
         };
         Insert: {
           id?: string;
@@ -836,6 +855,7 @@ export type Database = {
           requested_at?: string;
           reviewed_at?: string | null;
           coupon_id?: string | null;
+          origin?: CouponRequestOrigin;
         };
         Update: {
           id?: string;
@@ -846,6 +866,7 @@ export type Database = {
           requested_at?: string;
           reviewed_at?: string | null;
           coupon_id?: string | null;
+          origin?: CouponRequestOrigin;
         };
         Relationships: [
           {
@@ -1511,6 +1532,10 @@ export type Database = {
           items_restocked: number;
           units_restocked: number;
         }>;
+      };
+      reopen_cancelled_order: {
+        Args: { p_order_id: string; p_status: string; p_by?: string | null };
+        Returns: Array<{ new_status: OrderStatus; items_taken: number; units_taken: number }>;
       };
       rate_limit_hit: {
         Args: { p_key: string; p_window_seconds: number; p_max: number };
