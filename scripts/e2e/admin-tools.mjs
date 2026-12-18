@@ -34,19 +34,30 @@ const pickStatus = (page, status) =>
     return true;
   }, status);
 
+/** Empties a prefilled field, then types (a triple click doesn't select a number input's text). */
+async function fill(page, name, value) {
+  await page.$eval(`input[name="${name}"]`, (el) => { el.value = ""; });
+  await page.type(`input[name="${name}"]`, String(value));
+}
+
+const COUPON_PAGE = /\/admin\/coupons\/[0-9a-f-]{36}/;
+
 async function makeCoupon(page, base, { phone, percent, days }) {
   await page.goto(`${base}/admin/coupons/new`, { waitUntil: "networkidle2", timeout: 120000 });
-  await page.type('input[name="phone"]', phone);
-  await page.click('input[name="percent"]', { clickCount: 3 });
-  await page.type('input[name="percent"]', String(percent));
-  await page.click('input[name="days"]', { clickCount: 3 });
-  await page.type('input[name="days"]', String(days));
+  await fill(page, "phone", phone);
+  await fill(page, "percent", percent);
+  await fill(page, "days", days);
   await clickByText(page, 'form button[type="submit"]', "طلّع الكود");
-  for (let i = 0; i < 30 && !/\/admin\/coupons\/[0-9a-f-]{36}/.test(page.url()); i++) {
+  for (let i = 0; i < 30 && !COUPON_PAGE.test(page.url()); i++) {
     await sleep(1000);
     const err = await page.evaluate(() => document.querySelector('[role="alert"]')?.textContent ?? "");
     if (err) return { error: err };
   }
+  if (!COUPON_PAGE.test(page.url())) {
+    const invalid = await page.$$eval("form input:invalid", (is) => is.map((i) => `${i.name}=${i.value}`));
+    return { error: `still on ${page.url()} ${JSON.stringify(invalid)}` };
+  }
+  await page.waitForNetworkIdle({ timeout: 30000 }).catch(() => {});
   return { url: page.url() };
 }
 
