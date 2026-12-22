@@ -53,6 +53,7 @@ export async function GET() {
 > ${SITE_DESCRIPTION_EN}
 
 ## Key facts
+- Also written as MM Bags, mmbags or 2mbags. The store's only website is ${SITE_URL}.
 - Egyptian bag store founded in 1998 in Tama, Sohag; run today by Marco Milad.
 - Two physical branches in Tama, Sohag: Shohada Street and Al-Ozraa Street, open daily 11 AM – 10 PM.
 - Online store ships to all 27 Egyptian governorates. Each order is confirmed with the customer first (within 24 hours).

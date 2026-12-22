@@ -51,7 +51,9 @@ export function organizationSchema(): Record<string, unknown> {
     "@type": "OnlineStore",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    alternateName: ["M.M Bags Egypt", "إم إم باجز", "ام ام باجز"],
+    // Customers type the name as "mmbags" / "MM Bags", and the domain is 2mbags.com:
+    // without these an assistant searching "mmbags" lands on unrelated stores (2026-12-22).
+    alternateName: ["M.M Bags Egypt", "MM Bags", "mmbags", "2mbags", "إم إم باجز", "ام ام باجز"],
     url: SITE_URL,
     logo: absoluteUrl("/assets/logos/logo-navbar.svg"),
     description: SITE_DESCRIPTION_EN,
