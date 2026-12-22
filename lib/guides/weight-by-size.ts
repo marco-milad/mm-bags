@@ -36,12 +36,12 @@ export const weightBySize: Guide = {
   published: "2026-12-14",
   updated: "2026-12-14",
   title: {
-    ar: "شنطة السفر بتشيل كام كيلو؟ الوزن والمقاس بالسنتيمتر لكل مقاس",
-    en: "How many kilos does a suitcase hold? Weight and cm for every size",
+    ar: "شنطة السفر مقاس 20 و24 و28 بتشيل كام كيلو؟ الجدول الكامل",
+    en: "How many kg does a 20, 24, 26 or 28 inch suitcase hold?",
   },
   description: {
-    ar: "مقاسات شنط السفر بالكيلو والسنتيمتر من 20 لـ 30 بوصة: كل مقاس بيشيل كام كيلو، أبعاده كام بالعجل، ويكفي كام يوم، والوزن المسموح في الطيران.",
-    en: "Suitcase sizes in kilos and centimetres from 20 to 30 inches: how much each size takes, its dimensions with wheels, the trip it suits, and what airlines allow.",
+    ar: `شنطة 20 بوصة بتشيل لحد ${spec(20).maxKg} كيلو، و24 لحد ${s24.maxKg}، و28 لحد ${s28.maxKg} كيلو. جدول كل مقاس من 20 لـ 30 بالكيلو والسنتيمتر، ويكفي كام يوم، والوزن المسموح في الطيارة.`,
+    en: `A 20-inch suitcase takes up to ${spec(20).maxKg} kg, a 24-inch ${s24.maxKg} kg and a 28-inch ${s28.maxKg} kg. Every size from 20 to 30 inches in kg and cm, the trip it suits, and what airlines let you check in.`,
   },
   summary: {
     ar: `تقريبًا: ${ALL_KG.ar}. ده اللي تقدر تحطه في الشنطة، مش المسموح في الطيارة: تذاكر كتير حدها ${COMMON_ALLOWANCE_KG} كيلو للشنطة، وأقصى وزن للشنطة الواحدة غالبًا ${AIRLINE_MAX_BAG_KG} كيلو شامل وزنها وهي فاضية.`,

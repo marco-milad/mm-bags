@@ -14,7 +14,7 @@ export const pricesEgypt: Guide = {
   published: "2026-12-14",
   updated: "2026-12-14",
   title: {
-    ar: "أسعار شنط السفر في مصر من متجرنا، متحدّثة",
+    ar: "أسعار شنط السفر في مصر النهارده: أطقم وشنط مفردة",
     en: "Suitcase prices in Egypt, live from our store",
   },
   description: {

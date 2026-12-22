@@ -23,7 +23,7 @@ export const umrahGulf: Guide = {
   published: "2026-12-14",
   updated: "2026-12-14",
   title: {
-    ar: "شنطة السفر للعمرة والخليج: أنهي مقاس وكام كيلو؟",
+    ar: "وزن شنطة السفر للعمرة والخليج: كام كيلو مسموح وأنهي مقاس؟",
     en: "Luggage for Umrah and the Gulf: which size and how many kilos?",
   },
   description: {

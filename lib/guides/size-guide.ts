@@ -62,12 +62,12 @@ export const sizeGuide: Guide = {
   published: "2026-10-26",
   updated: "2026-12-14",
   title: {
-    ar: "دليل مقاسات شنط السفر: 20 و24 و28 بوصة بالسنتيمتر واللتر",
-    en: "Suitcase size guide: 20, 24 and 28 inch in cm and litres",
+    ar: "مقاسات شنط السفر بالسنتيمتر: 20 و22 و24 و26 و28 و30 بوصة",
+    en: "Luggage size in cm: 20, 22, 24, 26, 28 and 30 inch chart",
   },
   description: {
-    ar: "جدول مقاسات شنط السفر من 20 لـ 30 بوصة: الطول بالسنتيمتر، بتشيل كام كيلو وكام لتر، وتكفي سفر كام يوم — وإمتى تتشحن وإمتى تدخل الكابينة.",
-    en: "A suitcase size chart from 20 to 30 inches: height in cm, weight in kilos, capacity in litres and how many days each one suits — and which go in the cabin or the hold.",
+    ar: `شنطة 20 بوصة مقاسها حوالي ${dimsText(s20)} سم، و28 بوصة ${dimsText(s28)} سم. جدول كل المقاسات بالسنتيمتر والكيلو واللتر، وأنهي مقاس يدخل الكابينة وأنهي يتشحن.`,
+    en: `A 20-inch suitcase is about ${dimsText(s20)} cm and a 28-inch ${dimsText(s28)} cm. Every size from 20 to 30 inches in cm, kilos and litres, and which go in the cabin or the hold.`,
   },
   summary: {
     ar: `شنطة 20 بوصة (طولها حوالي ${s20.heightCm} سم، وبتشيل لحد ${s20.maxKg} كيلو تقريبًا) للكابينة ورحلة لحد 4 أيام. شنطة 24 بوصة (حوالي ${s24.heightCm} سم، لحد ${s24.maxKg} كيلو) لأسبوع. شنطة 28 بوصة (حوالي ${s28.heightCm} سم، لحد ${s28.maxKg} كيلو) لأسبوع لأسبوعين. أكبر من كده لأكتر من أسبوعين، وراجع حد الوزن ومجموع الأبعاد في شركة الطيران.`,
