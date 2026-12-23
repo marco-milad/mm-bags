@@ -5,15 +5,15 @@ export const materials: Guide = {
   published: "2026-10-26",
   updated: "2026-10-26",
   title: {
-    ar: "بولي كربونيت ولا ABS ولا بولي بروبلين؟ خامات شنط السفر",
+    ar: "شنط السفر السيليكون أحسن ولا الفايبر؟ الفرق بين الخامات",
     en: "Polycarbonate vs ABS vs polypropylene: suitcase materials explained",
   },
   description: {
-    ar: "الفرق بين خامات شنط السفر الهارد (بولي كربونيت، ABS، بولي بروبلين، ألومنيوم) والسوفت (نايلون وبوليستر): التحمّل، الوزن، والسعر.",
+    ar: "السيليكون في السوق هو البولي بروبلين (PP)، والفايبر غالبًا ABS. الفرق بينهم وبين البولي كربونيت والألومنيوم والقماش (نايلون وبوليستر): التحمّل، الوزن، والسعر.",
     en: "How hard-shell suitcase materials (polycarbonate, ABS, polypropylene, aluminium) and soft fabrics (nylon, polyester) compare on toughness, weight and price.",
   },
   summary: {
-    ar: "البولي كربونيت بينثني مع الخبطة ويرجع لشكله، وده أحسن توازن بين التحمّل والوزن. الـ ABS أرخص وأنشف لكنه ممكن يشرخ مع خبطة قوية. البولي بروبلين خفيف جدًا ومرن. لو هتشحن الشنطة كتير، اختار بولي كربونيت أو بولي بروبلين.",
+    ar: "في السوق المصري، الشنط الـ PP بيتقال عليها «سيليكون» مع إنها مش سيليكون فعلًا، والـ ABS غالبًا بيتقال عليه «فايبر». البولي كربونيت بينثني مع الخبطة ويرجع لشكله، وده أحسن توازن بين التحمّل والوزن. الـ ABS أرخص وأنشف لكنه ممكن يشرخ مع خبطة قوية. البولي بروبلين خفيف جدًا ومرن. لو هتشحن الشنطة كتير، اختار بولي كربونيت أو بولي بروبلين.",
     en: "Polycarbonate flexes under a knock and springs back — the best balance of toughness and weight. ABS is cheaper and stiffer but can crack under a hard blow. Polypropylene is very light and flexible. If you check bags in often, choose polycarbonate or polypropylene.",
   },
   sections: [
@@ -98,7 +98,7 @@ export const materials: Guide = {
     },
     {
       id: "abs",
-      title: { ar: "الـ ABS", en: "ABS" },
+      title: { ar: "الـ ABS: اللي بيتقال عليه «فايبر»", en: "ABS" },
       blocks: [
         {
           kind: "p",
@@ -111,7 +111,7 @@ export const materials: Guide = {
     },
     {
       id: "polypropylene",
-      title: { ar: "البولي بروبلين (PP)", en: "Polypropylene (PP)" },
+      title: { ar: "البولي بروبلين (PP): اللي بيتقال عليه «سيليكون»", en: "Polypropylene (PP)" },
       blocks: [
         {
           kind: "p",

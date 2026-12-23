@@ -5,11 +5,11 @@ export const hardVsSoft: Guide = {
   published: "2026-10-26",
   updated: "2026-10-26",
   title: {
-    ar: "شنطة سفر هارد ولا سوفت؟ الفرق وإزاي تختار",
+    ar: "شنطة سفر سيليكون ولا قماش؟ هارد ولا سوفت وإزاي تختار",
     en: "Hard-shell vs soft luggage: the differences and how to choose",
   },
   description: {
-    ar: "مقارنة عملية بين شنط السفر الهارد والسوفت: الحماية، الوزن، المساحة، المياه، والسعر — وإمتى تختار كل نوع.",
+    ar: "مقارنة عملية بين الشنط الهارد (السيليكون والفايبر) والقماش (السوفت): الحماية، الوزن، المساحة، المياه، والسعر — وإمتى تختار كل نوع.",
     en: "A practical comparison of hard-shell and soft luggage: protection, weight, space, water and price — and when to pick each.",
   },
   summary: {

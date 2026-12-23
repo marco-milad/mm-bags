@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n-config";
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { LuggagePriceTable } from "@/components/catalog/LuggagePriceTable";
-import { isCatalogSort } from "@/lib/catalog-shared";
+import { cardPrice, isCatalogSort } from "@/lib/catalog-shared";
+import { priceText } from "@/lib/product/price-table";
+import { collectionSeo } from "@/lib/seo/collection-seo";
 import {
   absoluteUrl,
   localeAlternates,
@@ -24,6 +26,11 @@ import {
 
 export const dynamic = "force-dynamic";
 
+/** Ends a sentence with a full stop unless it already has one. */
+function withStop(text: string): string {
+  return /[.!?؟]$/.test(text) ? text : `${text}.`;
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/catalog/[collection]">) {
@@ -43,18 +50,26 @@ export async function generateMetadata({
   // old "N منتج متاح" template was thin, identical across collections and
   // ungrammatical in Arabic.
   const own = (isAr ? collection.description_ar : collection.description_en)?.trim();
+  // Travel collections get a search title in the words people type and the
+  // live starting price (lib/seo/collection-seo.ts). Arabic only.
+  const seo = isAr ? collectionSeo(slug) : undefined;
+  const title = seo?.titleAr ?? name;
+  const lead = seo?.leadAr ?? own;
+  const prices = products.map((p) => cardPrice(p).price).filter((n) => Number.isFinite(n) && n > 0);
+  const fromPrice =
+    seo && prices.length > 0 ? ` الأسعار تبدأ من ${priceText(Math.min(...prices), true)}.` : "";
   const description = isAr
-    ? `${own || `تسوق ${name} من M.M Bags.`} توصيل ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة وباقي مصر خلال 2–3 أيام، والدفع عند الاستلام أو InstaPay.`
+    ? `${seo ? withStop(lead || name) : lead || `تسوق ${name} من M.M Bags.`}${fromPrice} توصيل ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة وباقي مصر خلال 2–3 أيام، والدفع عند الاستلام أو InstaPay.`
     : `${own || `Shop ${name} at M.M Bags.`} Delivery in under ${FAST_DELIVERY_HOURS} hours to ${FAST_AREA_EN}, 2–3 days to the rest of Egypt. Cash on delivery or InstaPay.`;
   return {
-    title: `${name}`,
+    title,
     description,
     alternates: localeAlternates(`/catalog/${slug}`, locale),
     // Nothing to show yet: keep it out of the index (the sitemap skips it
     // too) until products are added.
     ...(products.length === 0 ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
-      title: `${name} · M.M Bags`,
+      title: `${title} · M.M Bags`,
       description,
       url: absoluteUrl(`/${locale}/catalog/${slug}`),
       type: "website",
