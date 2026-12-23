@@ -159,7 +159,11 @@ export default async function ProductDetailPage({
   return (
     <article className="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-12">
       <JsonLd data={pdpSchemas} />
-      <ViewItemTracker productId={product.id} />
+      <ViewItemTracker
+        productId={product.id}
+        name={product.name_en || product.name_ar}
+        price={product.sale_price ?? product.base_price}
+      />
       {/* Breadcrumb */}
       <nav
         className="mb-6 flex items-center gap-2 text-xs text-[var(--color-text-secondary)]"

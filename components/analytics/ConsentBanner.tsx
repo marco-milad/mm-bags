@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { setConsent } from "@/lib/analytics/consent-actions";
 import { trackConsentDecision } from "@/lib/analytics/track";
+import { startMarketing } from "@/lib/analytics/marketing";
 import type { ConsentState } from "@/lib/analytics/identity";
 import type { Locale } from "@/lib/i18n-config";
 
@@ -71,8 +72,11 @@ export function ConsentBanner({ locale }: { locale: Locale }) {
     setAnswered(true);
     // Counted anonymously (no id) so the dashboard can show the acceptance rate.
     if (decision === "accepted" || decision === "rejected") trackConsentDecision(decision);
-    startTransition(() => {
-      void setConsent(decision);
+    startTransition(async () => {
+      await setConsent(decision);
+      // The cookie is set by now, so marketing.ts can see the yes. Started
+      // here rather than on the next page so this page is counted too.
+      if (decision === "accepted") startMarketing();
     });
   };
 
@@ -80,14 +84,14 @@ export function ConsentBanner({ locale }: { locale: Locale }) {
     <div
       role="dialog"
       aria-live="polite"
-      aria-label={isAr ? "إعدادات التحليلات" : "Analytics preferences"}
+      aria-label={isAr ? "إعدادات الكوكيز" : "Cookie preferences"}
       className="fixed inset-x-0 bottom-16 z-50 mx-auto max-w-2xl px-3 pb-3 md:bottom-3"
     >
       <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-lg md:flex md:items-center md:gap-5">
         <p className="text-xs leading-relaxed text-[var(--color-text)] md:flex-1">
           {isAr
-            ? "بنعدّ الزيارات بشكل مجهول من غير كوكيز عشان نحسّن الموقع. لو وافقت، هنستخدم كوكيز تحليلات عشان نعرف لو رجعت تزورنا تاني وإيه اللي بتدوّر عليه. مفيش إعلانات ولا مشاركة مع أي حد."
-            : "We count visits anonymously, without cookies, to improve the shop. If you agree, we'll use analytics cookies to recognise a return visit and what you search for. No ads, and nothing is shared with anyone."}{" "}
+            ? "بنعدّ الزيارات بشكل مجهول من غير كوكيز عشان نحسّن الموقع. لو وافقت، هنستخدم كوكيز تحليلات وإعلانات، منها Google Analytics وMeta (فيسبوك وإنستجرام)، عشان نعرف الزباين جايين منين، ونقيس إعلاناتنا، ونوريك إعلانات ليها علاقة باللي شفته. لو رفضت، ولا حاجة من دي بتشتغل."
+            : "We count visits anonymously, without cookies, to improve the shop. If you agree, we'll use analytics and advertising cookies, including Google Analytics and Meta (Facebook and Instagram), to see where visitors come from, measure our ads and show you relevant ads. If you decline, none of these run."}{" "}
           <Link
             href={`/${locale}/privacy-policy`}
             className="underline underline-offset-2 hover:text-[var(--color-primary)]"

@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useSyncExternalStore } from "react";
 import { track } from "@/lib/analytics/track";
+import { mkAddToCart } from "@/lib/analytics/marketing";
 import { hasSoldOutLine, qtyAfterStockSync } from "@/lib/cart/qty";
 import { getCartStock } from "@/lib/cart/stock-actions";
 import type { AddItemInput, CartItem } from "./cart";
@@ -35,6 +36,7 @@ export const useBuyNowStore = create<BuyNowState>()(
         set({ item: { ...input, qty: 1 } });
         // Same funnel step as add-to-cart, from a different button.
         track({ name: "add_to_cart", productId: input.productId });
+        mkAddToCart({ id: input.productId, name: input.name_en || input.name_ar, price: input.unitPrice });
         return true;
       },
 

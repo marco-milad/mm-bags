@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { mkBeginCheckout } from "@/lib/analytics/marketing";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Loader2, ShoppingBag } from "lucide-react";
@@ -85,6 +86,17 @@ export function CheckoutFlow({
   const hasSoldOut = single ? buyNowHasSoldOut : cartHasSoldOut;
   const blockedReasonId = useId();
   useSyncCartStock(hydrated && !single && items.length > 0);
+  // Google Analytics / Meta "checkout started" — once per visit to this page,
+  // only once the stored lines are known, and only with consent (marketing.ts).
+  const checkoutSent = useRef(false);
+  useEffect(() => {
+    const lines = single && buyNowItem ? [buyNowItem] : cartItems;
+    if (!hydrated || checkoutSent.current || lines.length === 0) return;
+    checkoutSent.current = true;
+    mkBeginCheckout(
+      lines.map((i) => ({ id: i.productId, name: i.name_en || i.name_ar, price: i.unitPrice, qty: i.qty })),
+    );
+  }, [hydrated, single, buyNowItem, cartItems]);
   useEffect(() => {
     if (hydrated && single) void refreshBuyNowStock();
   }, [hydrated, single]);

@@ -13,6 +13,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { WishlistSync } from "@/components/wishlist/WishlistSync";
 import { PageViewTracker } from "@/components/analytics/PageViewTracker";
 import { ConsentBanner } from "@/components/analytics/ConsentBanner";
+import { MarketingTags } from "@/components/analytics/MarketingTags";
 import { SizeGuideFAB } from "@/components/size-guide/SizeGuideFAB";
 import { direction, hasLocale, locales } from "@/lib/i18n-config";
 import { getDictionary } from "@/lib/i18n";
@@ -217,6 +218,8 @@ export default async function RootLayout({
           }}
         />
         <PageViewTracker />
+        {/* Google Analytics + Meta Pixel: nothing loads without consent. */}
+        <MarketingTags />
         {/* Reads its own cookie on the client. Deliberately NOT read here:
             calling cookies() in this layout would opt every route back into
             dynamic rendering and undo the eight prerendered content pages. */}

@@ -2,6 +2,7 @@
 
 import type { AnchorHTMLAttributes } from "react";
 import { flush, track } from "@/lib/analytics/track";
+import { mkContact } from "@/lib/analytics/marketing";
 
 /** Which button was tapped — the dashboard groups clicks by it. */
 export type WhatsAppPlacement =
@@ -42,6 +43,7 @@ export function WhatsAppLink({
       onClick={(e) => {
         track({ name: "whatsapp_click", listId: placement, productId });
         void flush();
+        mkContact(placement, productId);
         onClick?.(e);
       }}
     >

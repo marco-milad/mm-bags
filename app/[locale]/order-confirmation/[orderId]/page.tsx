@@ -19,6 +19,7 @@ import { instapayExpirationBusinessHours } from "@/lib/orders/instapay-expiry";
 import { logPurchase } from "@/lib/analytics/log-purchase";
 import { SITE_URL } from "@/lib/seo/site";
 import { SaveOrderNumber } from "@/components/order/SaveOrderNumber";
+import { PurchaseTracker } from "@/components/analytics/PurchaseTracker";
 import { getViewToken } from "@/lib/orders/order-view";
 import { orderLinkPath } from "@/lib/orders/share";
 import {
@@ -93,6 +94,12 @@ export const metadata = {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Same window as logPurchase: only the buyer, right after ordering, counts. */
+const PURCHASE_FRESH_MS = 30 * 60 * 1000;
+function isFreshOrder(createdAt: string): boolean {
+  return Date.now() - new Date(createdAt).getTime() <= PURCHASE_FRESH_MS;
+}
+
 type ShippingAddressShape = {
   name?: string;
   phone?: string;
@@ -111,7 +118,7 @@ export default async function OrderConfirmationPage({
   const { data: order } = await admin
     .from("orders")
     .select(
-      "id, order_number, user_id, guest_email, status, payment_method, payment_status, subtotal, discount_amount, manual_discount, shipping_fee, cod_fee, total, shipping_address, created_at, order_items (qty, unit_price, snapshot_name)",
+      "id, order_number, user_id, guest_email, status, payment_method, payment_status, subtotal, discount_amount, manual_discount, shipping_fee, cod_fee, total, shipping_address, created_at, order_items (qty, unit_price, snapshot_name, product_id)",
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -248,6 +255,21 @@ export default async function OrderConfirmationPage({
         </div>
         {/* Only the buyer needs "keep your number" — and only the buyer's
             browser may get a one-tap share of it. */}
+        {/* Google Analytics / Meta purchase: consent-only (marketing.ts). */}
+        {viewerIsOwner && order.status !== "cancelled" && isFreshOrder(order.created_at) && (
+          <PurchaseTracker
+            orderId={order.id}
+            orderNumber={order.order_number}
+            value={Number(order.total)}
+            shipping={Number(order.shipping_fee ?? 0)}
+            items={(order.order_items ?? []).map((i) => ({
+              id: i.product_id ?? "unknown",
+              name: i.snapshot_name ?? undefined,
+              price: Number(i.unit_price),
+              qty: i.qty,
+            }))}
+          />
+        )}
         {viewerIsOwner && (
           <SaveOrderNumber
             orderNumber={order.order_number}

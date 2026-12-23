@@ -1,12 +1,14 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   CONSENT_COOKIE,
   CONSENT_MAX_AGE,
   COOKIE_OPTS,
   SESSION_COOKIE,
   VISITOR_COOKIE,
+  isMarketingCookie,
+  marketingCookieDomain,
   type ConsentState,
 } from "@/lib/analytics/identity";
 
@@ -39,5 +41,9 @@ export async function setConsent(decision: ConsentState): Promise<void> {
   if (decision === "rejected") {
     jar.set(VISITOR_COOKIE, "", { ...COOKIE_OPTS, maxAge: 0 });
     jar.set(SESSION_COOKIE, "", { ...COOKIE_OPTS, maxAge: 0 });
+    const domain = marketingCookieDomain((await headers()).get("host"));
+    for (const c of jar.getAll()) {
+      if (isMarketingCookie(c.name)) jar.set(c.name, "", { path: "/", domain, maxAge: 0 });
+    }
   }
 }

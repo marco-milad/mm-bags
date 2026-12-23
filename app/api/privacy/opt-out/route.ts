@@ -7,6 +7,8 @@ import {
   OPTOUT_MAX_AGE,
   SESSION_COOKIE,
   VISITOR_COOKIE,
+  isMarketingCookie,
+  marketingCookieDomain,
 } from "@/lib/analytics/identity";
 
 export const runtime = "nodejs";
@@ -43,6 +45,11 @@ function optOut(request: NextRequest) {
   // maxAge 0 expires them immediately; the path must match how they were set.
   response.cookies.set(VISITOR_COOKIE, "", { ...COOKIE_OPTS, maxAge: 0 });
   response.cookies.set(SESSION_COOKIE, "", { ...COOKIE_OPTS, maxAge: 0 });
+  // And the Google Analytics / Meta cookies, which live on the parent domain.
+  const domain = marketingCookieDomain(request.headers.get("host"));
+  for (const c of request.cookies.getAll()) {
+    if (isMarketingCookie(c.name)) response.cookies.set(c.name, "", { path: "/", domain, maxAge: 0 });
+  }
   return response;
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { track } from "@/lib/analytics/track";
+import { mkViewItem } from "@/lib/analytics/marketing";
 
 const DWELL_MS = 1_000;
 
@@ -24,9 +25,14 @@ const DWELL_MS = 1_000;
  */
 export function ViewItemTracker({
   productId,
+  name,
+  price,
   active = true,
 }: {
   productId: string;
+  /** For Google Analytics / Meta (consent only); our own events need only the id. */
+  name?: string;
+  price?: number;
   active?: boolean;
 }) {
   const sent = useRef<string | null>(null);
@@ -38,10 +44,11 @@ export function ViewItemTracker({
     const timer = setTimeout(() => {
       sent.current = productId;
       track({ name: "view_item", productId });
+      mkViewItem({ id: productId, name, price });
     }, DWELL_MS);
 
     return () => clearTimeout(timer);
-  }, [productId, active]);
+  }, [productId, name, price, active]);
 
   return null;
 }

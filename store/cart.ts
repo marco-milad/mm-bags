@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics/track";
+import { mkAddToCart } from "@/lib/analytics/marketing";
 import {
   MAX_STOCK_LOOKUP,
   clampLineQty,
@@ -77,6 +78,12 @@ export const useCartStore = create<CartState>()(
           // updater stays pure; track() no-ops without consent and on the
           // server.
           track({ name: "add_to_cart", productId: input.productId });
+          mkAddToCart({
+            id: input.productId,
+            name: input.name_en || input.name_ar,
+            price: input.unitPrice,
+            qty: qty - (existing?.qty ?? 0),
+          });
         }
         if (existing) {
           // Still record fresher stock even when qty couldn't move.

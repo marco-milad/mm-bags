@@ -29,14 +29,32 @@ describe("buildCsp", () => {
     expect(prod["default-src"]).toEqual(["'self'"]);
   });
 
-  it("only lets the page send data to us, Supabase and Turnstile", () => {
+  it("only lets the page send data to us, Supabase, Turnstile, Google Analytics and Meta", () => {
     expect(prod["connect-src"].sort()).toEqual(
-      ["'self'", SUPA, "wss://abc.supabase.co", "https://challenges.cloudflare.com"].sort(),
+      [
+        "'self'",
+        SUPA,
+        "wss://abc.supabase.co",
+        "https://challenges.cloudflare.com",
+        "https://*.google-analytics.com",
+        "https://*.analytics.google.com",
+        "https://www.googletagmanager.com",
+        "https://www.facebook.com",
+        "https://connect.facebook.net",
+      ].sort(),
     );
   });
 
-  it("allows scripts only from us and Turnstile, without eval in production", () => {
-    expect(prod["script-src"]).toContain("https://challenges.cloudflare.com");
+  it("allows scripts only from us, Turnstile, gtag.js and fbevents.js, without eval in production", () => {
+    expect(prod["script-src"].sort()).toEqual(
+      [
+        "'self'",
+        "'unsafe-inline'",
+        "https://challenges.cloudflare.com",
+        "https://www.googletagmanager.com",
+        "https://connect.facebook.net",
+      ].sort(),
+    );
     expect(prod["script-src"]).not.toContain("'unsafe-eval'");
     expect(prod["frame-src"]).toEqual(["https://challenges.cloudflare.com"]);
   });

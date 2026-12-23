@@ -187,7 +187,12 @@ export function QuickViewModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Same event as the product page, different surface. active={open}
           starts the dwell timer when the modal opens, not when it mounts. */}
-      <ViewItemTracker productId={product.id} active={open} />
+      <ViewItemTracker
+        productId={product.id}
+        name={product.name_en || product.name_ar}
+        price={product.sale_price ?? product.base_price}
+        active={open}
+      />
       {/* Phones get a bottom sheet (thumb reach, more height); md+ keeps
           the centred dialog. */}
       <DialogContent

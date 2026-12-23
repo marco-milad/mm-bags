@@ -65,8 +65,8 @@ export default async function PrivacyPolicyPage({
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
-                ? "ما بنبيعش بياناتك لحد ولا بنستخدمها في إعلانات خارجية."
-                : "We never sell your data or use it for third-party advertising."}
+                ? "ما بنبيعش بياناتك لحد. ولو وافقت على الكوكيز بس، بنستخدم Google Analytics وMeta عشان نقيس الزيارات وإعلاناتنا."
+                : "We never sell your data. Only if you accept cookies do we use Google Analytics and Meta to measure visits and our ads."}
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
@@ -211,6 +211,18 @@ export default async function PrivacyPolicyPage({
                 ? "— بيستضيف الموقع نفسه. بيرى الطلبات HTTP الجاية للـ site."
                 : "— hosts the site itself. Sees inbound HTTP requests to the site."}
             </Bullet>
+            <Bullet isAr={isAr}>
+              <strong>Google (Google Analytics)</strong>{" "}
+              {isAr
+                ? "— لو وافقت على الكوكيز بس: بيعدّ الزيارات ويقولنا الزباين جايين منين. التفاصيل تحت في «الكوكيز والتحليلات»."
+                : "— only if you accept cookies: counts visits and tells us where visitors come from. Details under “Cookies and analytics” below."}
+            </Bullet>
+            <Bullet isAr={isAr}>
+              <strong>Meta (Meta Pixel)</strong>{" "}
+              {isAr
+                ? "— لو وافقت على الكوكيز بس: بيقيس إعلاناتنا على فيسبوك وإنستجرام، وبيوريك إعلاناتنا ليها علاقة باللي شفته. مش بنبعتله اسمك ولا تليفونك ولا إيميلك."
+                : "— only if you accept cookies: measures our Facebook and Instagram ads and shows you our ads related to what you viewed. We never send it your name, phone or email."}
+            </Bullet>
           </ul>
           <Body isAr={isAr}>
             {isAr
@@ -346,8 +358,8 @@ export default async function PrivacyPolicyPage({
             </Body>
             <Body isAr={isAr}>
               {isAr
-                ? "وبنستخدم كمان كوكيز تحليلات خاصة بينا إحنا — مش بتشتغل غير لما توافق عليها، وأول ما تفتح الموقع بنسألك."
-                : "We also use our own analytics cookies. They do not run until you agree, and we ask the first time you visit."}
+                ? "وبنستخدم كمان كوكيز تحليلات خاصة بينا إحنا، وكوكيز Google Analytics وMeta (فيسبوك وإنستجرام). ولا واحدة فيهم بتشتغل غير لما توافق، وأول ما تفتح الموقع بنسألك."
+                : "We also use our own analytics cookies, plus cookies from Google Analytics and Meta (Facebook and Instagram). None of them run until you agree, and we ask the first time you visit."}
             </Body>
             <Body isAr={isAr}>
               {isAr
@@ -376,13 +388,33 @@ export default async function PrivacyPolicyPage({
             </Body>
             <Body isAr={isAr}>
               {isAr
-                ? "دي تحليلات بتاعتنا إحنا وبتتخزن في قاعدة بياناتنا. مفيش Google Analytics ولا Meta Pixel ولا أي أداة تتبّع تانية، ومفيش كوكيز إعلانية، ومش بنشارك الداتا دي مع أي حد."
-                : "This is our own analytics, stored in our own database. There is no Google Analytics, no Meta Pixel, and no other third-party tracker; there are no advertising cookies, and none of it is shared with anyone."}
+                ? "التحليلات دي بتاعتنا إحنا وبتتخزن في قاعدة بياناتنا، ومش بنبيعها ولا بنشاركها مع حد."
+                : "This analytics is our own, stored in our own database. We don't sell it or share it with anyone."}
             </Body>
             <Body isAr={isAr}>
               {isAr
-                ? "تقدر توقفها في أي وقت — بما فيها العدّ المجهول — من رابط «إيقاف التحليلات» الموجود تحت في كل صفحة، أو من هنا. وكمان لو متصفحك بيبعت إشارة Global Privacy Control، مش بنعدّ زيارتك خالص."
-                : "You can turn it off at any time — including the anonymous count — from the “Turn off analytics” link in the footer of every page, or here. And if your browser sends the Global Privacy Control signal, your visit is not counted at all."}
+                ? "ولو وافقت، كمان بنشغّل Google Analytics (من Google) وMeta Pixel (من Meta، صاحبة فيسبوك وإنستجرام). بيستلموا: الصفحات والمنتجات اللي بتفتحها، اللي بتضيفه للسلة، بداية الطلب، والطلب نفسه (رقمه وقيمته بالجنيه)، والضغط على زرار واتساب، ومعاهم نوع الجهاز والمتصفح وعنوان الـ IP اللي بيوصلهم مع أي زيارة. بنستخدمهم عشان نعرف الزباين جايين منين، ونقيس إعلاناتنا، وMeta بتستخدمهم كمان عشان توريك إعلانات بتاعتنا ليها علاقة باللي شفته. مش بنبعتلهم اسمك ولا تليفونك ولا إيميلك ولا عنوانك. وكل شركة فيهم بتتعامل مع البيانات دي حسب سياسة الخصوصية بتاعتها."
+                : "If you agree, we also run Google Analytics (by Google) and the Meta Pixel (by Meta, which owns Facebook and Instagram). They receive the pages and products you open, what you add to the cart, when you start checkout, the order itself (its number and value in EGP) and taps on the WhatsApp button, along with your device type, browser and the IP address any visit reaches them from. We use them to see where visitors come from and to measure our ads, and Meta also uses them to show you our ads related to what you looked at. We never send them your name, phone, email or address. Each company handles this data under its own privacy policy."}
+            </Body>
+            <Bullet isAr={isAr}>
+              {isAr
+                ? "_ga و _ga_… — كوكيز Google Analytics، بتفضل لحد سنتين، وبتخليها تعرف إن دي نفس الزيارة."
+                : "_ga and _ga_… — Google Analytics cookies, kept for up to two years, so it can tell a return visit apart."}
+            </Bullet>
+            <Bullet isAr={isAr}>
+              {isAr
+                ? "_fbp — كوكي Meta Pixel، بتفضل ٣ شهور، وبتربط زيارتك بالإعلانات اللي شفتها على فيسبوك وإنستجرام."
+                : "_fbp — the Meta Pixel cookie, kept for three months, linking your visit to ads you saw on Facebook and Instagram."}
+            </Bullet>
+            <Body isAr={isAr}>
+              {isAr
+                ? "لو رفضت أو ما ردّتش، ولا Google Analytics ولا Meta Pixel بيتحمّلوا في الصفحة خالص."
+                : "If you decline or don't answer, neither Google Analytics nor the Meta Pixel is loaded on the page at all."}
+            </Body>
+            <Body isAr={isAr}>
+              {isAr
+                ? "تقدر توقفها كلها في أي وقت، بما فيها Google Analytics وMeta Pixel والعدّ المجهول، من رابط «إيقاف التحليلات» الموجود تحت في كل صفحة، أو من هنا. وكمان لو متصفحك بيبعت إشارة Global Privacy Control، مش بنعدّ زيارتك خالص ومش بنحمّل ولا أداة منهم."
+                : "You can turn all of it off at any time, including Google Analytics, the Meta Pixel and the anonymous count, from the “Turn off analytics” link in the footer of every page, or here. And if your browser sends the Global Privacy Control signal, your visit is not counted at all and none of these tools is loaded."}
             </Body>
             <p className="mt-2">
               {/* Route handler, so a plain anchor. It clears mm_vid and mm_sid
