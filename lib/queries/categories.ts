@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
 import { categoryImage } from "@/lib/categories-config";
 import type { Collection } from "@/lib/supabase/types";
+import { virtualCollectionRow, type VirtualCollection } from "@/lib/catalog/virtual-collections";
 
 export type TopLevelCategory = Collection & {
   productCount: number;
@@ -167,6 +168,8 @@ export type CollectionScope = {
   collection: Collection;
   collectionIds: string[]; // IDs to query products from (parent: itself + children; leaf: just itself)
   subCollections: Collection[]; // present only when collection is a parent
+  /** Virtual collections only: the material bucket every listed product must be in. */
+  materialBucket?: string;
 };
 
 /**
@@ -191,4 +194,26 @@ export async function resolveCollectionScope(
   const ids = [collection.id, ...subs.map((c) => c.id)];
 
   return { collection, collectionIds: ids, subCollections: subs };
+}
+
+/**
+ * The scope of a virtual collection (lib/catalog/virtual-collections.ts):
+ * its parent's scope minus the excluded sub-collections, shown as the
+ * virtual row. The caller still keeps only products in `materialBucket`.
+ * Null when the parent is missing or hidden.
+ */
+export async function resolveVirtualScope(
+  v: VirtualCollection,
+): Promise<CollectionScope | null> {
+  const parent = await resolveCollectionScope(v.parentSlug);
+  if (!parent) return null;
+  const excluded = new Set(
+    parent.subCollections.filter((c) => v.excludeSubSlugs.includes(c.slug)).map((c) => c.id),
+  );
+  return {
+    collection: virtualCollectionRow(v),
+    collectionIds: parent.collectionIds.filter((id) => !excluded.has(id)),
+    subCollections: [],
+    materialBucket: v.materialBucket,
+  };
 }

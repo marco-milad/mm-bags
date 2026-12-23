@@ -5,6 +5,9 @@ import { LuggagePriceTable } from "@/components/catalog/LuggagePriceTable";
 import { cardPrice, isCatalogSort } from "@/lib/catalog-shared";
 import { priceText } from "@/lib/product/price-table";
 import { collectionSeo } from "@/lib/seo/collection-seo";
+import { virtualCollection } from "@/lib/catalog/virtual-collections";
+import { bucketForMaterial } from "@/lib/material-buckets";
+import { CollectionAbout } from "@/components/catalog/CollectionAbout";
 import {
   absoluteUrl,
   localeAlternates,
@@ -22,9 +25,28 @@ import {
   getSubCollections,
   getTopLevelCategoriesWithCounts,
   resolveCollectionScope,
+  resolveVirtualScope,
+  type CollectionScope,
 } from "@/lib/queries/categories";
 
 export const dynamic = "force-dynamic";
+
+/** A DB collection's scope, or a virtual collection's (lib/catalog/virtual-collections.ts). */
+async function scopeFor(slug: string) {
+  const v = virtualCollection(slug);
+  return v ? resolveVirtualScope(v) : resolveCollectionScope(slug);
+}
+
+/** A virtual collection keeps only the products of its material family. */
+function inScope<T extends { material_type: string | null }>(
+  products: T[],
+  scope: CollectionScope,
+): T[] {
+  const bucket = scope.materialBucket;
+  return bucket
+    ? products.filter((p) => bucketForMaterial(p.material_type ?? "").id === bucket)
+    : products;
+}
 
 /** Ends a sentence with a full stop unless it already has one. */
 function withStop(text: string): string {
@@ -36,16 +58,13 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/catalog/[collection]">) {
   const { locale, collection: slug } = await params;
   if (!hasLocale(locale)) return {};
-  const collection = await getCollectionBySlug(slug);
-  if (!collection) return {};
+  const scope = await scopeFor(slug);
+  if (!scope) return {};
+  const { collection } = scope;
   const name = locale === "ar" ? collection.name_ar : collection.name_en;
   const isAr = locale === "ar";
-  // Fetch product count for the description; cheap because it's a
-  // count-only query on the collection scope.
-  const scope = await resolveCollectionScope(slug);
-  const products = scope
-    ? await getProducts({ collectionIds: scope.collectionIds })
-    : [];
+  // The products feed the starting price, the noindex check and the OG image.
+  const products = inScope(await getProducts({ collectionIds: scope.collectionIds }), scope);
   // The collection's own copy, then the facts every buyer asks about. The
   // old "N منتج متاح" template was thin, identical across collections and
   // ungrammatical in Arabic.
@@ -104,7 +123,7 @@ export default async function CollectionPage({
   const sizeInches = Number.isInteger(sizeRaw) && sizeRaw > 0 ? sizeRaw : undefined;
   const setOnly = sp?.type === "set";
 
-  const scope = await resolveCollectionScope(slug);
+  const scope = await scopeFor(slug);
   if (!scope) notFound();
 
   const { collection, collectionIds, subCollections } = scope;
@@ -164,7 +183,7 @@ export default async function CollectionPage({
 
   // The price list ignores the grid's filters: it answers "what does this
   // collection cost", and it's fetched alongside the grid, not after it.
-  const [products, priceRows] = await Promise.all([
+  const [allProducts, priceRows] = await Promise.all([
     getProducts({
       collectionIds,
       sort,
@@ -173,6 +192,9 @@ export default async function CollectionPage({
     }),
     isLuggageCollection(collection.slug) ? getLuggagePriceRows(collection.slug) : [],
   ]);
+
+  const products = inScope(allProducts, scope);
+  const seo = locale === "ar" ? collectionSeo(collection.slug) : undefined;
 
   // Show the Compare CTA on Milano (the design brief) and the luggage
   // series set up like it. Other collections can opt in by extending this
@@ -234,6 +256,7 @@ export default async function CollectionPage({
           <LuggagePriceTable locale={locale} collectionSlug={collection.slug} />
         </section>
       )}
+      {seo && products.length > 0 && <CollectionAbout name={localizedName} seo={seo} />}
     </>
   );
 }

@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { SITE_URL } from "@/lib/seo/site";
 import { GUIDES } from "@/lib/guides";
+import { VIRTUAL_COLLECTIONS } from "@/lib/catalog/virtual-collections";
+import { bucketForMaterial } from "@/lib/material-buckets";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
@@ -26,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [productsRes, collectionsRes] = await Promise.all([
     admin
       .from("products")
-      .select("slug, updated_at, collection_id")
+      .select("slug, updated_at, collection_id, material_type")
       .eq("is_active", true)
       .order("updated_at", { ascending: false }),
     admin
@@ -46,6 +48,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       stocked.has(c.id) ||
       allCollections.some((child) => child.parent_slug === c.slug && stocked.has(child.id)),
   );
+
+  // Virtual collections (all PP suitcases, …): listed while the parent is
+  // and at least one product of the scope is in the material family.
+  const virtualPages = VIRTUAL_COLLECTIONS.filter((v) => {
+    const parent = allCollections.find((c) => c.slug === v.parentSlug);
+    if (!parent || !collections.includes(parent)) return false;
+    const scopeIds = new Set(
+      allCollections
+        .filter(
+          (c) =>
+            (c.id === parent.id || c.parent_slug === parent.slug) &&
+            !v.excludeSubSlugs.includes(c.slug),
+        )
+        .map((c) => c.id),
+    );
+    return products.some(
+      (p) =>
+        p.collection_id !== null &&
+        scopeIds.has(p.collection_id) &&
+        bucketForMaterial(p.material_type ?? "").id === v.materialBucket,
+    );
+  });
 
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
@@ -125,6 +149,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           languages: {
             ar: `${SITE_URL}/ar/products/${p.slug}`,
             en: `${SITE_URL}/en/products/${p.slug}`,
+          },
+        },
+      });
+    }
+
+    for (const v of virtualPages) {
+      entries.push({
+        url: `${SITE_URL}/${locale}/catalog/${v.slug}`,
+        lastModified: new Date(`${v.published}T00:00:00Z`),
+        changeFrequency: "weekly",
+        priority: 0.7,
+        alternates: {
+          languages: {
+            ar: `${SITE_URL}/ar/catalog/${v.slug}`,
+            en: `${SITE_URL}/en/catalog/${v.slug}`,
           },
         },
       });

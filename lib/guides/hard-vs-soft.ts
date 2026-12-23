@@ -89,6 +89,7 @@ export const hardVsSoft: Guide = {
             },
           ],
         },
+        { kind: "cta", href: "/catalog/silicone-luggage", label: { ar: "شوف شنط السفر السيليكون ضد الكسر", en: "See our break-resistant PP luggage" } },
       ],
     },
     {

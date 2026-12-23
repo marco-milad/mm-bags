@@ -3,7 +3,7 @@ import type { Guide } from "./types";
 export const materials: Guide = {
   slug: "luggage-materials",
   published: "2026-10-26",
-  updated: "2026-10-26",
+  updated: "2026-12-23",
   title: {
     ar: "شنط السفر السيليكون أحسن ولا الفايبر؟ الفرق بين الخامات",
     en: "Polycarbonate vs ABS vs polypropylene: suitcase materials explained",
@@ -89,11 +89,10 @@ export const materials: Guide = {
         {
           kind: "callout",
           text: {
-            ar: "مجموعة ميلانو ومجموعة Calvin Klein عندنا جسمها بولي كربونيت.",
-            en: "Our Milano series and Calvin Klein collection have polycarbonate shells.",
+            ar: "مفيش عندنا شنط بولي كربونيت حاليًا: كل شنط السفر الهارد عندنا PP سيليكون أو ABS فايبر.",
+            en: "We don't stock polycarbonate cases at the moment: every hard-shell suitcase we sell is PP or ABS.",
           },
         },
-        { kind: "cta", href: "/catalog/milano-series", label: { ar: "شوف مجموعة ميلانو", en: "See the Milano series" } },
       ],
     },
     {
@@ -107,6 +106,7 @@ export const materials: Guide = {
             en: "A stiff, light plastic that's cheaper to make, which is why it's in most budget suitcases. Fine if you fly once or twice a year. Because it doesn't flex, a hard knock — especially in the cold — can crack it.",
           },
         },
+        { kind: "cta", href: "/catalog/travel-sets", label: { ar: "شوف أطقم شنط السفر", en: "See our luggage sets" } },
       ],
     },
     {
@@ -120,6 +120,14 @@ export const materials: Guide = {
             en: "One of the lightest and most flexible hard-shell materials, and it takes knocks well. Cases made from it are usually moulded in one piece, which puts them above ABS in price.",
           },
         },
+        {
+          kind: "callout",
+          text: {
+            ar: "شنط الـ PP عندنا (Milano وAirPlane وET وP.P Samsonite وغيرها) ضد الكسر، ومقاساتها 22 و26 و30 بوصة.",
+            en: "Our PP cases (Milano, AirPlane, ET, P.P Samsonite and more) are break-resistant and come in 22, 26 and 30 inch.",
+          },
+        },
+        { kind: "cta", href: "/catalog/silicone-luggage", label: { ar: "شوف كل شنط السفر السيليكون", en: "See all our PP luggage" } },
       ],
     },
     {
