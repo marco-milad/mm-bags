@@ -17,6 +17,11 @@ export type CollectionSeo = {
   titleAr: string;
   /** Replaces the collection's own description at the start of the meta description. Omit to keep it. */
   leadAr?: string;
+  /**
+   * Sub-collections left out of the "الأسعار تبدأ من" price: a suitcase page
+   * should not quote the price of a makeup case.
+   */
+  priceExcludeSubSlugs?: readonly string[];
 };
 
 export const COLLECTION_SEO: Readonly<Record<string, CollectionSeo>> = {
@@ -24,6 +29,7 @@ export const COLLECTION_SEO: Readonly<Record<string, CollectionSeo>> = {
     titleAr: "شنط سفر سيليكون وفايبر بكل المقاسات",
     leadAr:
       "شنط سفر PP سيليكون وABS فايبر من 18 لـ 32 بوصة: شنط لوحدها وأطقم 2 و3 و4 و5 قطع.",
+    priceExcludeSubSlugs: ["travel-accessories"],
   },
   "travel-sets": {
     titleAr: "طقم شنط سفر 3 و5 قطع سيليكون وفايبر",

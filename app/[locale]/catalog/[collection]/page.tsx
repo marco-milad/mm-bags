@@ -55,7 +55,15 @@ export async function generateMetadata({
   const seo = isAr ? collectionSeo(slug) : undefined;
   const title = seo?.titleAr ?? name;
   const lead = seo?.leadAr ?? own;
-  const prices = products.map((p) => cardPrice(p).price).filter((n) => Number.isFinite(n) && n > 0);
+  const excluded = new Set(
+    (scope?.subCollections ?? [])
+      .filter((c) => seo?.priceExcludeSubSlugs?.includes(c.slug))
+      .map((c) => c.id),
+  );
+  const prices = products
+    .filter((p) => !(p.collection_id && excluded.has(p.collection_id)))
+    .map((p) => cardPrice(p).price)
+    .filter((n) => Number.isFinite(n) && n > 0);
   const fromPrice =
     seo && prices.length > 0 ? ` الأسعار تبدأ من ${priceText(Math.min(...prices), true)}.` : "";
   const description = isAr
