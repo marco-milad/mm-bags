@@ -27,6 +27,8 @@ type Fbq = ((...args: unknown[]) => void) & {
   version?: string;
 };
 
+import { isMarketingCookie } from "@/lib/analytics/marketing-cookies";
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -250,4 +252,22 @@ export function mkContact(placement: string, productId?: string) {
     transport_type: "beacon",
   });
   window.fbq?.("track", "Contact", { content_category: placement });
+}
+
+/**
+ * Without consent, remove any Google/Meta cookie still on this browser. The
+ * server deletes them on opt-out, but GA rewrites its session cookie from the
+ * page being left a moment after that response lands; an expired consent can
+ * also leave old ones behind. Runs on every page load, costs one cookie read.
+ */
+export function clearMarketingCookiesWithoutConsent() {
+  if (typeof document === "undefined" || consentGranted()) return;
+  const names = document.cookie
+    .split("; ")
+    .map((c) => c.split("=")[0])
+    .filter(isMarketingCookie);
+  for (const n of names) {
+    document.cookie = `${n}=; max-age=0; path=/`;
+    document.cookie = `${n}=; max-age=0; path=/; domain=.${location.hostname.replace(/^www\./, "")}`;
+  }
 }

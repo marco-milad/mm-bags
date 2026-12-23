@@ -56,21 +56,6 @@ export function trackingAllowed(
   return optOutRaw !== "1" && readConsent(consentRaw) === "accepted";
 }
 
-/**
- * Google Analytics and Meta Pixel cookies (set only after consent, by their
- * own scripts — see lib/analytics/marketing.ts). Withdrawing consent removes
- * them, so "no" leaves the browser as clean as it was before "yes".
- */
-export function isMarketingCookie(name: string): boolean {
-  return name === "_ga" || name.startsWith("_ga_") || name === "_gid" || name === "_fbp" || name === "_fbc";
-}
-
-/** Both scripts write to the registrable domain (".2mbags.com"), so deletion must name it. */
-export function marketingCookieDomain(host: string | null | undefined): string | undefined {
-  const h = (host ?? "").split(":")[0].toLowerCase();
-  return h === "2mbags.com" || h.endsWith(".2mbags.com") ? "2mbags.com" : undefined;
-}
-
 export const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

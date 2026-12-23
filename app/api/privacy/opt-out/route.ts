@@ -7,9 +7,8 @@ import {
   OPTOUT_MAX_AGE,
   SESSION_COOKIE,
   VISITOR_COOKIE,
-  isMarketingCookie,
-  marketingCookieDomain,
 } from "@/lib/analytics/identity";
+import { isMarketingCookie, marketingCookieDomain } from "@/lib/analytics/marketing-cookies";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

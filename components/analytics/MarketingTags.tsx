@@ -2,7 +2,11 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { metaPageView, startMarketing } from "@/lib/analytics/marketing";
+import {
+  clearMarketingCookiesWithoutConsent,
+  metaPageView,
+  startMarketing,
+} from "@/lib/analytics/marketing";
 
 /**
  * Starts Google Analytics + Meta Pixel for a visitor who already accepted —
@@ -16,6 +20,7 @@ export function MarketingTags() {
   const pathname = usePathname();
 
   useEffect(() => {
+    clearMarketingCookiesWithoutConsent();
     let cancelled = false;
     let idleId: number | undefined;
     const go = () => {

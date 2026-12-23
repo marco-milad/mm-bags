@@ -7,10 +7,9 @@ import {
   COOKIE_OPTS,
   SESSION_COOKIE,
   VISITOR_COOKIE,
-  isMarketingCookie,
-  marketingCookieDomain,
   type ConsentState,
 } from "@/lib/analytics/identity";
+import { isMarketingCookie, marketingCookieDomain } from "@/lib/analytics/marketing-cookies";
 
 /**
  * Record the visitor's analytics decision.

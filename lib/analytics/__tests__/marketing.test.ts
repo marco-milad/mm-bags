@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isMarketingCookie, marketingCookieDomain } from "@/lib/analytics/identity";
+import { isMarketingCookie, marketingCookieDomain } from "@/lib/analytics/marketing-cookies";
 
 /**
  * The promise under test: before "Accept", nothing from Google or Meta is
@@ -103,6 +103,43 @@ describe("marketing tags", () => {
 });
 
 describe("withdrawing consent clears Google and Meta cookies", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("the next page load removes any that survived, on both host and parent domain", async () => {
+    const writes: string[] = [];
+    vi.stubGlobal("location", { hostname: "2mbags.com", pathname: "/ar" });
+    vi.stubGlobal("document", {
+      get cookie() {
+        return "mm_consent=rejected; _ga=GA1.1.1; _ga_Y4ZRMDVXT8=GS2.1; _fbp=fb.1.2; mm_cart=x";
+      },
+      set cookie(v: string) {
+        writes.push(v);
+      },
+    });
+    const m = await freshModule();
+    m.clearMarketingCookiesWithoutConsent();
+    expect(writes.filter((w) => w.endsWith("domain=.2mbags.com")).map((w) => w.split("=")[0]).sort()).toEqual(
+      ["_fbp", "_ga", "_ga_Y4ZRMDVXT8"],
+    );
+    expect(writes.some((w) => w.startsWith("mm_"))).toBe(false);
+  });
+
+  it("leaves them alone while consent stands", async () => {
+    const writes: string[] = [];
+    vi.stubGlobal("location", { hostname: "2mbags.com", pathname: "/ar" });
+    vi.stubGlobal("document", {
+      get cookie() {
+        return "mm_consent=accepted; _ga=GA1.1.1";
+      },
+      set cookie(v: string) {
+        writes.push(v);
+      },
+    });
+    const m = await freshModule();
+    m.clearMarketingCookiesWithoutConsent();
+    expect(writes).toEqual([]);
+  });
+
   it("recognises their cookies and only theirs", () => {
     for (const n of ["_ga", "_ga_Y4ZRMDVXT8", "_gid", "_fbp", "_fbc"]) expect(isMarketingCookie(n)).toBe(true);
     for (const n of ["mm_vid", "mm_consent", "sb-access-token", "_gat_x"]) expect(isMarketingCookie(n)).toBe(false);
