@@ -129,6 +129,44 @@ describe("productTitle", () => {
   });
 });
 
+describe("material in the Arabic title", () => {
+  const pinkPP = meta({ ...pink, collectionSlug: "travel-bags", variants: [{ inches: 22 }, { inches: 26, price: 1499 }, { inches: 30, price: 1999 }], material_type: "PP Silicone" } as Row);
+  const setABS = meta({ ...travelSet, collectionSlug: "travel-sets", variants: [{ set: true }], material_type: "ABS" } as Row);
+  const named = meta({
+    collectionSlug: "milano-series",
+    name_ar: "طقم شنط سفر ميلانو نايل — ٣ قطع PP سيليكون",
+    name_en: "Milano Nile 3-Piece PP Luggage Set",
+    description_ar: null,
+    description_en: null,
+    base_price: 900,
+    sale_price: null,
+    variants: [{ inches: 22 }, { inches: 26 }, { inches: 30 }],
+    material_type: "PP Silicone",
+  });
+
+  it("says سيليكون for PP and فايبر for ABS, after the product type", () => {
+    expect(productTitle(pinkPP, true)).toBe("شنطة سفر سيليكون روز — 22/26/30 بوصة، من 1,150 ج.م");
+    expect(productTitle(setABS, true)).toBe("طقم شنط سفر فايبر أسود 3 قطع — 20/24/28، بـ 3,600 ج.م");
+    expect(productDescription(pinkPP, true).startsWith("شنطة سفر سيليكون روز:")).toBe(true);
+  });
+
+  it("doesn't repeat a material the name already has", () => {
+    expect(productTitle(named, true)).not.toMatch(/سيليكون.*سيليكون/);
+  });
+
+  it("keeps the English title as it was", () => {
+    expect(productTitle(pinkPP, false)).toBe(productTitle(pink, false));
+  });
+
+  it("never pushes a title over the limit or drops its sizes for the material", () => {
+    for (const p of [pinkPP, setABS, named]) {
+      expect(`${productTitle(p, true)} · M.M Bags`.length).toBeLessThanOrEqual(TITLE_MAX);
+      expect(productDescription(p, true).length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+    }
+    expect(productTitle(setABS, true)).toMatch(/20\/24\/28/);
+  });
+});
+
 describe("productDescription", () => {
   it("answers size, weight, price, payment and returns", () => {
     expect(productDescription(classic, true)).toBe(

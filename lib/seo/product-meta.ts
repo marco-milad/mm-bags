@@ -11,6 +11,7 @@ import { pickLocalized } from "@/lib/i18n/pick";
 import { toLatinDigits } from "@/lib/product/digits";
 import { pieceCount, type LuggageFacts } from "@/lib/product/luggage";
 import { priceRange, priceText } from "@/lib/product/price-table";
+import { bucketForMaterial } from "@/lib/material-buckets";
 import { SITE_NAME } from "./site";
 
 export type ProductMetaInput = Pick<
@@ -19,6 +20,8 @@ export type ProductMetaInput = Pick<
 > & {
   product_variants: ReadonlyArray<Pick<ProductVariant, "price_override" | "stock_qty">>;
   luggage: LuggageFacts | null;
+  /** Raw material ("PP Silicone", "ABS"); puts "سيليكون" / "فايبر" in the Arabic title. */
+  material_type?: string | null;
 };
 
 /** The root layout appends " · M.M Bags" to every title. */
@@ -46,17 +49,38 @@ function priceFrom(p: ProductMetaInput, isAr: boolean): string {
 }
 
 /**
+ * What Egyptian shoppers call the shell: PP is "سيليكون", ABS is "فايبر"
+ * (keyword research 2026-12-23). Null for anything else, or when the name
+ * already says the material.
+ */
+function materialWord(p: ProductMetaInput): string | null {
+  if (!p.material_type) return null;
+  if (/سيليكون|فايبر|\bPP\b|\bABS\b/i.test(p.name_ar)) return null;
+  const bucket = bucketForMaterial(p.material_type).id;
+  return bucket === "pp-silicone" ? "سيليكون" : bucket === "abs" ? "فايبر" : null;
+}
+
+/**
  * The name with its product type in it: "ميلانو كلاسيك" → "طقم شنط سفر
  * ميلانو كلاسيك". Names that already say it are kept ("شنطة سفر روز"), only
- * turning "طقم سفر" into the phrase people type, "طقم شنط سفر".
+ * turning "طقم سفر" into the phrase people type, "طقم شنط سفر". With
+ * `material`, the Arabic gets the material after it: "شنطة سفر سيليكون روز".
  */
-function typedName(p: ProductMetaInput, luggage: LuggageFacts, isAr: boolean, pieces: string): string {
+function typedName(
+  p: ProductMetaInput,
+  luggage: LuggageFacts,
+  isAr: boolean,
+  pieces: string,
+  material = false,
+): string {
   const name = toLatinDigits(pickLocalized(p.name_ar, p.name_en, isAr)).trim();
   if (isAr) {
-    if (name.includes("شنط")) return name;
-    if (name.includes("طقم سفر")) return name.replace("طقم سفر", "طقم شنط سفر");
-    const type = luggage.kind === "set" ? "طقم شنط سفر" : "شنط سفر";
-    return [type, pieces, name].filter(Boolean).join(" ");
+    let typed: string;
+    if (name.includes("شنط")) typed = name;
+    else if (name.includes("طقم سفر")) typed = name.replace("طقم سفر", "طقم شنط سفر");
+    else typed = [luggage.kind === "set" ? "طقم شنط سفر" : "شنط سفر", pieces, name].filter(Boolean).join(" ");
+    const word = material ? materialWord(p) : null;
+    return word ? typed.replace(/(شنطة|شنط) سفر/, `$& ${word}`) : typed;
   }
   if (/luggage|suitcase|travel bag/i.test(name)) return name;
   if (/travel set/i.test(name)) return name.replace(/travel set/i, "Luggage Set");
@@ -93,15 +117,31 @@ export function productTitle(p: ProductMetaInput, isAr: boolean): string {
   const l = p.luggage;
   if (!l) return build(plain, null);
 
-  const withPieces = typedName(p, l, isAr, piecesPhrase(p, l, isAr));
-  const bare = typedName(p, l, isAr, "");
-  if (l.sizes.length === 0 || nameHasSizes(p, l, isAr)) return build(withPieces, null);
+  const pieces = piecesPhrase(p, l, isAr);
+  const withPieces = typedName(p, l, isAr, pieces, true);
+  const bare = typedName(p, l, isAr, "", true);
+  const fits = (t: string) => t.length + SUFFIX_LENGTH <= TITLE_MAX;
+  if (l.sizes.length === 0 || nameHasSizes(p, l, isAr)) {
+    // No sizes to add: the material, unless it pushes the title over.
+    const t = build(withPieces, null);
+    return fits(t) ? t : build(typedName(p, l, isAr, pieces), null);
+  }
 
   const list = l.sizes.map((s) => s.inches).join("/");
   const unit = isAr ? `${list} بوصة` : `${list}-inch`;
-  // Fullest version that fits; sizes matter more than the piece count.
-  const tries = [build(withPieces, unit), build(withPieces, list), build(bare, unit), build(bare, list)];
-  return tries.find((t) => t.length + SUFFIX_LENGTH <= TITLE_MAX) ?? build(withPieces, null);
+  // Fullest version that fits. The sizes matter more than the material, and
+  // the material more than the piece count.
+  const noMaterial = typedName(p, l, isAr, "");
+  const tries = [
+    build(withPieces, unit),
+    build(withPieces, list),
+    build(bare, unit),
+    build(bare, list),
+    build(noMaterial, unit),
+    build(noMaterial, list),
+  ];
+  const noSizes = build(withPieces, null);
+  return tries.find(fits) ?? (fits(noSizes) ? noSizes : build(typedName(p, l, isAr, pieces), null));
 }
 
 /** Meta description, at most DESCRIPTION_MAX characters. */
@@ -135,10 +175,18 @@ export function productDescription(p: ProductMetaInput, isAr: boolean): string {
 
   const build = (name: string, sizes: string) => `${name}: ${inName ? "" : sizes}${holds} ${terms}`;
   const delivery = isAr ? " توصيل لكل مصر." : " Delivery across Egypt.";
-  const typed = typedName(p, l, isAr, "");
-  // Fullest version that fits; the cut is only for very long names.
-  const tries = [build(typed, spelled) + delivery, build(typed, spelled), build(typed, compact)];
+  const typed = typedName(p, l, isAr, "", true);
+  const plainTyped = typedName(p, l, isAr, "");
+  // Fullest version that fits, the material before the delivery line; the
+  // cut is only for very long names.
+  const tries = [
+    build(typed, spelled) + delivery,
+    build(typed, spelled),
+    build(typed, compact),
+    build(plainTyped, spelled),
+    build(plainTyped, compact),
+  ];
   return (
-    tries.find((d) => d.length <= DESCRIPTION_MAX) ?? clipWords(build(typed, compact), DESCRIPTION_MAX)
+    tries.find((d) => d.length <= DESCRIPTION_MAX) ?? clipWords(build(plainTyped, compact), DESCRIPTION_MAX)
   );
 }
