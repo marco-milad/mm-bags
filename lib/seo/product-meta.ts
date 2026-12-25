@@ -148,9 +148,12 @@ export function productTitle(p: ProductMetaInput, isAr: boolean): string {
 export function productDescription(p: ProductMetaInput, isAr: boolean): string {
   const l = p.luggage;
   const price = priceFrom(p, isAr);
+  const Price = isAr ? price : `${price.charAt(0).toUpperCase()}${price.slice(1)}`;
   const terms = isAr
     ? `${price}، الدفع عند الاستلام أو InstaPay، وإرجاع خلال 14 يوم.`
-    : `${price.charAt(0).toUpperCase()}${price.slice(1)}, cash on delivery or InstaPay, 14-day returns.`;
+    : `${Price}, cash on delivery or InstaPay, 14-day returns.`;
+  /** Last resort before cutting mid-sentence: the returns line goes. */
+  const shortTerms = isAr ? `${price}، الدفع عند الاستلام أو InstaPay.` : `${Price}, cash on delivery or InstaPay.`;
 
   if (!l || l.sizes.length === 0) {
     // No sizes to quote: the product's own copy, then the buying facts.
@@ -173,7 +176,7 @@ export function productDescription(p: ProductMetaInput, isAr: boolean): string {
     ? `${!several ? "بتشيل" : inName ? "الكبيرة بتشيل" : "أكبرها بيشيل"} لحد ${maxKg} كيلو تقريبًا.`
     : `${several ? "the largest packs" : "packs"} up to about ${maxKg} kg.`;
 
-  const build = (name: string, sizes: string) => `${name}: ${inName ? "" : sizes}${holds} ${terms}`;
+  const build = (name: string, sizes: string, t = terms) => `${name}: ${inName ? "" : sizes}${holds} ${t}`;
   const delivery = isAr ? " توصيل لكل مصر." : " Delivery across Egypt.";
   const typed = typedName(p, l, isAr, "", true);
   const plainTyped = typedName(p, l, isAr, "");
@@ -185,6 +188,7 @@ export function productDescription(p: ProductMetaInput, isAr: boolean): string {
     build(typed, compact),
     build(plainTyped, spelled),
     build(plainTyped, compact),
+    build(plainTyped, compact, shortTerms),
   ];
   return (
     tries.find((d) => d.length <= DESCRIPTION_MAX) ?? clipWords(build(plainTyped, compact), DESCRIPTION_MAX)

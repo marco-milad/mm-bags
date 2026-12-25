@@ -113,6 +113,7 @@ export const hardVsSoft: Guide = {
             },
           ],
         },
+        { kind: "cta", href: "/catalog/fabric-luggage", label: { ar: "شوف شنط السفر القماش", en: "See our fabric luggage" } },
       ],
     },
     {

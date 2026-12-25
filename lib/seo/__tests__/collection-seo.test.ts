@@ -4,10 +4,11 @@ import { VIRTUAL_COLLECTIONS, virtualCollection, virtualCollectionRow } from "@/
 import { bucketById } from "@/lib/material-buckets";
 import { getGuide } from "@/lib/guides";
 
-/** Collections that exist in the catalogue (DB slugs as of 2026-12-23) plus the virtual ones. */
+/** Collections that exist in the catalogue (DB slugs as of 2026-12-25) plus the virtual ones. */
 const KNOWN_COLLECTIONS = new Set([
   "travel-bags", "travel-sets", "two-piece-sets", "milano-series", "airplane-bags",
   "egyptian-traveller", "pp-samsonite", "calvin-klein", "lv-collection", "travel-accessories",
+  "fabric-luggage",
   ...VIRTUAL_COLLECTIONS.map((v) => v.slug),
 ]);
 

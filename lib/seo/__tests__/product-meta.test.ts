@@ -185,6 +185,28 @@ describe("productDescription", () => {
     expect(backpack.description_ar![lead.length]).toMatch(/[\s،.]/);
   });
 
+  it("drops the returns line before cutting a long set name mid-sentence", () => {
+    const polo = meta({
+      collectionSlug: "fabric-luggage",
+      name_ar: "طقم شنط سفر ترولي قماش POLO SUPER — ٤ قطع",
+      name_en: "POLO SUPER 4-Piece Fabric Trolley Luggage Set",
+      description_ar: null,
+      description_en: null,
+      base_price: 800,
+      sale_price: null,
+      material_type: "Fabric",
+      variants: [
+        { label: "طقم ٤ قطع", price: 7080, set: true },
+        { inches: 20, price: 800 }, { inches: 24, price: 1600 }, { inches: 28, price: 2000 }, { inches: 32, price: 2680 },
+      ],
+    });
+    const d = productDescription(polo, true);
+    expect(d).toBe(
+      "طقم شنط سفر ترولي قماش POLO SUPER — 4 قطع: 20/24/28/32 بوصة، أكبرها بيشيل لحد 38 كيلو تقريبًا. من 800 ج.م، الدفع عند الاستلام أو InstaPay.",
+    );
+    expect(d.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+  });
+
   it("never passes the limit or makes claims we can't prove", () => {
     for (const p of ALL) {
       for (const isAr of [true, false]) {

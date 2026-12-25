@@ -114,6 +114,15 @@ const BUCKETS: ReadonlyArray<MaterialBucketMeta> = [
     icon: Grid3x3,
     matches: (m) => /canvas/i.test(m),
   },
+  // Soft trolley luggage whose fibre the supplier doesn't state
+  // (POLO SUPER, 2026-12-25). Named fibres still go to nylon/canvas above.
+  {
+    id: "fabric",
+    ar: "قماش",
+    en: "Fabric",
+    icon: Shirt,
+    matches: (m) => /fabric|قماش/i.test(m),
+  },
   {
     id: "metal",
     ar: "معدن",
