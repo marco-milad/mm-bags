@@ -41,6 +41,8 @@ const RULES: ReadonlyArray<{ test: RegExp; meta: MaterialMeta }> = [
   { test: /denim|jeans?/i,                 meta: { icon: Shirt,     ar: "جينز" } },
   { test: /canvas/i,                       meta: { icon: Grid3x3,   ar: "قماش كانفاس" } },
   { test: /nylon|polyester|ripstop/i,      meta: { icon: Layers,    ar: "نايلون / بوليستر" } },
+  // Soft trolleys whose fibre the supplier doesn't state (POLO SUPER, 2026-12-25).
+  { test: /fabric|قماش/i,                  meta: { icon: Shirt,     ar: "قماش" } },
   { test: /zinc|alloy|metal/i,             meta: { icon: Shield,    ar: "معدن" } },
 ];
 

@@ -17,6 +17,15 @@ describe("luggage materials", () => {
     expect(materialName("ABS", "en")).toBe("ABS");
   });
 
+  it("calls unnamed fabric «قماش» in the filter and on the product page", () => {
+    expect(bucketForMaterial("Fabric")).toMatchObject({ id: "fabric", ar: "قماش" });
+    expect(materialName("Fabric", "ar")).toBe("قماش");
+    expect(materialName("Fabric", "en")).toBe("Fabric");
+    // A named fibre keeps its own family.
+    expect(bucketForMaterial("Polyester Fabric").id).toBe("nylon");
+    expect(bucketForMaterial("Canvas").id).toBe("canvas");
+  });
+
   it("does not read PP into other words", () => {
     expect(bucketForMaterial("Ripstop Nylon").id).toBe("nylon");
     expect(materialName("Polyester", "ar")).toBe("نايلون / بوليستر");
