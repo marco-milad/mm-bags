@@ -26,6 +26,16 @@ describe("luggage materials", () => {
     expect(bucketForMaterial("Canvas").id).toBe("canvas");
   });
 
+  it("calls suede «شاموه» and never files it under leather", () => {
+    expect(bucketForMaterial("Faux Suede")).toMatchObject({ id: "suede", ar: "شاموه" });
+    expect(bucketForMaterial("Suede Leather").id).toBe("suede");
+    expect(materialName("Faux Suede", "ar")).toBe("شاموه");
+    expect(materialName("Suede Leather", "ar")).toBe("شاموه");
+    expect(materialName("Faux Suede", "en")).toBe("Faux Suede");
+    // Faux leather keeps its own label.
+    expect(bucketForMaterial("Faux Leather").id).toBe("faux-leather");
+  });
+
   it("does not read PP into other words", () => {
     expect(bucketForMaterial("Ripstop Nylon").id).toBe("nylon");
     expect(materialName("Polyester", "ar")).toBe("نايلون / بوليستر");

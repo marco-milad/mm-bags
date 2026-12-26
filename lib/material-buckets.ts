@@ -42,6 +42,15 @@ const BUCKETS: ReadonlyArray<MaterialBucketMeta> = [
     icon: Layers,
     matches: (m) => /nylon|polyester|ripstop/i.test(m),
   },
+  // Suede (شاموه) ahead of every leather rule, so "Suede Leather" never lands
+  // in genuine leather (ladies bags, owner 2026-12-26).
+  {
+    id: "suede",
+    ar: "شاموه",
+    en: "Suede",
+    icon: Shirt,
+    matches: (m) => /suede|شامو/i.test(m),
+  },
   // ─── Specific faux-leather variants → "Faux Leather" ──────────────
   // Has to run BEFORE the generic-leather rule so "Faux Leather (PVC)"
   // doesn't fall into the natural-leather bucket.

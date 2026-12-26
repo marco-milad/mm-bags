@@ -33,6 +33,8 @@ const RULES: ReadonlyArray<{ test: RegExp; meta: MaterialMeta }> = [
   { test: /polycarbonate/i,                meta: { icon: Shield,    ar: "بولي كاربونيت" } },
   // ABS is what the Egyptian market calls "فايبر" (owner, 2026-12-17).
   { test: /\babs\b/i,                      meta: { icon: Box,       ar: "ABS فايبر" } },
+  // Suede before the leather rules, same as the filter (owner, 2026-12-26).
+  { test: /suede|شامو/i,                   meta: { icon: Shirt,     ar: "شاموه" } },
   { test: /genuine\s*leather|real\s*leather/i, meta: { icon: Award,     ar: "جلد طبيعي" } },
   { test: /vegan\s*leather/i,              meta: { icon: Briefcase, ar: "جلد نباتي" } },
   { test: /pu\s*leather/i,                 meta: { icon: Briefcase, ar: "جلد PU" } },
