@@ -8,6 +8,7 @@ import {
 } from "@/lib/queries/admin-products";
 import { ProductForm } from "@/components/admin/products/ProductForm";
 import { VariantsManager } from "@/components/admin/products/VariantsManager";
+import { VariantSaveProvider } from "@/components/admin/products/variant-save";
 import { getAdminLocale } from "@/lib/admin/locale";
 
 export const dynamic = "force-dynamic";
@@ -58,21 +59,24 @@ export default async function EditProductPage({
         </p>
       </header>
 
-      <ProductForm
-        product={product}
-        collections={collections}
-        locale={locale}
-        suggestions={suggestions}
-        justCreated={justCreated}
-      />
-
-      <div className="border-t border-[var(--color-border)] pt-6">
-        <VariantsManager
-          productId={product.id}
-          variants={product.variants}
+      {/* The provider lets «حفظ التعديلات» save edited variant rows too. */}
+      <VariantSaveProvider>
+        <ProductForm
+          product={product}
+          collections={collections}
           locale={locale}
+          suggestions={suggestions}
+          justCreated={justCreated}
         />
-      </div>
+
+        <div className="border-t border-[var(--color-border)] pt-6">
+          <VariantsManager
+            productId={product.id}
+            variants={product.variants}
+            locale={locale}
+          />
+        </div>
+      </VariantSaveProvider>
     </div>
   );
 }

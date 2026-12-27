@@ -16,6 +16,35 @@ import {
 import type { AdminLocale } from "@/lib/admin/locale";
 import type { ProductVariant } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { isFormDirty, useVariantSave } from "./variant-save";
+
+/**
+ * Registers a row with the product form's bulk save. `onResult` gets the
+ * outcome when «حفظ التعديلات» saved this row.
+ */
+function useBulkSaveRow(
+  key: string,
+  formId: string,
+  onResult: (result: VariantActionResult) => void,
+) {
+  const hub = useVariantSave();
+  const latest = useRef({ formId, onResult });
+  useEffect(() => {
+    latest.current = { formId, onResult };
+  });
+  useEffect(() => {
+    if (!hub) return;
+    return hub.register(key, {
+      collect: () => {
+        const form = document.getElementById(latest.current.formId);
+        if (!(form instanceof HTMLFormElement) || !isFormDirty(form))
+          return null;
+        return new FormData(form);
+      },
+      report: (result) => latest.current.onResult(result),
+    });
+  }, [hub, key]);
+}
 
 /**
  * Variants editor.
@@ -109,10 +138,20 @@ function VariantRow({
   // Track whether the row has a color set — pre-checked when the
   // variant already has color_hex, lets the user opt out → null.
   const [hasColor, setHasColor] = useState<boolean>(!!variant.color_hex);
-  const [state, action] = useActionState<VariantActionResult, FormData>(
-    async (_prev: VariantActionResult, fd: FormData) => saveVariant(_prev, fd),
+  // Result of the last save made by «حفظ التعديلات»; cleared when the
+  // row's own «حفظ» runs, so the row shows whichever save was last.
+  const [bulkResult, setBulkResult] = useState<VariantActionResult | null>(
+    null,
+  );
+  const [ownState, action] = useActionState<VariantActionResult, FormData>(
+    async (_prev: VariantActionResult, fd: FormData) => {
+      setBulkResult(null);
+      return saveVariant(_prev, fd);
+    },
     { ok: true } as VariantActionResult,
   );
+  const state = bulkResult ?? ownState;
+  useBulkSaveRow(formId, formId, setBulkResult);
 
   return (
     <>
@@ -157,6 +196,7 @@ function VariantRow({
               type="checkbox"
               checked={hasColor}
               onChange={(e) => setHasColor(e.target.checked)}
+              data-saved-checked={variant.color_hex ? "1" : "0"}
               form={formId}
               name="color_hex_use"
               aria-label={isAr ? "استخدم لون" : "Use color"}
@@ -303,26 +343,38 @@ function AddVariantRow({
   isAr: boolean;
 }) {
   const [hasColor, setHasColor] = useState(false);
-  const [state, action] = useActionState<VariantActionResult, FormData>(
-    async (_prev: VariantActionResult, fd: FormData) => saveVariant(_prev, fd),
+  const [bulkResult, setBulkResult] = useState<VariantActionResult | null>(
+    null,
+  );
+  const [ownState, action] = useActionState<VariantActionResult, FormData>(
+    async (_prev: VariantActionResult, fd: FormData) => {
+      setBulkResult(null);
+      return saveVariant(_prev, fd);
+    },
     { ok: true } as VariantActionResult,
   );
+  const state = bulkResult ?? ownState;
   // Reset key bumps AFTER the action returns ok:true (NOT on submit-fire).
   // This means input is preserved when the action errors.
   const [resetKey, setResetKey] = useState(0);
   const prevStateRef = useRef<VariantActionResult>({ ok: true });
   useEffect(() => {
-    if (state.ok && !prevStateRef.current.ok === false) {
-      // First mount or success after previous success — no-op.
-    }
-    if (state.ok && prevStateRef.current !== state) {
+    if (ownState.ok && prevStateRef.current !== ownState) {
       // ok=true after action ran → bump the reset key.
       setResetKey((k) => k + 1);
     }
-    prevStateRef.current = state;
-  }, [state]);
+    prevStateRef.current = ownState;
+  }, [ownState]);
 
   const formId = `v-new-${resetKey}`;
+  // «حفظ التعديلات» adds this row too when something was typed in it.
+  useBulkSaveRow("new", formId, (result) => {
+    setBulkResult(result);
+    if (result.ok) {
+      setHasColor(false);
+      setResetKey((k) => k + 1);
+    }
+  });
   return (
     <>
       <tr
@@ -361,6 +413,7 @@ function AddVariantRow({
               type="checkbox"
               checked={hasColor}
               onChange={(e) => setHasColor(e.target.checked)}
+              data-saved-checked="0"
               form={formId}
               name="color_hex_use"
               aria-label={isAr ? "استخدم لون" : "Use color"}

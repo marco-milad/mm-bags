@@ -1,7 +1,7 @@
 // Browser end-to-end suite.
 //
 //   npm run e2e                                   # against http://localhost:3000
-//   npm run e2e -- --only=orders                  # one suite: storefront | orders | auth | coupons | privacy | csp | shipping | admin-tools
+//   npm run e2e -- --only=orders                  # one suite: storefront | orders | auth | coupons | privacy | csp | shipping | admin-tools | product-save
 //   npm run e2e -- https://mm-bags.vercel.app --allow-prod
 //
 // Start the app first (`npm run build && npm run start`). The suites create
@@ -17,6 +17,7 @@ import * as privacy from "./privacy.mjs";
 import * as csp from "./csp.mjs";
 import * as shipping from "./shipping.mjs";
 import * as adminTools from "./admin-tools.mjs";
+import * as productSave from "./product-save.mjs";
 
 const args = process.argv.slice(2);
 const base = (args.find((a) => /^https?:\/\//.test(a)) || "http://localhost:3000").replace(/\/+$/, "");
@@ -27,7 +28,7 @@ if (!isLocal && !args.includes("--allow-prod")) {
   process.exit(1);
 }
 
-const suites = { storefront, orders, auth, coupons, privacy, csp, shipping, "admin-tools": adminTools };
+const suites = { storefront, orders, auth, coupons, privacy, csp, shipping, "admin-tools": adminTools, "product-save": productSave };
 const chosen = Object.entries(suites).filter(([name]) => !only.length || only.includes(name));
 
 try {

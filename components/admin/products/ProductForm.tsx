@@ -15,6 +15,7 @@ import type { Collection, Product } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 import { ImageManager } from "./ImageManager";
 import { SuggestInput } from "./SuggestInput";
+import { useVariantSave } from "./variant-save";
 
 /**
  * Shared product form for /admin/products/new + /admin/products/[id]/edit.
@@ -77,9 +78,30 @@ export function ProductForm({
   }
 
   // Save form state — useActionState handles redirect cleanly.
+  // On the edit page «حفظ التعديلات» first saves every variant row with
+  // unsaved edits (they are separate forms), then the product. Create
+  // keeps the bare action so its server-side redirect is untouched.
+  const variantSave = useVariantSave();
   const initialSaveState: ProductActionResult = { ok: true };
   const [saveState, saveAction] = useActionState(
-    saveProduct,
+    isEdit && variantSave
+      ? async (
+          prev: ProductActionResult,
+          fd: FormData,
+        ): Promise<ProductActionResult> => {
+          const { failed } = await variantSave.saveDirty();
+          const result = await saveProduct(prev, fd);
+          if (result.ok && failed > 0) {
+            return {
+              ok: false,
+              error: isAr
+                ? `اتحفظ المنتج، بس ${failed} من الفاريانتس ما اتحفظش. شوف الصفوف اللي عليها رسالة حمرا تحت.`
+                : `Product saved, but ${failed} variant row(s) failed. See the rows marked in red below.`,
+            };
+          }
+          return result;
+        }
+      : saveProduct,
     initialSaveState,
   );
 
