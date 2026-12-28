@@ -53,8 +53,8 @@ export async function generateMetadata({
     // `absolute`: the layout template would otherwise append the brand twice.
     title: {
       absolute: isAr
-        ? "M.M Bags مصر — شنط سفر وشنط ضهر | سوهاج وشحن لكل المحافظات"
-        : "M.M Bags Egypt — Travel bags & backpacks | Sohag, ships nationwide",
+        ? "M.M Bags (2M Bags) مصر — شنط سفر وشنط ضهر | سوهاج وشحن لكل المحافظات"
+        : "M.M Bags (2M Bags) Egypt — Travel bags & backpacks | Sohag, ships nationwide",
     },
     description: isAr ? SITE_DESCRIPTION_AR : SITE_DESCRIPTION_EN,
     alternates: localeAlternates("/", locale),

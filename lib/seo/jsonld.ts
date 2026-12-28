@@ -51,9 +51,9 @@ export function organizationSchema(): Record<string, unknown> {
     "@type": "OnlineStore",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    // Customers type the name as "mmbags" / "MM Bags", and the domain is 2mbags.com:
-    // without these an assistant searching "mmbags" lands on unrelated stores (2026-12-22).
-    alternateName: ["M.M Bags Egypt", "MM Bags", "mmbags", "2mbags", "إم إم باجز", "ام ام باجز"],
+    // Customers type the name as "mmbags" / "MM Bags" / "2m bags", and the domain is
+    // 2mbags.com: without these a search for those lands on unrelated stores (2026-12-22, 12-28).
+    alternateName: ["2M Bags", "M.M Bags Egypt", "MM Bags", "mmbags", "2mbags", "إم إم باجز", "ام ام باجز"],
     url: SITE_URL,
     logo: absoluteUrl("/assets/logos/logo-navbar.svg"),
     description: SITE_DESCRIPTION_EN,
@@ -89,6 +89,8 @@ export function websiteSchema(): Record<string, unknown> {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
+    // Google's site name in results reads WebSite name + alternateName.
+    alternateName: ["2M Bags", "MM Bags", "mmbags"],
     url: SITE_URL,
     inLanguage: ["ar-EG", "en"],
     potentialAction: {

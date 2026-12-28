@@ -89,7 +89,9 @@ export const metadata: Metadata = {
     // The store is in Tama, Sohag (two branches, since 1998) and ships to all
     // 27 governorates — the old "Cairo, Egypt" contradicted every page and
     // the Organization data, which confuses answer engines.
-    default: "M.M Bags مصر — شنط سفر وشنط ضهر | سوهاج وشحن لكل المحافظات",
+    // "(2M Bags)": the domain is 2mbags.com and people search "2m bags",
+    // which never matched a page while the name only appeared as M.M Bags.
+    default: "M.M Bags (2M Bags) مصر — شنط سفر وشنط ضهر | سوهاج وشحن لكل المحافظات",
     template: "%s · M.M Bags",
   },
   description: SITE_DESCRIPTION_AR,

@@ -84,6 +84,11 @@ export function Footer({
           <p className="mt-3 font-mono text-xs uppercase tracking-wider text-brass-300">
             {brand.founder}
           </p>
+          {/* The second way people write the name (and the domain), as text a
+              search engine can match: "2m bags" found nothing before. */}
+          <p className="mt-2 text-xs text-navy-300">
+            {isRTL ? "M.M Bags، وبتتكتب كمان 2M Bags — 2mbags.com" : "M.M Bags, also written 2M Bags — 2mbags.com"}
+          </p>
 
           {/* Follow-us social icons — real icons (was a text link in
               the COMPANY column). Same brand-glyph paths the SocialBar

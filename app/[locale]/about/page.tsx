@@ -118,8 +118,8 @@ export default async function AboutPage({ params }: PageProps<"/[locale]"> & {
             </h2>
             <p className="text-sm leading-relaxed text-[var(--color-text)] md:text-base">
               {locale === "ar"
-                ? "M.M Bags اتأسست في 1998 من محافظة سوهاج — مشروع عائلي بدأ بفرع واحد صغير في مدينة طما بيقدّم شنط جودة حقيقية بأسعار عادلة لأهل الصعيد. بعد أكتر من 25 سنة، البراند بقاله فرعين في طما (شارع الشهداء وشارع العزراء)، ودلوقتي بيتوسّع online لكل محافظات مصر."
-                : "M.M Bags was founded in 1998 in Sohag governorate — a family project that started with a single small store in Tama, offering real-quality bags at fair prices to Upper Egypt. More than 25 years later, the brand has two branches in Tama (Shohada Street and Al-Ozraa Street) and is now expanding online to reach every governorate in Egypt."}
+                ? "M.M Bags اتأسست في 1998 من محافظة سوهاج — مشروع عائلي بدأ بفرع واحد صغير في مدينة طما بيقدّم شنط جودة حقيقية بأسعار عادلة لأهل الصعيد. بعد أكتر من 25 سنة، البراند بقاله فرعين في طما (شارع الشهداء وشارع العزراء)، ودلوقتي بيتوسّع online لكل محافظات مصر. الاسم بيتكتب كمان 2M Bags، ومن هنا جه اسم موقعنا 2mbags.com."
+                : "M.M Bags was founded in 1998 in Sohag governorate — a family project that started with a single small store in Tama, offering real-quality bags at fair prices to Upper Egypt. More than 25 years later, the brand has two branches in Tama (Shohada Street and Al-Ozraa Street) and is now expanding online to reach every governorate in Egypt. The name is also written 2M Bags, which is where our domain, 2mbags.com, comes from."}
             </p>
             <p className="text-sm leading-relaxed text-[var(--color-text)] md:text-base">
               {locale === "ar"

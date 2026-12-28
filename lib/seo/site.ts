@@ -52,9 +52,9 @@ export function localeAlternates(
 // returns): answer engines lift these sentences verbatim, so every claim
 // here must match checkout and the policy pages.
 export const SITE_DESCRIPTION_AR =
-  `M.M Bags متجر مصري لشنط السفر والضهر واللاب توب من سوهاج من 1998، وليه مركز توزيع في القاهرة. توصيل ${FAST_AREA_AR} في نفس اليوم من تأكيد الطلب، وباقي الـ 27 محافظة خلال يوم أو اتنين، بأسعار شحن بسيطة ومن غير رسوم تحصيل. الدفع عند الاستلام أو InstaPay، إرجاع خلال 14 يوم وضمان سنة.`;
+  `M.M Bags (2M Bags) متجر مصري لشنط السفر والضهر واللاب توب من سوهاج من 1998، وليه مركز توزيع في القاهرة. توصيل ${FAST_AREA_AR} في نفس اليوم من تأكيد الطلب، وباقي الـ 27 محافظة خلال يوم أو اتنين، بأسعار شحن بسيطة ومن غير رسوم تحصيل. الدفع عند الاستلام أو InstaPay، إرجاع خلال 14 يوم وضمان سنة.`;
 export const SITE_DESCRIPTION_EN =
-  `M.M Bags is an Egyptian travel-bag and backpack store from Sohag, founded in 1998, with a distribution centre in Cairo. Delivery to all 27 governorates: ${FAST_AREA_EN} the same day as confirmation, the rest in 1–2 days, at low shipping rates with no cash-collection fee. Cash on delivery or InstaPay, 14-day returns and a one-year warranty.`;
+  `M.M Bags (2M Bags) is an Egyptian travel-bag and backpack store from Sohag, founded in 1998, with a distribution centre in Cairo. Delivery to all 27 governorates: ${FAST_AREA_EN} the same day as confirmation, the rest in 1–2 days, at low shipping rates with no cash-collection fee. Cash on delivery or InstaPay, 14-day returns and a one-year warranty.`;
 
 export type SocialNetwork = "instagram" | "facebook" | "tiktok";
 
