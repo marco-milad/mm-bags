@@ -217,18 +217,23 @@ export function Hero({
 
       {/* Content */}
       <div className="relative mx-auto flex min-h-[82vh] max-w-[1360px] flex-col items-start justify-center gap-5 px-6 py-12 md:min-h-[88vh] md:px-12 md:py-32">
-        <p
-          className="font-mono text-[11px] uppercase tracking-[0.3em] text-brass-300 opacity-0"
-          style={{ animation: RISE, animationDelay: "50ms" }}
-        >
-          M.M Bags
-        </p>
-
-        <h1
-          className="font-display max-w-3xl text-5xl leading-[1.05] opacity-0 md:text-7xl"
-          style={{ animation: RISE, animationDelay: "160ms" }}
-        >
-          {headline}
+        {/* The store's name is part of the H1 (2026-12-28): the slogan alone
+            ("سافر بذكاء. سافر بأناقة.") told Google and AI assistants nothing
+            about who we are, and "2M Bags" is how many people type the name
+            (the domain is 2mbags.com). Same look as the old eyebrow line. */}
+        <h1 className="flex flex-col items-start gap-5">
+          <span
+            className="font-mono text-[11px] font-normal uppercase tracking-[0.3em] text-brass-300 opacity-0"
+            style={{ animation: RISE, animationDelay: "50ms" }}
+          >
+            M.M Bags · 2M Bags
+          </span>{" "}
+          <span
+            className="font-display max-w-3xl text-5xl leading-[1.05] opacity-0 md:text-7xl"
+            style={{ animation: RISE, animationDelay: "160ms" }}
+          >
+            {headline}
+          </span>
         </h1>
 
         <p

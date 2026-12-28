@@ -84,6 +84,15 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     aAr: "M.M Bags متجر مصري من سوهاج من سنة 1998، ليه فرعين في مدينة طما (شارع الشهداء وشارع العزراء) مفتوحين يوميًا من 11 الصبح لـ 10 بالليل، وبيشحن أونلاين لكل محافظات مصر. ولينا مركز توزيع في القاهرة بيوصّل القاهرة والجيزة في نفس اليوم، وده للتوصيل بس مش فرع للبيع.",
     aEn: "M.M Bags is an Egyptian store from Sohag, founded in 1998, with two branches in Tama (Shohada Street and Al-Ozraa Street) open daily 11 AM – 10 PM, and it ships online to every governorate in Egypt. A distribution centre in Cairo delivers to Cairo and Giza the same day; it handles shipping only and isn't a shop.",
   },
+  {
+    // People search "2m bags" for the store (2026-12-28): say plainly that
+    // it is the same store and which website is ours.
+    category: "shipping",
+    qAr: "هل 2M Bags هي نفسها M.M Bags؟",
+    qEn: "Is 2M Bags the same as M.M Bags?",
+    aAr: "آه، هو نفس المتجر. اسمنا M.M Bags، وبيتكتب كمان 2M Bags، ومن هنا جه اسم موقعنا الرسمي 2mbags.com. ده موقعنا الوحيد، وكل طلب بنكلمك نأكده معاك قبل الشحن.",
+    aEn: "Yes, it's the same store. Our name is M.M Bags, also written 2M Bags, which is where our official website, 2mbags.com, gets its name. It's our only website, and we call to confirm every order with you before it ships.",
+  },
 
   // ─── Payment ────────────────────────────────────────────────────────
   {
