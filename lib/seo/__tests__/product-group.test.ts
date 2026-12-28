@@ -69,9 +69,14 @@ describe("productSchema", () => {
         for (const r of (o.shippingDetails as Node[]) ?? []) expect(ids.has(r["@id"])).toBe(true);
         expect(ids.has((o.hasMerchantReturnPolicy as Node)["@id"])).toBe(true);
       }
-      // 5,200 ≥ free-shipping threshold (5,000) → only the free node; others → area tiers.
-      expect((offer(1).shippingDetails as Node[]).map((r) => r["@id"])).toEqual([`${group.url}#shipping-free`]);
-      expect((offer(0).shippingDetails as Node[])).toHaveLength(2);
+      // 5,200 ≥ free-shipping threshold (5,000) → the two free nodes (same day
+      // in Cairo/Giza, 1–2 days elsewhere); under it the price is agreed on
+      // the call (2026-12-28), so no shipping is claimed.
+      expect((offer(1).shippingDetails as Node[]).map((r) => r["@id"])).toEqual([
+        `${group.url}#shipping-free-same-day`,
+        `${group.url}#shipping-free`,
+      ]);
+      expect(offer(0).shippingDetails).toBeUndefined();
     });
 
     it("claims no weight or dimensions unless the page lists the sizes", () => {

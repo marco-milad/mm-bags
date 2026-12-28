@@ -20,6 +20,13 @@ import {
   totalsWithManualDiscount,
   type ManualDiscountMode,
 } from "@/lib/orders/manual-discount";
+import {
+  SHIPPING_FEE_MAX,
+  SHIPPING_FEE_STATUSES,
+  canSetShippingFee,
+  parseShippingFee,
+  totalsWithShippingFee,
+} from "@/lib/orders/shipping-fee";
 
 const ORDER_STATUSES: ReadonlyArray<OrderStatus> = [
   "pending",
@@ -151,7 +158,7 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
 }
 
 /**
- * "Handed to the courier": the delivery clock (28–36 h) starts now. Stamps
+ * "Handed to the courier": the delivery clock (1–2 days outside Cairo and Giza) starts now. Stamps
  * orders.shipped_at once (a repeat click keeps the first time) and writes the
  * customer-facing expected date + courier name into cod_tracking, keeping
  * any courier/tracking number the admin already typed.
@@ -386,6 +393,62 @@ export async function setManualDiscount(input: {
     .maybeSingle();
   if (error) {
     console.error(`[orders/${orderId}] manual discount failed:`, error.message);
+    return { ok: false, reason: "unavailable" };
+  }
+  if (!saved) return { ok: false, reason: "changed" };
+
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin");
+  return { ok: true, total: totals.total, refund: totals.refund, owed: totals.owed };
+}
+
+// ─── Shipping price agreed on the confirmation call (2026-12-28) ─────
+
+export type ShippingFeeResult =
+  | { ok: true; total: number; refund: number; owed: number }
+  | { ok: false; reason: "invalid" | "locked" | "changed" | "unavailable" };
+
+const shippingFeeSchema = z.object({
+  orderId: z.uuid(),
+  fee: z.number().int().min(0).max(SHIPPING_FEE_MAX),
+});
+
+/**
+ * Sets the shipping price the owner agreed with the shopper (0 = free),
+ * before the order goes to the courier. Checkout leaves it NULL since
+ * 2026-12-28. The total moves with it in ONE conditional UPDATE that only
+ * matches the order as it was read, so two tabs can't both apply theirs.
+ * A paid InstaPay order is allowed; the result says what is owed.
+ */
+export async function setShippingFee(input: { orderId: string; fee: number }): Promise<ShippingFeeResult> {
+  await requireAdmin(["admin", "manager"]);
+  const parsed = shippingFeeSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { orderId } = parsed.data;
+  const fee = parseShippingFee(parsed.data.fee);
+  if (fee === null) return { ok: false, reason: "invalid" };
+
+  const admin = getSupabaseAdminClient();
+  const { data: order, error: readErr } = await admin
+    .from("orders")
+    .select("status, payment_method, payment_status, shipping_fee, cod_fee, total")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (readErr || !order) return { ok: false, reason: "unavailable" };
+  if (!canSetShippingFee(order)) return { ok: false, reason: "locked" };
+
+  const totals = totalsWithShippingFee(order, fee);
+  let update = admin
+    .from("orders")
+    .update({ shipping_fee: fee, total: totals.total, cod_fee: totals.codFee })
+    .eq("id", orderId)
+    .eq("total", order.total)
+    .in("status", [...SHIPPING_FEE_STATUSES]);
+  update = order.shipping_fee === null ? update.is("shipping_fee", null) : update.eq("shipping_fee", order.shipping_fee);
+  const { data: saved, error } = await update.select("id").maybeSingle();
+  if (error) {
+    console.error(`[orders/${orderId}] shipping fee failed:`, error.message);
     return { ok: false, reason: "unavailable" };
   }
   if (!saved) return { ok: false, reason: "changed" };

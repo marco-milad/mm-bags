@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import type { Locale } from "@/lib/i18n-config";
-import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
+import { deliverySummary } from "@/lib/shipping/shared";
 import { KineticDestination } from "./KineticDestination";
 
 const WHATSAPP_NUMBER = (
@@ -274,9 +274,7 @@ export function Hero({
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-brass-400/60 bg-navy-900/60 bg-[linear-gradient(rgba(184,151,90,0.22),rgba(184,151,90,0.22))] px-4 py-1.5 text-sm font-semibold text-brass-50">
             <Rocket className="h-3.5 w-3.5 text-brass-200" aria-hidden />
-            {locale === "ar"
-              ? `${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة، وباقي مصر 2–3 أيام`
-              : `${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours, rest of Egypt 2–3 days`}
+            {deliverySummary(locale === "ar")}
           </span>
         </div>
 

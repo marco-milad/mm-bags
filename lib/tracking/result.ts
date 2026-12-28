@@ -103,7 +103,7 @@ export function buildTrackingResult(
             discount: Number(order.discount_amount ?? 0),
             couponCode: order.coupon_code,
             manualDiscount: Number(order.manual_discount ?? 0),
-            shippingFee: Number(order.shipping_fee ?? 0),
+            shippingFee: order.shipping_fee === null ? null : Number(order.shipping_fee),
             codFee: Number(order.cod_fee ?? 0),
             paymentMethod: order.payment_method,
           },

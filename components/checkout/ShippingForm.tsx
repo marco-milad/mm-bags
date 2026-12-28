@@ -7,8 +7,14 @@ import type { Locale } from "@/lib/i18n-config";
 import { EG_GOVERNORATES } from "@/lib/checkout/governorates";
 import type { CheckoutValues } from "@/lib/checkout/schema";
 import { checkoutFieldMessage } from "@/lib/checkout/error-messages";
-import { type ShippingZone, deliveryPromise, zoneName, zonesFor } from "@/lib/shipping/shared";
-import { cn, formatPriceEGP } from "@/lib/utils";
+import {
+  type ShippingZone,
+  deliveryPromise,
+  shippingToConfirmLabel,
+  zoneName,
+  zonesFor,
+} from "@/lib/shipping/shared";
+import { cn } from "@/lib/utils";
 
 export function ShippingForm({
   form,
@@ -158,7 +164,6 @@ export function ShippingForm({
             {govZones.map((z) => (
               <option key={z.id} value={z.id}>
                 {zoneName(z, locale)}
-                {freeShipping ? "" : ` · ${formatPriceEGP(z.fee, locale)}`}
               </option>
             ))}
           </select>
@@ -172,8 +177,8 @@ export function ShippingForm({
       {governorate && govZones.length === 0 && (
         <p role="alert" className="text-sm text-[var(--color-error)] md:col-span-2">
           {isAr
-            ? "مش قادرين نحسب الشحن للمحافظة دي دلوقتي. كلّمنا على واتساب ونكمّل معاك الطلب."
-            : "We can't price shipping to this governorate right now. Message us on WhatsApp and we'll complete your order."}
+            ? "المحافظة دي مش متاحة في الموقع دلوقتي. كلّمنا على واتساب ونكمّل معاك الطلب."
+            : "This governorate isn't available on the site right now. Message us on WhatsApp and we'll complete your order."}
         </p>
       )}
 
@@ -186,7 +191,7 @@ export function ShippingForm({
           <span>
             <span className="font-semibold">
               {isAr ? "الشحن لـ" : "Shipping to"} {zoneName(zone, locale)}:{" "}
-              {freeShipping ? (isAr ? "مجاني" : "free") : formatPriceEGP(zone.fee, locale)}
+              {freeShipping ? (isAr ? "مجاني" : "free") : shippingToConfirmLabel(isAr)}
             </span>
             <span className="block text-xs text-[var(--color-text-secondary)]">
               {deliveryPromise(governorate, isAr)}

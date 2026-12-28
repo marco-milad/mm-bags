@@ -92,8 +92,8 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                 </div>
                 <p className="text-[11px] text-[var(--color-text-secondary)]">
                   {locale === "ar"
-                    ? "الشحن والضرائب تتحسب عند الدفع."
-                    : "Shipping and taxes calculated at checkout."}
+                    ? "سعر الشحن بنتفق عليه معاك لما نكلمك نأكد الطلب، ومفيش رسوم تحصيل."
+                    : "We agree the shipping price with you when we call to confirm. No collection fee."}
                 </p>
               </dl>
 

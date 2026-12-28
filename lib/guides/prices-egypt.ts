@@ -1,4 +1,5 @@
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/checkout/schema";
+import { FAST_AREA_AR, FAST_AREA_EN } from "@/lib/shipping/shared";
 import type { Guide } from "./types";
 
 /**
@@ -22,8 +23,8 @@ export const pricesEgypt: Guide = {
     en: "Current M.M Bags prices for single suitcases and 2, 3 and 5-piece sets, read live from the store, and what moves the price: pieces, size and material.",
   },
   summary: {
-    ar: "الجدول هنا فيه أسعار M.M Bags الحالية لكل موديل، وبتتاخد من المتجر مباشرة، فهي أسعارنا احنا مش متوسط السوق كله. السعر بيفرق حسب عدد القطع والمقاس والخامة، والشحن بيتحسب لوحده حسب المنطقة.",
-    en: "The table here lists M.M Bags' current price for every model, read straight from the store, so these are our prices, not a market average. Price depends on the number of pieces, the size and the material; shipping is added by area.",
+    ar: "الجدول هنا فيه أسعار M.M Bags الحالية لكل موديل، وبتتاخد من المتجر مباشرة، فهي أسعارنا احنا مش متوسط السوق كله. السعر بيفرق حسب عدد القطع والمقاس والخامة، والشحن بيتحسب لوحده وبنتفق عليه معاك عند تأكيد الطلب.",
+    en: "The table here lists M.M Bags' current price for every model, read straight from the store, so these are our prices, not a market average. Price depends on the number of pieces, the size and the material; shipping is separate and agreed with you when we confirm the order.",
   },
   sections: [
     {
@@ -103,12 +104,12 @@ export const pricesEgypt: Guide = {
           kind: "list",
           items: [
             {
-              ar: `الشحن حسب منطقتك وبيظهرلك في صفحة الدفع، ومجاني للطلبات من ${freeFrom} ج.م.`,
-              en: `Shipping depends on your area and shows at checkout; it's free on orders from EGP ${freeFrom}.`,
+              ar: `أسعار الشحن بسيطة، وبنتفق على السعر معاك لما نكلمك نأكد الطلب، ومجاني للطلبات من ${freeFrom} ج.م. ${FAST_AREA_AR} بيوصلها في نفس اليوم من مركز التوزيع بتاعنا في القاهرة، وباقي المحافظات خلال يوم أو اتنين.`,
+              en: `Shipping rates are low: we agree the price with you when we call to confirm the order, and it's free on orders from EGP ${freeFrom}. ${FAST_AREA_EN} get same-day delivery from our Cairo distribution centre, the rest of Egypt 1–2 days.`,
             },
             {
-              ar: "الدفع عند الاستلام عليه رسوم تحصيل لشركة الشحن. لو دفعت بـ InstaPay الرسوم دي مش بتتحسب.",
-              en: "Cash on delivery carries the courier's collection fee. Pay with InstaPay and there's no such fee.",
+              ar: "الدفع عند الاستلام من غير أي رسوم تحصيل، أو ادفع بـ InstaPay.",
+              en: "Cash on delivery with no collection fee, or pay with InstaPay.",
             },
             {
               ar: "كل شنطة عليها ضمان سنة ضد عيوب الصناعة، و14 يوم للإرجاع.",
@@ -119,7 +120,7 @@ export const pricesEgypt: Guide = {
         {
           kind: "cta",
           href: "/shipping-policy",
-          label: { ar: "أسعار الشحن لكل منطقة", en: "Shipping prices by area" },
+          label: { ar: "سياسة الشحن ومواعيد التوصيل", en: "Shipping policy and delivery times" },
         },
       ],
     },
@@ -169,8 +170,8 @@ export const pricesEgypt: Guide = {
     {
       q: { ar: "الشحن محسوب في السعر؟", en: "Is shipping included in the price?" },
       a: {
-        ar: `لأ، الشحن بيتحسب لوحده حسب منطقتك وبيظهرلك قبل ما تأكد الطلب. الطلبات من ${freeFrom} ج.م شحنها مجاني.`,
-        en: `No. Shipping is added by area and you see it before you confirm the order. Orders from EGP ${freeFrom} ship free.`,
+        ar: `لأ، الشحن بيتحسب لوحده، وبنتفق على سعره معاك لما نكلمك نأكد الطلب. أسعارنا بسيطة ومفيش رسوم تحصيل، والطلبات من ${freeFrom} ج.م شحنها مجاني.`,
+        en: `No. Shipping is separate: we agree its price with you when we call to confirm the order. Our rates are low with no collection fee, and orders from EGP ${freeFrom} ship free.`,
       },
     },
     {

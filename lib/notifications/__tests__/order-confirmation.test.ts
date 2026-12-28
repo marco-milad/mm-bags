@@ -73,6 +73,31 @@ describe("orderConfirmationEmail", () => {
     expect(text).not.toContain("رسوم الدفع عند الاستلام");
   });
 
+  it("since 2026-12-28: shipping still to be agreed, total without it, no COD fee", () => {
+    const { text } = orderConfirmationEmail({ ...base, shippingFee: null, codFee: 0, total: 4400 });
+    expect(text).toContain("الشحن: بنحدده معاك عند التأكيد");
+    expect(text).toContain("الإجمالي (من غير الشحن): 4,400 ج.م");
+    expect(text).toContain("ونتفق على سعر الشحن خلال 24 ساعة");
+    expect(text).toContain("من غير أي رسوم تحصيل");
+    expect(text).not.toContain("رسوم الدفع عند الاستلام:");
+  });
+
+  it("since 2026-12-28, InstaPay: transfer the products, shipping agreed on the call", () => {
+    const { text } = orderConfirmationEmail({
+      ...base,
+      locale: "en",
+      paymentMethod: "instapay",
+      shippingFee: null,
+      codFee: 0,
+      total: 4400,
+      instapayHours: 2,
+    });
+    expect(text).toContain("Transfer LE 4,400 for the products via InstaPay");
+    expect(text).toContain("We'll agree the shipping price with you when we call.");
+    expect(text).toContain("Shipping: Agreed when we confirm");
+    expect(text).toContain("Total (before shipping): LE 4,400");
+  });
+
   it("shows free shipping and a coupon discount", () => {
     const { text } = orderConfirmationEmail({
       ...base,

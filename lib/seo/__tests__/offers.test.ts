@@ -39,15 +39,15 @@ describe("buildOffers", () => {
     expect(o.availability).toBe("https://schema.org/OutOfStock");
   });
 
-  it("leaves shipping out when no areas are known", () => {
-    const o = buildOffers({ ...base, zones: [], variants: [], base: 500, sale: null });
+  it("claims no shipping under the free threshold (the price is agreed on the call)", () => {
+    const o = buildOffers({ ...base, variants: [], base: 500, sale: null });
     expect(o.shippingDetails).toBeUndefined();
+    expect((o.hasMerchantReturnPolicy as Record<string, unknown>).merchantReturnDays).toBe(14);
   });
 
-  it("carries shipping and the 14-day return policy", () => {
-    const o = buildOffers({ ...base, variants: [], base: 500, sale: null });
+  it("carries free shipping from the threshold", () => {
+    const o = buildOffers({ ...base, variants: [], base: 5000, sale: null });
     expect(o.shippingDetails).toBeTruthy();
-    expect((o.hasMerchantReturnPolicy as Record<string, unknown>).merchantReturnDays).toBe(14);
   });
 });
 
@@ -67,18 +67,20 @@ describe("shippingDetails", () => {
   const regions = (d: Record<string, unknown>) =>
     (d.shippingDestination as Record<string, unknown>).addressRegion;
 
-  it("lists each price tier with its governorates, at their cheapest area", () => {
-    const d = shippingDetails(3999, zones)!;
-    expect(d.map(rate)).toEqual([135, 155]);
-    expect(regions(d[0])).toEqual(["EG-SHG"]);
-    expect(regions(d[1])).toEqual(["EG-C", "EG-GZ"]);
+  const transit = (d: Record<string, unknown>) =>
+    ((d.deliveryTime as Record<string, unknown>).transitTime as Record<string, unknown>);
+
+  it("states no rate under 5,000: shipping is agreed on the call since 2026-12-28", () => {
+    expect(shippingDetails(4999)).toBeUndefined();
   });
 
-  it("is free nationwide from 5,000, like checkout", () => {
-    expect(shippingDetails(4999, zones)!.map(rate)).toEqual([135, 155]);
-    const d = shippingDetails(5000, zones)!;
-    expect(d).toHaveLength(1);
-    expect(rate(d[0])).toBe(0);
-    expect(regions(d[0])).toBeUndefined();
+  it("is free nationwide from 5,000, like checkout, with the two delivery windows", () => {
+    const d = shippingDetails(5000)!;
+    expect(d.map(rate)).toEqual([0, 0]);
+    expect(regions(d[0])).toEqual(["EG-C", "EG-GZ"]);
+    expect(transit(d[0])).toMatchObject({ minValue: 0, maxValue: 0 });
+    expect(regions(d[1])).toHaveLength(25);
+    expect(regions(d[1])).not.toContain("EG-C");
+    expect(transit(d[1])).toMatchObject({ minValue: 1, maxValue: 2 });
   });
 });

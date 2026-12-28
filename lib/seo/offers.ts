@@ -7,14 +7,17 @@
  * data can never disagree with the visible price (audit T2 — the old schema
  * used the product price and showed 1150 on a page selling at 1,999).
  *
- * Shipping mirrors checkout: the courier's price per area (shipping_zones,
- * 0032), free from FREE_SHIPPING_THRESHOLD; delivered 28–36 h after pickup. Returns mirror the
- * refund policy page: 14 days, buyer pays return shipping on change of mind
- * (free for defects).
+ * Shipping mirrors checkout. Since 2026-12-28 the shipping price is agreed
+ * with the shopper on the confirmation call, so the only rate we can state
+ * is free shipping from FREE_SHIPPING_THRESHOLD: below it no shippingDetails
+ * are claimed (Google's shipping enhancement needs a rate). Delivery: same
+ * day in Cairo and Giza (Cairo distribution centre), 1–2 days elsewhere.
+ * Returns mirror the refund policy page: 14 days, buyer pays return shipping
+ * on change of mind (free for defects).
  */
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/checkout/schema";
 import { EG_GOVERNORATES } from "@/lib/checkout/governorates";
-import type { ShippingZone } from "@/lib/shipping/shared";
+import { DELIVERY_DAYS_MAX, DELIVERY_DAYS_MIN, isFastGovernorate, type ShippingZone } from "@/lib/shipping/shared";
 
 export type OfferVariant = { price_override: number | null; stock_qty: number | null };
 
@@ -30,52 +33,41 @@ export function variantPrices(
 
 const money = (n: number) => n.toFixed(2);
 
+const days = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
+
+/** Cairo and Giza: the same day as confirmation, from the Cairo centre. */
+const FAST_TIME = { "@type": "ShippingDeliveryTime", handlingTime: days(0, 0), transitTime: days(0, 0) };
+/** Every other governorate: 1–2 days from confirmation. */
 const DELIVERY_TIME = {
   "@type": "ShippingDeliveryTime",
-  handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-  transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+  handlingTime: days(0, 0),
+  transitTime: days(DELIVERY_DAYS_MIN, DELIVERY_DAYS_MAX),
 };
 
-function detail(value: number, regions?: string[]): Record<string, unknown> {
+const FAST_REGIONS = EG_GOVERNORATES.filter((g) => isFastGovernorate(g.code)).map((g) => g.iso);
+const OTHER_REGIONS = EG_GOVERNORATES.filter((g) => !isFastGovernorate(g.code)).map((g) => g.iso);
+
+function detail(value: number, regions: string[], time: Record<string, unknown>): Record<string, unknown> {
   return {
     "@type": "OfferShippingDetails",
     shippingRate: { "@type": "MonetaryAmount", value, currency: "EGP" },
-    shippingDestination: {
-      "@type": "DefinedRegion",
-      addressCountry: "EG",
-      ...(regions ? { addressRegion: regions } : {}),
-    },
-    deliveryTime: DELIVERY_TIME,
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG", addressRegion: regions },
+    deliveryTime: time,
   };
 }
 
+/** Free shipping nationwide, with the two delivery windows. */
+function freeDetails(): Record<string, unknown>[] {
+  return [detail(0, FAST_REGIONS, FAST_TIME), detail(0, OTHER_REGIONS, DELIVERY_TIME)];
+}
+
 /**
- * Shipping for an item at `price`: free nationwide from the threshold;
- * otherwise one entry per price tier listing its governorates (a
- * governorate is listed at its cheapest area — the area sits on the address,
- * which structured data can't express). No zones → no shipping claim.
+ * Shipping for an item at `price`: free nationwide from the threshold (one
+ * entry per delivery window). Below it the price is agreed on the call, so
+ * nothing is claimed.
  */
-export function shippingDetails(
-  price: number,
-  zones: ReadonlyArray<Pick<ShippingZone, "governorate_code" | "fee">>,
-): Record<string, unknown>[] | undefined {
-  if (price >= FREE_SHIPPING_THRESHOLD) return [detail(0)];
-  const cheapest = new Map<string, number>();
-  for (const z of zones) {
-    const fee = Number(z.fee);
-    const prev = cheapest.get(z.governorate_code);
-    if (prev === undefined || fee < prev) cheapest.set(z.governorate_code, fee);
-  }
-  const byFee = new Map<number, string[]>();
-  for (const g of EG_GOVERNORATES) {
-    const fee = cheapest.get(g.code);
-    if (fee === undefined) continue;
-    byFee.set(fee, [...(byFee.get(fee) ?? []), g.iso]);
-  }
-  if (byFee.size === 0) return undefined;
-  return [...byFee.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([fee, regions]) => detail(fee, regions));
+export function shippingDetails(price: number): Record<string, unknown>[] | undefined {
+  return price >= FREE_SHIPPING_THRESHOLD ? freeDetails() : undefined;
 }
 
 /** The price most areas pay (the typical return-shipping cost). */
@@ -114,21 +106,21 @@ export function returnPolicy(
 /**
  * Shipping and return nodes defined ONCE per page and referenced by `@id`
  * from every variant's Offer — the pattern Google's product-variants
- * examples use, so a 44-variant product doesn't repeat nine shipping tiers
- * 44 times. `refsFor(price)` mirrors shippingDetails(): free nationwide
- * from the threshold, otherwise every area tier; undefined when no areas
- * are known (no shipping claim). Only referenced nodes are emitted.
+ * examples use, so a 44-variant product doesn't repeat them 44 times.
+ * `shippingRefs(price)` mirrors shippingDetails(): the free nodes from the
+ * threshold, otherwise undefined (no shipping claim). Only referenced
+ * nodes are emitted.
  */
 export function offerPolicies(
   baseId: string,
-  zones: ReadonlyArray<Pick<ShippingZone, "governorate_code" | "fee">>,
+  zones: ReadonlyArray<Pick<ShippingZone, "fee">>,
 ) {
   const used = new Map<string, Record<string, unknown>>();
-  const tiers = (shippingDetails(0, zones) ?? []).map((t) => ({
-    "@id": `${baseId}#shipping-area-${(t.shippingRate as { value: number }).value}`,
-    ...t,
-  }));
-  const free = { "@id": `${baseId}#shipping-free`, ...detail(0) };
+  const [fast, other] = freeDetails();
+  const free = [
+    { "@id": `${baseId}#shipping-free-same-day`, ...fast },
+    { "@id": `${baseId}#shipping-free`, ...other },
+  ];
   const ret = { "@id": `${baseId}#return-policy`, ...returnPolicy(zones) };
   const ref = (node: Record<string, unknown>) => {
     used.set(node["@id"] as string, node);
@@ -136,8 +128,7 @@ export function offerPolicies(
   };
   return {
     shippingRefs(price: number): Array<{ "@id": unknown }> | undefined {
-      if (price >= FREE_SHIPPING_THRESHOLD) return [ref(free)];
-      return tiers.length > 0 ? tiers.map(ref) : undefined;
+      return price >= FREE_SHIPPING_THRESHOLD ? free.map(ref) : undefined;
     },
     returnRef: () => ref(ret),
     /** The nodes referenced so far — append them to the page's @graph. */
@@ -159,8 +150,8 @@ export function buildOffers(opts: {
   base: number;
   sale: number | null;
   sellerName: string;
-  /** Active shipping areas; empty leaves shippingDetails out. */
-  zones: ReadonlyArray<Pick<ShippingZone, "governorate_code" | "fee">>;
+  /** Active shipping areas: only the return policy's typical fee uses them. */
+  zones: ReadonlyArray<Pick<ShippingZone, "fee">>;
 }): Record<string, unknown> {
   const prices = variantPrices(opts.variants, opts.base, opts.sale);
   const low = Math.min(...prices);
@@ -171,7 +162,7 @@ export function buildOffers(opts: {
     availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
     seller: { "@type": "Organization", name: opts.sellerName },
-    shippingDetails: shippingDetails(low, opts.zones),
+    shippingDetails: shippingDetails(low),
     hasMerchantReturnPolicy: returnPolicy(opts.zones),
   };
   return { "@type": "Offer", price: money(low), ...common };

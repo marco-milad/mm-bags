@@ -61,13 +61,13 @@ describe("couponExpiry", () => {
 describe("calcTotals with a coupon", () => {
   const items = [{ qty: 1, unitPrice: 4900 }, { qty: 2, unitPrice: 50 }]; // 5000
 
-  it("takes 10% off the products only, keeps the area shipping and COD fee", () => {
-    const t = calcTotals([{ qty: 1, unitPrice: 899 }], "cod", 10, 155);
-    expect(t).toMatchObject({ subtotal: 899, discount: 90, shippingFee: 155, codFee: 30, total: 899 - 90 + 155 + 30 });
+  it("takes 10% off the products only", () => {
+    const t = calcTotals([{ qty: 1, unitPrice: 899 }], 10);
+    expect(t).toMatchObject({ subtotal: 899, discount: 90, shippingFee: null, codFee: 0, total: 899 - 90 });
   });
 
   it("keeps free shipping when the coupon takes the total under the threshold", () => {
-    const t = calcTotals(items, "instapay", 10, 155);
+    const t = calcTotals(items, 10);
     expect(t.subtotal).toBe(5000);
     expect(t.discount).toBe(500);
     expect(t.shippingFee).toBe(0);
@@ -75,32 +75,24 @@ describe("calcTotals with a coupon", () => {
   });
 
   it("is unchanged without a coupon", () => {
-    // 5,000 collected → 30 + 4×5 = 50, which pushes it to 5,050 → 55.
-    expect(calcTotals(items, "cod", 0, 155)).toMatchObject({ subtotal: 5000, discount: 0, shippingFee: 0, codFee: 55, total: 5055 });
-  });
-
-  it("charges shipping just under the threshold (owner: free from 5,000)", () => {
-    expect(FREE_SHIPPING_THRESHOLD).toBe(5000);
-    const t = calcTotals([{ qty: 1, unitPrice: 4999 }], "instapay", 0, 155);
-    expect(t).toMatchObject({ freeShipping: false, shippingFee: 155, total: 4999 + 155 });
+    expect(calcTotals(items)).toMatchObject({ subtotal: 5000, discount: 0, shippingFee: 0, codFee: 0, total: 5000 });
   });
 });
 
-describe("calcTotals shipping by area", () => {
-  it("marks shipping pending until an area is chosen", () => {
-    const t = calcTotals([{ qty: 1, unitPrice: 1150 }], "instapay");
-    expect(t.shippingPending).toBe(true);
-    expect(t.shippingFee).toBe(0);
-    expect(t.total).toBe(1150);
+describe("calcTotals shipping (agreed on the call since 2026-12-28)", () => {
+  it("leaves shipping out of the total until the owner sets it", () => {
+    expect(FREE_SHIPPING_THRESHOLD).toBe(5000);
+    const t = calcTotals([{ qty: 1, unitPrice: 4999 }]);
+    expect(t).toMatchObject({ freeShipping: false, shippingFee: null, total: 4999 });
   });
 
-  it("charges the area price and the COD fee on the collected amount", () => {
-    const t = calcTotals([{ qty: 1, unitPrice: 1150 }], "cod", 0, 155);
-    expect(t).toMatchObject({ shippingFee: 155, shippingPending: false, codFee: 35, total: 1150 + 155 + 35 });
+  it("ships free from 5,000 (owner)", () => {
+    expect(calcTotals([{ qty: 1, unitPrice: 5000 }])).toMatchObject({ freeShipping: true, shippingFee: 0 });
   });
 
-  it("has no COD fee with InstaPay", () => {
-    expect(calcTotals([{ qty: 1, unitPrice: 1150 }], "instapay", 0, 135).codFee).toBe(0);
+  it("never adds a COD collection fee", () => {
+    expect(calcTotals([{ qty: 1, unitPrice: 1150 }]).codFee).toBe(0);
+    expect(calcTotals([{ qty: 3, unitPrice: 1150 }]).total).toBe(3450);
   });
 });
 

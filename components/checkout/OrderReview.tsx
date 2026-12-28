@@ -8,7 +8,13 @@ import { isSoldOut } from "@/lib/cart/qty";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { formatPriceEGP } from "@/lib/utils";
 import type { CartItem } from "@/store/cart";
-import { type ShippingZone, deliveryPromise, zoneName } from "@/lib/shipping/shared";
+import {
+  type ShippingZone,
+  deliveryPromise,
+  shippingFeeNote,
+  shippingToConfirmLabel,
+  zoneName,
+} from "@/lib/shipping/shared";
 
 export function OrderReview({
   values,
@@ -25,7 +31,7 @@ export function OrderReview({
   /** The chosen shipping area (preview; the server re-reads its fee). */
   zone: ShippingZone | null;
 }) {
-  const totals = calcTotals(items, values.paymentMethod, percentOff, zone?.fee ?? null);
+  const totals = calcTotals(items, percentOff);
   const governorate = EG_GOVERNORATES.find((g) => g.code === values.governorate);
   const governorateName = governorate
     ? locale === "ar"
@@ -93,24 +99,29 @@ export function OrderReview({
                 ? locale === "ar"
                   ? "مجاناً"
                   : "Free"
-                : formatPriceEGP(totals.shippingFee, locale)
+                : shippingToConfirmLabel(locale === "ar")
             }
           />
-          {totals.codFee > 0 && (
-            <SummaryRow
-              label={locale === "ar" ? "رسوم التحصيل (شركة الشحن)" : "Courier collection fee"}
-              value={formatPriceEGP(totals.codFee, locale)}
-            />
-          )}
           <div className="flex justify-between border-t border-[var(--color-border)] pt-2 text-base">
             <dt className="font-semibold text-[var(--color-text)]">
-              {locale === "ar" ? "الإجمالي" : "Total"}
+              {totals.freeShipping
+                ? locale === "ar"
+                  ? "الإجمالي"
+                  : "Total"
+                : locale === "ar"
+                  ? "الإجمالي (من غير الشحن)"
+                  : "Total (before shipping)"}
             </dt>
             <dd className="font-mono font-semibold text-[var(--color-primary)]">
               {formatPriceEGP(totals.total, locale)}
             </dd>
           </div>
         </dl>
+        {!totals.freeShipping && (
+          <p className="mt-2 text-xs leading-5 text-[var(--color-text-secondary)]">
+            {shippingFeeNote(locale === "ar")}
+          </p>
+        )}
       </Section>
 
       <Section title={locale === "ar" ? "عنوان الشحن" : "Shipping address"}>
@@ -148,8 +159,8 @@ export function OrderReview({
               ? "InstaPay / تحويل بنكي — التفاصيل بعد التأكيد"
               : "InstaPay / Bank transfer — details after confirmation"
             : locale === "ar"
-              ? `الدفع عند الاستلام (+${formatPriceEGP(totals.codFee, locale)} رسوم تحصيل شركة الشحن)`
-              : `Cash on delivery (+${formatPriceEGP(totals.codFee, locale)} courier collection fee)`}
+              ? "الدفع عند الاستلام، من غير رسوم تحصيل"
+              : "Cash on delivery, no collection fee"}
         </p>
       </Section>
     </div>

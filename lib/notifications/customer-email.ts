@@ -51,7 +51,7 @@ export async function sendOrderConfirmation(
       payment_method: "cod" | "instapay" | "card";
       guest_email: string | null;
       subtotal: number;
-      shipping_fee: number;
+      shipping_fee: number | null;
       cod_fee: number;
       discount_amount: number;
       total: number;
@@ -107,7 +107,7 @@ export async function sendOrderConfirmation(
         };
       }),
       subtotal: Number(o.subtotal),
-      shippingFee: Number(o.shipping_fee),
+      shippingFee: o.shipping_fee === null ? null : Number(o.shipping_fee),
       codFee: Number(o.cod_fee),
       discount: Number(o.discount_amount),
       total: Number(o.total),

@@ -6,8 +6,10 @@ import {
   collectionFeeFor,
   deliveryDeadline,
   deliveryPromise,
+  deliverySummary,
   FAST_GOVERNORATES,
   feeRange,
+  orderShippingText,
   zonesFor,
 } from "../shared";
 
@@ -58,24 +60,40 @@ describe("zones", () => {
 });
 
 describe("delivery date", () => {
-  it("is 36 hours after the courier pickup, as a Cairo date", () => {
-    // Wed 11 Nov 2026 20:00 Cairo (18:00Z) + 36 h = Fri 13 Nov 08:00 Cairo.
+  it("is 2 days (48 hours) after the courier pickup, as a Cairo date", () => {
+    // Wed 11 Nov 2026 20:00 Cairo (18:00Z) + 48 h = Fri 13 Nov 20:00 Cairo.
     const by = deliveryDeadline("2026-11-11T18:00:00Z");
-    expect(by.toISOString()).toBe("2026-11-13T06:00:00.000Z");
+    expect(by.toISOString()).toBe("2026-11-13T18:00:00.000Z");
     expect(cairoDateISO(by)).toBe("2026-11-13");
   });
 });
 
 describe("deliveryPromise", () => {
-  it("promises under 48 h only where the Cairo office delivers", () => {
-    expect(deliveryPromise("cairo", true)).toContain("أقل من 48 ساعة");
-    expect(deliveryPromise("giza", false)).toContain("under 48 hours");
-    // Next door, but not on the office's route (owner, 2026-12-14).
-    expect(deliveryPromise("qalyubia", true)).toContain("28–36");
-    expect(deliveryPromise("sohag", true)).toContain("28–36");
-    expect(deliveryPromise(null, false)).toContain("28–36");
+  it("promises the same day only where the Cairo centre delivers (owner, 2026-12-28)", () => {
+    expect(deliveryPromise("cairo", true)).toContain("في نفس اليوم");
+    expect(deliveryPromise("giza", false)).toContain("the same day");
+    // Next door, but not on the centre's route.
+    expect(deliveryPromise("qalyubia", true)).toContain("يوم أو اتنين");
+    expect(deliveryPromise("sohag", false)).toContain("1–2 days");
+    expect(deliveryPromise(null, false)).toContain("1–2 days");
+  });
+  it("sums it up in one line", () => {
+    expect(deliverySummary(true)).toBe("القاهرة والجيزة في نفس اليوم، وباقي المحافظات خلال يوم أو اتنين");
+    expect(deliverySummary(false)).toBe("Same day in Cairo and Giza, 1–2 days to the rest of Egypt");
   });
   it("every fast area is a real governorate code", () => {
     for (const code of FAST_GOVERNORATES) expect(EG_GOVERNORATES.some((g) => g.code === code)).toBe(true);
+  });
+});
+
+describe("orderShippingText", () => {
+  const fmt = (n: number) => `LE ${n}`;
+  it("says the price is still to be agreed while shipping_fee is NULL", () => {
+    expect(orderShippingText(null, true, fmt)).toBe("بنحدده معاك عند التأكيد");
+    expect(orderShippingText(undefined, false, fmt)).toBe("Agreed when we confirm");
+  });
+  it("shows free and agreed prices", () => {
+    expect(orderShippingText(0, true, fmt)).toBe("مجاني");
+    expect(orderShippingText(120, false, fmt)).toBe("LE 120");
   });
 });

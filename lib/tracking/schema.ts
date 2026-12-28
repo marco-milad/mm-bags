@@ -86,7 +86,8 @@ export type TrackingResult = {
     couponCode: string | null;
     /** Extra discount the shop added after the order came in (0035). */
     manualDiscount: number;
-    shippingFee: number;
+    /** null = agreed on the confirmation call (orders since 2026-12-28); 0 = free. */
+    shippingFee: number | null;
     /** Courier COD collection fee (0032); 0 for InstaPay / older orders. */
     codFee: number;
     paymentMethod: string;

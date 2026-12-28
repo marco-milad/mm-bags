@@ -1,17 +1,7 @@
 import { getTopLevelCategoriesWithCounts } from "@/lib/queries/categories";
 import { SITE_DESCRIPTION_EN, SITE_URL } from "@/lib/seo/site";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/checkout/schema";
-import { getActiveShippingZones } from "@/lib/shipping/zones";
-import {
-  COD_FEE_BAND,
-  COD_FEE_BASE,
-  COD_FEE_STEP,
-  DELIVERY_HOURS_MAX,
-  DELIVERY_HOURS_MIN,
-  FAST_AREA_EN,
-  FAST_DELIVERY_HOURS,
-  feeRange,
-} from "@/lib/shipping/shared";
+import { FAST_AREA_EN } from "@/lib/shipping/shared";
 import { GUIDES } from "@/lib/guides";
 import { SIZES } from "@/lib/guides/sizes";
 import {
@@ -30,14 +20,7 @@ export const revalidate = 3600;
  * pages, so a model quoting it can't promise anything the store doesn't do.
  */
 export async function GET() {
-  const [collections, zones] = await Promise.all([
-    getTopLevelCategoriesWithCounts().catch(() => []),
-    getActiveShippingZones(),
-  ]);
-  const range = feeRange(zones);
-  const shippingLine = range
-    ? `EGP ${range.min}–${range.max} depending on the area (e.g. Sohag ${zones.find((z) => z.code === "sohag")?.fee ?? range.min}, Cairo ${zones.find((z) => z.code === "cairo")?.fee ?? range.min})`
-    : "priced by area at checkout";
+  const collections = await getTopLevelCategoriesWithCounts().catch(() => []);
   const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "+201229749608";
 
   const collectionLines = collections
@@ -57,10 +40,10 @@ export async function GET() {
 - Egyptian bag store founded in 1998 in Tama, Sohag; run today by Marco Milad.
 - Two physical branches in Tama, Sohag: Shohada Street and Al-Ozraa Street, open daily 11 AM – 10 PM.
 - Online store ships to all 27 Egyptian governorates. Each order is confirmed with the customer first (within 24 hours).
-- Delivery time: under ${FAST_DELIVERY_HOURS} hours from confirmation in ${FAST_AREA_EN}; 2–3 days from ordering everywhere else (${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after it is handed to the courier).
-- A distribution office in Cairo speeds up delivery. It handles shipping only: it is not a shop or a branch to visit.
-- Shipping: ${shippingLine}; free on orders from EGP ${FREE_SHIPPING_THRESHOLD.toLocaleString("en-US")}.
-- Payment: cash on delivery (the courier's collection fee: EGP ${COD_FEE_BASE} up to EGP ${COD_FEE_BAND.toLocaleString("en-US")}, plus EGP ${COD_FEE_STEP} per further EGP ${COD_FEE_BAND.toLocaleString("en-US")}) or InstaPay transfer with no fee. No card payments or instalments.
+- Distribution centre in Cairo: same-day delivery in ${FAST_AREA_EN}, within hours of confirming the order. It handles shipping only: it is not a shop or a branch to visit.
+- Delivery time everywhere else in Egypt: within 1–2 days of confirming the order.
+- Shipping price: low, and agreed with the customer on the confirmation call (it is not added at checkout); free on orders from EGP ${FREE_SHIPPING_THRESHOLD.toLocaleString("en-US")}. No cash-collection fee.
+- Payment: cash on delivery (no collection fee) or InstaPay transfer. No card payments or instalments.
 - Returns: 14 days from delivery, unused with invoice; the customer pays return shipping (the same as the shipping price for their area) on a change of mind, the store pays for manufacturing defects.
 - Warranty: one year against manufacturing defects (wheels, handles, zippers, shell).
 - Every suitcase has a combination lock, an expansion zipper and double 360° spinner wheels. Shells are PP silicone (polypropylene) or ABS; each product page says which.

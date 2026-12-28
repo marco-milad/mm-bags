@@ -132,12 +132,13 @@ export async function run(browser, base) {
       if (p.orderId) {
         orders.push(p.orderId);
         const { data: o } = await db.from("orders").select("subtotal, discount_amount, shipping_fee, cod_fee, total, coupon_code").eq("id", p.orderId).single();
-        // 1000 products − 100 (10%) + the area's shipping + the courier COD fee
+        // 1000 products − 100 (10%). Since 2026-12-28 shipping is agreed on the
+        // call (NULL until the owner sets it) and there is no COD fee.
         r.check(
           "server priced it: 10% off products only",
           Number(o.subtotal) === 1000 && Number(o.discount_amount) === 100 &&
-            Number(o.shipping_fee) > 0 && Number(o.cod_fee) > 0 &&
-            Number(o.total) === 900 + Number(o.shipping_fee) + Number(o.cod_fee) &&
+            o.shipping_fee === null && Number(o.cod_fee) === 0 &&
+            Number(o.total) === 900 &&
             o.coupon_code === coupon.code,
           JSON.stringify(o),
         );
@@ -234,7 +235,7 @@ async function firstOrderScenario(browser, base, r, { orders, phones, productId 
   // ── Before approval, checkout says nothing about it ────────────────────
   {
     const { shippingText, reviewText } = await toReview(first.page, base, phone);
-    r.check("Cairo is promised delivery in under 48 hours", shippingText.includes("أقل من 48 ساعة"));
+    r.check("Cairo is promised same-day delivery", shippingText.includes("في نفس اليوم"));
     r.check(
       "checkout shows no button and no offer before approval",
       !reviewText.includes("استخدم كودك") && !reviewText.includes("اطلب الخصم") && reviewText.includes("معاك كود خصم"),

@@ -212,9 +212,15 @@ describe("FAQ answers", () => {
     for (const part of ["22 لحد 12", "26 لحد 25", "30 لحد 35", "32 كيلو", "23 كيلو"]) expect(a.aAr).toContain(part);
   });
 
-  it("states the fast area and the general delivery time", () => {
+  it("states the fast area and the general delivery time (owner, 2026-12-28)", () => {
     const a = find("كام يوم التوصيل؟");
-    for (const part of ["القاهرة والجيزة", "أقل من 48 ساعة", "2–3 أيام", "28–36"]) expect(a.aAr).toContain(part);
+    for (const part of ["القاهرة والجيزة", "في نفس اليوم", "مركز توزيع في القاهرة", "يوم أو اتنين"]) expect(a.aAr).toContain(part);
+  });
+
+  it("says shipping is agreed on the call, with no collection fee", () => {
+    const a = find("الشحن بكام؟");
+    for (const part of ["بنتفق عليه معاك", "مفيش رسوم تحصيل"]) expect(a.aAr).toContain(part);
+    expect(find("الدفع عند الاستلام بكام رسوم إضافية؟").aAr).toContain("مفيش أي رسوم تحصيل");
   });
 });
 

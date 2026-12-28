@@ -11,13 +11,7 @@ import { FREE_SHIPPING_FROM } from "@/lib/checkout/schema";
 import type { Product } from "@/lib/supabase/types";
 import { pickLocalized } from "@/lib/i18n/pick";
 import type { LuggageFacts } from "@/lib/product/luggage";
-import {
-  DELIVERY_HOURS_MAX,
-  DELIVERY_HOURS_MIN,
-  FAST_AREA_AR,
-  FAST_AREA_EN,
-  FAST_DELIVERY_HOURS,
-} from "@/lib/shipping/shared";
+import { FAST_AREA_AR, FAST_AREA_EN } from "@/lib/shipping/shared";
 import { ProductSpecs } from "@/components/product/ProductSpecs";
 
 export function ProductAccordion({
@@ -57,14 +51,14 @@ export function ProductAccordion({
     {
       icon: Truck,
       text: isAr
-        ? `شحن لكل الـ 27 محافظة: ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، وباقي المحافظات خلال 2–3 أيام من الطلب (${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من تسليمه لشركة الشحن).`
-        : `Ships to all 27 governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from order confirmation, everywhere else 2–3 days from ordering (${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after we hand it to the courier).`,
+        ? `شحن لكل الـ 27 محافظة من مركز التوزيع بتاعنا في القاهرة: ${FAST_AREA_AR} في نفس اليوم، خلال ساعات من تأكيد الطلب، وباقي المحافظات خلال يوم أو اتنين.`
+        : `Ships to all 27 governorates from our distribution centre in Cairo: ${FAST_AREA_EN} the same day, within hours of confirming the order, everywhere else in 1–2 days.`,
     },
     {
       icon: Wallet,
       text: isAr
-        ? `سعر الشحن حسب منطقتك ويظهر في صفحة الدفع، ومجاني للطلبات من ${FREE_SHIPPING_FROM} جنيه.`
-        : `Shipping is priced by area at checkout, and free on orders from EGP ${FREE_SHIPPING_FROM}.`,
+        ? `أسعار الشحن بسيطة، وبنتفق على السعر معاك لما نكلمك نأكد الطلب. ومجاني للطلبات من ${FREE_SHIPPING_FROM} جنيه.`
+        : `Shipping rates are low: we agree the price with you when we call to confirm the order. Free on orders from EGP ${FREE_SHIPPING_FROM}.`,
     },
     {
       icon: RefreshCcw,
@@ -75,8 +69,8 @@ export function ProductAccordion({
     {
       icon: ShieldCheck,
       text: isAr
-        ? "الدفع عند الاستلام متاح (برسوم تحصيل لشركة الشحن من 30 جنيه)، أو ادفع InstaPay ووفّرها."
-        : "Cash on delivery available (courier collection fee from EGP 30), or pay with InstaPay and save it.",
+        ? "الدفع عند الاستلام من غير أي رسوم تحصيل، أو ادفع InstaPay."
+        : "Cash on delivery with no collection fee, or pay with InstaPay.",
     },
   ];
   // Falls back to the other language's copy rather than "No description"

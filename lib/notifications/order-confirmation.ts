@@ -18,6 +18,7 @@ import {
   businessHoursDurationAr,
   businessHoursDurationEn,
 } from "@/lib/orders/instapay-copy";
+import { orderShippingText } from "@/lib/shipping/shared";
 
 export type OrderConfirmationInput = {
   locale: "ar" | "en";
@@ -35,7 +36,8 @@ export type OrderConfirmationInput = {
     option: string | null;
   }>;
   subtotal: number;
-  shippingFee: number;
+  /** null = agreed on the confirmation call (orders since 2026-12-28); 0 = free. */
+  shippingFee: number | null;
   codFee: number;
   discount: number;
   total: number;
@@ -102,13 +104,20 @@ export function orderConfirmationEmail(o: OrderConfirmationInput): EmailContent 
       ? "شكراً لطلبك من M.M Bags، طلبك وصلنا."
       : "Thanks for ordering from M.M Bags — we've got your order.";
 
+  // Since 2026-12-28 the shipping price is agreed on the confirmation call,
+  // so a fresh order's total is the products only (shippingFee null).
+  const shipLater = o.shippingFee === null;
   const next = instapay
     ? isAr
-      ? `حوّل ${money(o.total, true)} عبر InstaPay خلال ${businessHoursDurationAr(hours)} (${BUSINESS_HOURS_LABEL_AR}) وابعت صورة الإيصال على واتساب، وهنبدأ التجهيز فوراً. لو التحويل موصلش في المدة دي الطلب بيتلغي لوحده. بيانات التحويل في صفحة الطلب.`
-      : `Transfer ${money(o.total, false)} via InstaPay within ${businessHoursDurationEn(hours)} (${BUSINESS_HOURS_LABEL_EN}) and send the receipt on WhatsApp — we start preparing it right away. If the transfer doesn't arrive in that window, the order is cancelled automatically. Transfer details are on the order page.`
-    : isAr
-      ? `هنتواصل معاك ونأكد طلبك خلال ${CONFIRM_WITHIN_HOURS} ساعة، قبل ${formatDeadline(confirmDeadline(o.createdAt), "ar")}. وهتدفع ${money(o.total, true)} للمندوب عند الاستلام.`
-      : `We'll contact you to confirm your order within ${CONFIRM_WITHIN_HOURS} hours — by ${formatDeadline(confirmDeadline(o.createdAt), "en")}. You'll pay ${money(o.total, false)} to the courier on delivery.`;
+      ? `حوّل ${money(o.total, true)}${shipLater ? " تمن المنتجات" : ""} عبر InstaPay خلال ${businessHoursDurationAr(hours)} (${BUSINESS_HOURS_LABEL_AR}) وابعت صورة الإيصال على واتساب، وهنبدأ التجهيز فوراً.${shipLater ? " سعر الشحن هنتفق عليه معاك لما نكلمك." : ""} لو التحويل موصلش في المدة دي الطلب بيتلغي لوحده. بيانات التحويل في صفحة الطلب.`
+      : `Transfer ${money(o.total, false)}${shipLater ? " for the products" : ""} via InstaPay within ${businessHoursDurationEn(hours)} (${BUSINESS_HOURS_LABEL_EN}) and send the receipt on WhatsApp — we start preparing it right away.${shipLater ? " We'll agree the shipping price with you when we call." : ""} If the transfer doesn't arrive in that window, the order is cancelled automatically. Transfer details are on the order page.`
+    : shipLater
+      ? isAr
+        ? `هنتواصل معاك نأكد طلبك ونتفق على سعر الشحن خلال ${CONFIRM_WITHIN_HOURS} ساعة، قبل ${formatDeadline(confirmDeadline(o.createdAt), "ar")}. وهتدفع تمن الطلب والشحن للمندوب عند الاستلام، من غير أي رسوم تحصيل.`
+        : `We'll contact you to confirm your order and agree the shipping price within ${CONFIRM_WITHIN_HOURS} hours — by ${formatDeadline(confirmDeadline(o.createdAt), "en")}. You'll pay for the order and shipping to the courier on delivery, with no collection fee.`
+      : isAr
+        ? `هنتواصل معاك ونأكد طلبك خلال ${CONFIRM_WITHIN_HOURS} ساعة، قبل ${formatDeadline(confirmDeadline(o.createdAt), "ar")}. وهتدفع ${money(o.total, true)} للمندوب عند الاستلام.`
+        : `We'll contact you to confirm your order within ${CONFIRM_WITHIN_HOURS} hours — by ${formatDeadline(confirmDeadline(o.createdAt), "en")}. You'll pay ${money(o.total, false)} to the courier on delivery.`;
 
   const payment =
     o.paymentMethod === "cod"
@@ -135,12 +144,16 @@ export function orderConfirmationEmail(o: OrderConfirmationInput): EmailContent 
       : []),
     {
       label: isAr ? "الشحن" : "Shipping",
-      value: o.shippingFee > 0 ? money(o.shippingFee, isAr) : isAr ? "مجاني" : "Free",
+      value: orderShippingText(o.shippingFee, isAr, (n) => money(n, isAr)),
     },
     ...(o.codFee > 0
       ? [{ label: isAr ? "رسوم الدفع عند الاستلام" : "Cash-on-delivery fee", value: money(o.codFee, isAr) }]
       : []),
-    { label: isAr ? "الإجمالي" : "Total", value: money(o.total, isAr), strong: true },
+    {
+      label: shipLater ? (isAr ? "الإجمالي (من غير الشحن)" : "Total (before shipping)") : isAr ? "الإجمالي" : "Total",
+      value: money(o.total, isAr),
+      strong: true,
+    },
   ];
 
   const place = [o.city, o.governorate].filter(Boolean).join(isAr ? "، " : ", ");

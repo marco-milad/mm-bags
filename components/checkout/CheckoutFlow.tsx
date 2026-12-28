@@ -36,7 +36,7 @@ import { TurnstileWidget, useTurnstile } from "@/components/security/Turnstile";
 import { CouponField, type AppliedCoupon } from "./CouponField";
 import { rememberRequest } from "@/components/coupons/useRequestedCoupon";
 import { myFirstOrderCode } from "@/lib/coupons/actions";
-import type { ShippingZone } from "@/lib/shipping/shared";
+import { type ShippingZone, shippingFeeNote, shippingToConfirmLabel } from "@/lib/shipping/shared";
 
 const SHIPPING_FIELDS = [
   "name",
@@ -294,12 +294,7 @@ export function CheckoutFlow({
 
   const values = form.watch();
   const zone = zones.find((z) => z.id === values.shippingZoneId) ?? null;
-  const totals = calcTotals(
-    items,
-    values.paymentMethod ?? "cod",
-    coupon?.percentOff ?? 0,
-    zone?.fee ?? null,
-  );
+  const totals = calcTotals(items, coupon?.percentOff ?? 0);
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -344,9 +339,6 @@ export function CheckoutFlow({
                 form={form}
                 locale={locale}
                 instapayEnabled={instapayEnabled}
-                codFee={
-                  calcTotals(items, "cod", coupon?.percentOff ?? 0, zone?.fee ?? null).codFee
-                }
               />
             </>
           )}
@@ -513,36 +505,39 @@ export function CheckoutFlow({
                 {locale === "ar" ? "الشحن" : "Shipping"}
               </dt>
               <dd className="font-mono text-[var(--color-text)]">
-                {totals.freeShipping
-                  ? locale === "ar"
-                    ? "مجاناً"
-                    : "Free"
-                  : totals.shippingPending
-                    ? <span className="font-sans text-xs text-[var(--color-text-secondary)]">
-                        {locale === "ar" ? "حسب منطقتك" : "Depends on your area"}
-                      </span>
-                    : formatPriceEGP(totals.shippingFee, locale)}
+                {totals.freeShipping ? (
+                  locale === "ar" ? (
+                    "مجاناً"
+                  ) : (
+                    "Free"
+                  )
+                ) : (
+                  <span className="font-sans text-xs text-[var(--color-text-secondary)]">
+                    {shippingToConfirmLabel(locale === "ar")}
+                  </span>
+                )}
               </dd>
             </div>
-            {totals.codFee > 0 && (
-              <div className="flex justify-between">
-                <dt className="text-[var(--color-text-secondary)]">
-                  {locale === "ar" ? "رسوم التحصيل (شركة الشحن)" : "Courier collection fee"}
-                </dt>
-                <dd className="font-mono text-[var(--color-text)]">
-                  {formatPriceEGP(totals.codFee, locale)}
-                </dd>
-              </div>
-            )}
             <div className="flex justify-between border-t border-[var(--color-border)] pt-2 text-base">
               <dt className="font-semibold text-[var(--color-text)]">
-                {locale === "ar" ? "الإجمالي" : "Total"}
+                {totals.freeShipping
+                  ? locale === "ar"
+                    ? "الإجمالي"
+                    : "Total"
+                  : locale === "ar"
+                    ? "الإجمالي (من غير الشحن)"
+                    : "Total (before shipping)"}
               </dt>
               <dd className="font-mono font-semibold text-[var(--color-primary)]">
                 {formatPriceEGP(totals.total, locale)}
               </dd>
             </div>
           </dl>
+          {!totals.freeShipping && (
+            <p className="mt-3 text-xs leading-5 text-[var(--color-text-secondary)]">
+              {shippingFeeNote(locale === "ar")}
+            </p>
+          )}
         </div>
       </aside>
     </form>

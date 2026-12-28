@@ -22,6 +22,7 @@ import { SaveOrderNumber } from "@/components/order/SaveOrderNumber";
 import { PurchaseTracker } from "@/components/analytics/PurchaseTracker";
 import { getViewToken } from "@/lib/orders/order-view";
 import { orderLinkPath } from "@/lib/orders/share";
+import { orderShippingText, shippingFeeNote } from "@/lib/shipping/shared";
 import {
   awaitingConfirmation,
   confirmDeadline,
@@ -239,8 +240,8 @@ export default async function OrderConfirmationPage({
                 : "Transfer via InstaPay and send us the receipt — we start prep the moment it's verified."
               : confirmBy
                 ? locale === "ar"
-                  ? `شكراً يا فندم — هنتواصل معاك ونأكد طلبك خلال 24 ساعة، قبل ${confirmBy}.`
-                  : `Thank you! We'll contact you to confirm your order within 24 hours — by ${confirmBy}.`
+                  ? `شكراً يا فندم — هنتواصل معاك ونأكد طلبك${order.shipping_fee === null ? " ونتفق على سعر الشحن" : ""} خلال 24 ساعة، قبل ${confirmBy}.`
+                  : `Thank you! We'll contact you to confirm your order${order.shipping_fee === null ? " and agree the shipping price" : ""} within 24 hours — by ${confirmBy}.`
                 : locale === "ar"
                   ? "شكراً يا فندم — طلبك اتأكد وبنجهّزه."
                   : "Thank you! Your order is confirmed and being prepared."}
@@ -355,13 +356,7 @@ export default async function OrderConfirmationPage({
             )}
             <Row
               label={locale === "ar" ? "الشحن" : "Shipping"}
-              value={
-                order.shipping_fee === 0
-                  ? locale === "ar"
-                    ? "مجاناً"
-                    : "Free"
-                  : formatPriceEGP(order.shipping_fee, locale)
-              }
+              value={orderShippingText(order.shipping_fee, locale === "ar", (n) => formatPriceEGP(n, locale))}
             />
             {Number(order.cod_fee ?? 0) > 0 && (
               <Row
@@ -386,11 +381,24 @@ export default async function OrderConfirmationPage({
               }
             />
             <div className="flex justify-between border-t border-[var(--color-border)] pt-2 text-base">
-              <dt className="font-semibold">{locale === "ar" ? "الإجمالي" : "Total"}</dt>
+              <dt className="font-semibold">
+                {order.shipping_fee === null
+                  ? locale === "ar"
+                    ? "الإجمالي (من غير الشحن)"
+                    : "Total (before shipping)"
+                  : locale === "ar"
+                    ? "الإجمالي"
+                    : "Total"}
+              </dt>
               <dd className="font-mono font-semibold text-[var(--color-primary)]">
                 {formatPriceEGP(order.total, locale)}
               </dd>
             </div>
+            {order.shipping_fee === null && (
+              <p className="text-xs leading-5 text-[var(--color-text-secondary)]">
+                {shippingFeeNote(locale === "ar")}
+              </p>
+            )}
           </div>
         </div>
 

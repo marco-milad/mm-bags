@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n-config";
 import type { TrackingResult } from "@/lib/tracking/schema";
 import { cn, formatPriceEGP } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
-import { deliveryPromise } from "@/lib/shipping/shared";
+import { deliveryPromise, orderShippingText } from "@/lib/shipping/shared";
 import { TrackingTimeline } from "./TrackingTimeline";
 
 export function TrackingDetails({
@@ -149,13 +149,9 @@ export function TrackingDetails({
                 )}
                 <Line
                   label={locale === "ar" ? "الشحن" : "Shipping"}
-                  value={
-                    details.shippingFee === 0
-                      ? locale === "ar"
-                        ? "مجاناً"
-                        : "Free"
-                      : formatPriceEGP(details.shippingFee, locale)
-                  }
+                  value={orderShippingText(details.shippingFee, locale === "ar", (n) =>
+                    formatPriceEGP(n, locale),
+                  )}
                 />
                 {details.codFee > 0 && (
                   <Line
@@ -171,7 +167,13 @@ export function TrackingDetails({
             )}
             <div className="flex justify-between pt-1">
               <dt className="text-[var(--color-text-secondary)]">
-                {locale === "ar" ? "الإجمالي" : "Total"}
+                {details?.shippingFee === null
+                  ? locale === "ar"
+                    ? "الإجمالي (من غير الشحن)"
+                    : "Total (before shipping)"
+                  : locale === "ar"
+                    ? "الإجمالي"
+                    : "Total"}
               </dt>
               <dd className="font-mono font-semibold text-[var(--color-primary)]">
                 {formatPriceEGP(tracking.total, locale)}

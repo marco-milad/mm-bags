@@ -4,8 +4,7 @@ import type { UseFormReturn } from "react-hook-form";
 import { Banknote, Smartphone } from "lucide-react";
 import type { Locale } from "@/lib/i18n-config";
 import type { CheckoutPaymentMethod, CheckoutValues } from "@/lib/checkout/schema";
-import { COD_FEE_BAND, COD_FEE_BASE, COD_FEE_STEP } from "@/lib/shipping/shared";
-import { cn, formatPriceEGP } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
  * Payment selector — Cash on Delivery and InstaPay.
@@ -36,17 +35,13 @@ export function PaymentSelector({
   form,
   locale,
   instapayEnabled,
-  codFee,
 }: {
   form: UseFormReturn<CheckoutValues>;
   locale: Locale;
   instapayEnabled: boolean;
-  /** The courier's collection fee this order would carry with COD. */
-  codFee: number;
 }) {
-  const { register, watch, setValue } = form;
+  const { register, watch } = form;
   const selected = watch("paymentMethod");
-  const saving = formatPriceEGP(codFee, locale);
   const isAr = locale === "ar";
 
   return (
@@ -63,11 +58,7 @@ export function PaymentSelector({
           register={register("paymentMethod")}
           icon={<Banknote className="h-5 w-5" />}
           title={locale === "ar" ? "الدفع عند الاستلام" : "Cash on delivery"}
-          subtitle={
-            isAr
-              ? `يضاف ${saving} رسوم تحصيل لشركة الشحن`
-              : `${saving} courier collection fee added`
-          }
+          subtitle={isAr ? "من غير أي رسوم تحصيل" : "No collection fee"}
         />
 
         {instapayEnabled && (
@@ -78,11 +69,10 @@ export function PaymentSelector({
             register={register("paymentMethod")}
             icon={<Smartphone className="h-5 w-5" />}
             title={locale === "ar" ? "InstaPay / تحويل بنكي" : "InstaPay / Bank transfer"}
-            badge={locale === "ar" ? `وفّر ${saving}` : `Save ${saving}`}
             subtitle={
               locale === "ar"
-                ? "تحويل مباشر بدون رسوم تحصيل. هنبعتلك التفاصيل بعد التأكيد."
-                : "Direct transfer, no collection fee. We'll send you the details after checkout."
+                ? "تحويل مباشر. هنبعتلك التفاصيل بعد التأكيد."
+                : "Direct transfer. We'll send you the details after checkout."
             }
           />
         )}
@@ -92,34 +82,18 @@ export function PaymentSelector({
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm text-[var(--color-text)]">
           {locale === "ar" ? (
             <>
-              <p className="font-medium">هتدفع للمندوب عند استلام الطلب.</p>
+              <p className="font-medium">هتدفع للمندوب عند استلام الطلب، من غير رسوم تحصيل.</p>
               <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                تأكد إن المبلغ جاهز عشان نخلص بسرعة.
+                هنكلمك نأكد الطلب ونتفق على سعر الشحن، وتدفع تمن الطلب والشحن للمندوب.
               </p>
             </>
           ) : (
             <>
-              <p className="font-medium">You&apos;ll pay the courier on delivery.</p>
+              <p className="font-medium">You&apos;ll pay the courier on delivery, with no collection fee.</p>
               <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                Have the exact amount ready to keep things quick.
+                We&apos;ll call to confirm the order and agree the shipping price; you pay the courier for both.
               </p>
             </>
-          )}
-          <p className="mt-2 text-xs text-[var(--color-text-secondary)]">
-            {isAr
-              ? `رسوم التحصيل دي بتاخدها شركة الشحن مش إحنا: ${formatPriceEGP(COD_FEE_BASE, locale)} لحد ${formatPriceEGP(COD_FEE_BAND, locale)}، و${formatPriceEGP(COD_FEE_STEP, locale)} لكل ${formatPriceEGP(COD_FEE_BAND, locale)} بعدها.`
-              : `This fee goes to the courier, not to us: ${formatPriceEGP(COD_FEE_BASE, locale)} up to ${formatPriceEGP(COD_FEE_BAND, locale)}, then ${formatPriceEGP(COD_FEE_STEP, locale)} for every ${formatPriceEGP(COD_FEE_BAND, locale)} above that.`}
-          </p>
-          {instapayEnabled && (
-            <button
-              type="button"
-              onClick={() => setValue("paymentMethod", "instapay", { shouldDirty: true })}
-              className="mt-3 inline-flex min-h-11 items-center rounded-lg text-start text-xs font-semibold text-[var(--color-primary)] underline underline-offset-4"
-            >
-              {locale === "ar"
-                ? `ادفع بـ InstaPay ووفّر ${saving} رسوم التحصيل`
-                : `Pay with InstaPay and save the ${saving} collection fee`}
-            </button>
           )}
         </div>
       )}

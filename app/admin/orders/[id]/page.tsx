@@ -22,6 +22,8 @@ import { formatDeadline } from "@/lib/orders/confirm-window";
 import { StatusDropdown } from "@/components/admin/orders/StatusDropdown";
 import { ManualDiscountForm } from "@/components/admin/orders/ManualDiscountForm";
 import { canSetManualDiscount } from "@/lib/orders/manual-discount";
+import { ShippingFeeForm } from "@/components/admin/orders/ShippingFeeForm";
+import { canSetShippingFee } from "@/lib/orders/shipping-fee";
 import { PrintInvoiceButton } from "@/components/admin/orders/PrintButton";
 import { ReturnOrderDialog } from "@/components/admin/orders/ReturnOrderDialog";
 import { getAdminLocale } from "@/lib/admin/locale";
@@ -292,7 +294,17 @@ export default async function OrderDetailPage({
               />
               <DL
                 label={isAr ? "الشحن" : "Shipping"}
-                value={formatPriceEGP(order.shipping_fee ?? 0)}
+                value={
+                  order.shipping_fee === null
+                    ? isAr
+                      ? "لسه متحددش"
+                      : "Not set yet"
+                    : Number(order.shipping_fee) === 0
+                      ? isAr
+                        ? "مجاني"
+                        : "Free"
+                      : formatPriceEGP(order.shipping_fee)
+                }
               />
               {Number(order.cod_fee ?? 0) > 0 && (
                 <DL
@@ -331,7 +343,15 @@ export default async function OrderDetailPage({
               )}
               <div className="my-1 border-t border-dashed border-[var(--color-border)]" />
               <DL
-                label={isAr ? "الإجمالي" : "Total"}
+                label={
+                  order.shipping_fee === null
+                    ? isAr
+                      ? "الإجمالي (من غير الشحن)"
+                      : "Total (before shipping)"
+                    : isAr
+                      ? "الإجمالي"
+                      : "Total"
+                }
                 value={formatPriceEGP(order.total)}
                 strong
               />
@@ -344,6 +364,10 @@ export default async function OrderDetailPage({
                 value={paymentStatusLabel(order.payment_status, locale)}
               />
             </dl>
+
+            {canSetShippingFee(order) && (
+              <ShippingFeeForm orderId={order.id} order={order} isAr={isAr} />
+            )}
 
             {canSetManualDiscount(order) && (
               <ManualDiscountForm

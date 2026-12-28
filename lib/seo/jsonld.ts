@@ -131,7 +131,7 @@ export type ProductSchemaInput = {
   sku?: string | null;
   averageRating?: number | null;
   reviewCount?: number;
-  /** Active shipping areas (prices per governorate for shippingDetails). */
+  /** Active shipping areas: only the return policy's typical fee uses them (2026-12-28). */
   shippingZones?: ReadonlyArray<Pick<ShippingZone, "governorate_code" | "fee">>;
   /** The suitcase sizes the page's own table lists (luggageFacts); leave out
    *  for anything else, so no weight or size is claimed that isn't shown. */

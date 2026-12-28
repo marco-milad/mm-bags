@@ -20,7 +20,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { getCollectionBySlug, getProducts } from "@/lib/queries/catalog";
 import { getLuggagePriceRows } from "@/lib/queries/luggage-prices";
 import { isLuggageCollection } from "@/lib/product/size-specs";
-import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
+import { FAST_AREA_AR, FAST_AREA_EN } from "@/lib/shipping/shared";
 import {
   getSubCollections,
   getTopLevelCategoriesWithCounts,
@@ -86,8 +86,8 @@ export async function generateMetadata({
   const fromPrice =
     seo && prices.length > 0 ? ` الأسعار تبدأ من ${priceText(Math.min(...prices), true)}.` : "";
   const description = isAr
-    ? `${seo ? withStop(lead || name) : lead || `تسوق ${name} من M.M Bags.`}${fromPrice} توصيل ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة وباقي مصر خلال 2–3 أيام، والدفع عند الاستلام أو InstaPay.`
-    : `${own || `Shop ${name} at M.M Bags.`} Delivery in under ${FAST_DELIVERY_HOURS} hours to ${FAST_AREA_EN}, 2–3 days to the rest of Egypt. Cash on delivery or InstaPay.`;
+    ? `${seo ? withStop(lead || name) : lead || `تسوق ${name} من M.M Bags.`}${fromPrice} توصيل ${FAST_AREA_AR} في نفس اليوم وباقي مصر خلال يوم أو اتنين، والدفع عند الاستلام أو InstaPay.`
+    : `${own || `Shop ${name} at M.M Bags.`} Same-day delivery to ${FAST_AREA_EN}, 1–2 days to the rest of Egypt. Cash on delivery or InstaPay.`;
   return {
     title,
     description,

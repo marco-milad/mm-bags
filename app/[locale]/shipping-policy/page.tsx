@@ -3,21 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n-config";
 import { localeAlternates } from "@/lib/seo/site";
-import { EG_GOVERNORATES } from "@/lib/checkout/governorates";
 import { FREE_SHIPPING_FROM } from "@/lib/checkout/schema";
-import { getActiveShippingZones } from "@/lib/shipping/zones";
-import {
-  COD_FEE_BAND,
-  COD_FEE_BASE,
-  COD_FEE_STEP,
-  DELIVERY_HOURS_MAX,
-  DELIVERY_HOURS_MIN,
-  FAST_AREA_AR,
-  FAST_AREA_EN,
-  FAST_DELIVERY_HOURS,
-  zoneName,
-} from "@/lib/shipping/shared";
-import { formatPriceEGP } from "@/lib/utils";
+import { FAST_AREA_AR, FAST_AREA_EN } from "@/lib/shipping/shared";
 import {
   Body,
   Bullet,
@@ -33,6 +20,10 @@ import {
 // catalogue routes rather than the content pages.
 export const revalidate = 3600;
 
+// Since 2026-12-28 (owner): a distribution centre in Cairo, same-day
+// delivery in Cairo and Giza, 1–2 days elsewhere. Shipping prices are low
+// and agreed on the confirmation call, so no price table here, and there is
+// no cash-collection fee.
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/shipping-policy">): Promise<Metadata> {
@@ -44,8 +35,8 @@ export async function generateMetadata({
       ? "سياسة الشحن والتوصيل | M.M Bags"
       : "Shipping & Delivery Policy | M.M Bags",
     description: isAr
-      ? `M.M Bags بتشحن لكل 27 محافظة: ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، والباقي خلال 2–3 أيام. أسعار الشحن لكل منطقة، ومجاني من ${FREE_SHIPPING_FROM} ج.م.`
-      : `M.M Bags ships to all 27 Egyptian governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from confirmation, the rest in 2–3 days. Shipping prices for every area, free from LE ${FREE_SHIPPING_FROM}.`,
+      ? `M.M Bags ليها مركز توزيع في القاهرة: توصيل ${FAST_AREA_AR} في نفس اليوم، وباقي الـ 27 محافظة خلال يوم أو اتنين. أسعار شحن بسيطة من غير رسوم تحصيل، ومجاني من ${FREE_SHIPPING_FROM} ج.م.`
+      : `M.M Bags has a distribution centre in Cairo: same-day delivery in ${FAST_AREA_EN}, 1–2 days to the other governorates. Low shipping rates with no cash-collection fee, free from LE ${FREE_SHIPPING_FROM}.`,
     alternates: localeAlternates("/shipping-policy", locale),
   };
 }
@@ -56,8 +47,6 @@ export default async function ShippingPolicyPage({
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   const isAr = locale === "ar";
-  const zones = await getActiveShippingZones();
-  const band = COD_FEE_BAND.toLocaleString("en-US");
 
   return (
     <article className="bg-[var(--color-bg)]">
@@ -66,8 +55,8 @@ export default async function ShippingPolicyPage({
         title={isAr ? "سياسة الشحن والتوصيل" : "Shipping & Delivery Policy"}
         subtitle={
           isAr
-            ? "بنوصل لكل 27 محافظة في مصر — هنا التفاصيل اللي محتاج تعرفها."
-            : "We ship to every governorate in Egypt — here's what to expect."
+            ? `بنوصل لكل 27 محافظة في مصر، و${FAST_AREA_AR} في نفس اليوم. هنا التفاصيل اللي محتاج تعرفها.`
+            : `We deliver to every governorate in Egypt, and to ${FAST_AREA_EN} the same day. Here's what to expect.`
         }
         updated={isAr ? "آخر تحديث: ديسمبر 2026" : "Last updated: December 2026"}
       />
@@ -82,18 +71,18 @@ export default async function ShippingPolicyPage({
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
-                ? `${FAST_AREA_AR}: بيوصلك في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب معاك.`
-                : `${FAST_AREA_EN}: it arrives in under ${FAST_DELIVERY_HOURS} hours from when we confirm the order with you.`}
+                ? `${FAST_AREA_AR}: بيوصلك في نفس اليوم، خلال ساعات من تأكيد الطلب معاك، من مركز التوزيع بتاعنا في القاهرة.`
+                : `${FAST_AREA_EN}: it arrives the same day, within hours of confirming the order with you, from our distribution centre in Cairo.`}
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
-                ? `باقي المحافظات: خلال 2–3 أيام من الطلب، يعني ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من ما شركة الشحن تستلمه مننا.`
-                : `Every other governorate: 2–3 days from ordering, which is ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after the courier picks it up from us.`}
+                ? "باقي المحافظات: بيوصلك خلال يوم أو اتنين من تأكيد الطلب."
+                : "Every other governorate: it arrives within 1–2 days of confirming the order."}
             </Bullet>
             <Bullet isAr={isAr}>
               {isAr
-                ? `سعر الشحن حسب منطقتك (الجدول تحت)، ومجاني لأي طلب من ${FREE_SHIPPING_FROM} ج.م.`
-                : `Shipping is priced by area (table below), and free on every order from LE ${FREE_SHIPPING_FROM}.`}
+                ? `أسعار الشحن بسيطة، وبنتفق على السعر معاك لما نكلمك نأكد الطلب. مفيش رسوم تحصيل، والشحن مجاني لأي طلب من ${FREE_SHIPPING_FROM} ج.م.`
+                : `Shipping rates are low, and we agree the price with you when we call to confirm the order. No cash-collection fee, and shipping is free on every order from LE ${FREE_SHIPPING_FROM}.`}
             </Bullet>
           </ul>
         </Section>
@@ -101,79 +90,44 @@ export default async function ShippingPolicyPage({
         <Section title={isAr ? "مواعيد تجهيز الطلب" : "Order processing"}>
           <Body isAr={isAr}>
             {isAr
-              ? "بنكلّمك نأكد الطلب خلال 24 ساعة من ما تطلبه، وبعدها بنجهزه ونسلّمه لشركة الشحن. أول ما المندوب يستلمه، التاريخ المتوقع للوصول بيظهرلك في صفحة تتبع الطلب."
-              : "We call you to confirm the order within 24 hours of placing it, then pack it and hand it to the courier. As soon as the courier has it, the expected arrival date shows on your order tracking page."}
+              ? "بنكلّمك نأكد الطلب ونتفق على سعر الشحن خلال 24 ساعة من ما تطلبه، وبعدها بنجهزه ونبعته. أول ما يطلع مع المندوب، التاريخ المتوقع للوصول بيظهرلك في صفحة تتبع الطلب."
+              : "We call you within 24 hours of your order to confirm it and agree the shipping price, then pack it and send it out. As soon as it's with the courier, the expected arrival date shows on your order tracking page."}
           </Body>
           <Body isAr={isAr}>
             {isAr
-              ? "شركة الشحن بتستلم وبتوصّل كل يوم، حتى يوم الجمعة."
-              : "The courier picks up and delivers every day, Fridays included."}
+              ? "بنستلم ونوصّل كل يوم، حتى يوم الجمعة."
+              : "We pick up and deliver every day, Fridays included."}
           </Body>
         </Section>
 
         <Section title={isAr ? "مدة التوصيل" : "Delivery time"}>
           <Body isAr={isAr}>
             {isAr
-              ? `لينا مكتب توزيع في القاهرة، فطلبات ${FAST_AREA_AR} بتوصل في أقل من ${FAST_DELIVERY_HOURS} ساعة من ساعة ما نأكد الطلب معاك. المكتب ده للتوصيل بس، مش فرع للبيع.`
-              : `We have a distribution office in Cairo, so orders to ${FAST_AREA_EN} arrive in under ${FAST_DELIVERY_HOURS} hours from when we confirm the order with you. The office handles delivery only; it isn't a shop.`}
+              ? `لينا مركز توزيع في القاهرة، فطلبات ${FAST_AREA_AR} بتوصل في نفس اليوم، خلال ساعات من ما نأكد الطلب معاك. المركز ده للتوصيل بس، مش فرع للبيع.`
+              : `We have a distribution centre in Cairo, so orders to ${FAST_AREA_EN} arrive the same day, within hours of confirming the order with you. The centre handles delivery only; it isn't a shop.`}
           </Body>
           <Body isAr={isAr}>
             {isAr
-              ? `في باقي المحافظات التوصيل خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة، والمدة بتبدأ من ساعة ما شركة الشحن تستلم الطلب مننا، مش من ساعة ما تطلبه. شركة الشحن بتكلّمك قبل ما توصل عشان تنسّق معاك ميعاد الاستلام.`
-              : `In every other governorate delivery takes ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours, counted from when the courier picks the order up from us, not from when you place it. The courier calls you beforehand to arrange the handover.`}
+              ? "باقي المحافظات بتوصلها الطلبات خلال يوم أو اتنين من تأكيد الطلب. المندوب بيكلّمك قبل ما يوصل عشان ينسّق معاك ميعاد الاستلام."
+              : "Orders to every other governorate arrive within 1–2 days of confirmation. The courier calls you beforehand to arrange the handover."}
           </Body>
         </Section>
 
         <Section title={isAr ? "أسعار الشحن" : "Shipping prices"}>
           <Body isAr={isAr}>
             {isAr
-              ? `سعر الشحن ثابت لكل منطقة مهما كان وزن أو حجم الطلب، وبيظهرلك في صفحة الدفع أول ما تختار محافظتك. الطلبات اللي منتجاتها من ${FREE_SHIPPING_FROM} ج.م وأكتر شحنها مجاني.`
-              : `Each area has one shipping price whatever the order's size or weight, shown at checkout as soon as you pick your governorate. Orders with products worth LE ${FREE_SHIPPING_FROM} or more ship free.`}
+              ? "أسعار الشحن عندنا بسيطة، وبتختلف حسب المحافظة والمنطقة. علشان كده سعر الشحن مش بيتحسب في صفحة الدفع: بنتفق عليه معاك في مكالمة تأكيد الطلب، قبل ما نبعته."
+              : "Our shipping rates are low and vary by governorate and area. That's why shipping isn't added at checkout: we agree the price with you on the confirmation call, before we send the order."}
           </Body>
-          {zones.length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
-              <table className="w-full text-sm">
-                <thead className="bg-[var(--color-surface)] text-[var(--color-text-secondary)]">
-                  <tr>
-                    <th scope="col" className="px-3 py-2 text-start font-medium">
-                      {isAr ? "المنطقة" : "Area"}
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-end font-medium">
-                      {isAr ? "الشحن" : "Shipping"}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {EG_GOVERNORATES.flatMap((g) =>
-                    zones
-                      .filter((z) => z.governorate_code === g.code)
-                      .sort((a, b) => a.sort_order - b.sort_order)
-                      .map((z) => {
-                        const govName = isAr ? g.name_ar : g.name_en;
-                        const name = zoneName(z, locale);
-                        return (
-                          <tr key={z.id} className="border-t border-[var(--color-border)]">
-                            <td className="px-3 py-2 text-[var(--color-text)]">
-                              {name}
-                              {!name.includes(govName) && (
-                                <span className="text-[var(--color-text-secondary)]"> · {govName}</span>
-                              )}
-                            </td>
-                            <td className="px-3 py-2 text-end font-mono text-[var(--color-text)]">
-                              {formatPriceEGP(z.fee, locale)}
-                            </td>
-                          </tr>
-                        );
-                      }),
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
           <Body isAr={isAr}>
             {isAr
-              ? `لو اخترت الدفع عند الاستلام، شركة الشحن بتاخد رسوم تحصيل: ${COD_FEE_BASE} ج.م لحد ${band} ج.م، و${COD_FEE_STEP} ج.م لكل ${band} ج.م بعدها (مثلًا طلب بـ 1,500 ج.م رسومه 35 ج.م). الرسوم دي للشركة مش لينا، وتقدر توفّرها لو دفعت بـ InstaPay.`
-              : `With cash on delivery the courier charges a collection fee: LE ${COD_FEE_BASE} up to LE ${band}, plus LE ${COD_FEE_STEP} for every LE ${band} above that (an LE 1,500 order pays LE 35). It goes to the courier, not to us, and you save it by paying with InstaPay.`}
+              ? `الطلبات اللي منتجاتها من ${FREE_SHIPPING_FROM} ج.م وأكتر شحنها مجاني.`
+              : `Orders with products worth LE ${FREE_SHIPPING_FROM} or more ship free.`}
+          </Body>
+          <Body isAr={isAr}>
+            {isAr
+              ? "مفيش رسوم تحصيل على الدفع عند الاستلام: بتدفع للمندوب تمن الطلب والشحن اللي اتفقنا عليه بس."
+              : "There's no collection fee on cash on delivery: you pay the courier for the order and the shipping we agreed, nothing more."}
           </Body>
         </Section>
 

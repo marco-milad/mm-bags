@@ -17,7 +17,7 @@ import {
   variantOptions,
 } from "@/lib/product/variant-selection";
 import { optionHint, type LuggageFacts } from "@/lib/product/luggage";
-import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
+import { FAST_AREA_AR, FAST_AREA_EN } from "@/lib/shipping/shared";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import { WishlistButton } from "./WishlistButton";
@@ -229,8 +229,8 @@ export function ProductActions({
       {/* Only payment options checkout really offers (no instalments). */}
       <p className="rounded-lg bg-[var(--color-surface)] px-3 py-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">
         {locale === "ar"
-          ? `الدفع عند الاستلام أو InstaPay · بيوصل ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة، وباقي المحافظات خلال 2–3 أيام`
-          : `Cash on delivery or InstaPay · Under ${FAST_DELIVERY_HOURS} hours to ${FAST_AREA_EN}, 2–3 days to the rest of Egypt`}
+          ? `الدفع عند الاستلام أو InstaPay · بيوصل ${FAST_AREA_AR} في نفس اليوم، وباقي المحافظات خلال يوم أو اتنين`
+          : `Cash on delivery or InstaPay · Same day to ${FAST_AREA_EN}, 1–2 days to the rest of Egypt`}
       </p>
 
       {/* Color picker */}

@@ -1,5 +1,5 @@
 import { COMMON_ALLOWANCE_KG } from "@/lib/product/size-specs";
-import { FAST_AREA_AR, FAST_AREA_EN, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
+import { FAST_AREA_AR, FAST_AREA_EN } from "@/lib/shipping/shared";
 import { inchCell, kgCell, spec } from "./sizes";
 import type { Bi, Cell, Guide } from "./types";
 
@@ -180,8 +180,8 @@ export const bridalSet: Guide = {
           kind: "list",
           items: [
             {
-              ar: `اطلبي قبل الفرح بأسبوعين على الأقل، عشان لو حبيتي تبدلي. التوصيل في ${FAST_AREA_AR} بياخد أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، وفي باقي المحافظات 2–3 أيام من الطلب.`,
-              en: `Order at least two weeks before the wedding, in case you want to exchange. Delivery takes under ${FAST_DELIVERY_HOURS} hours from confirmation in ${FAST_AREA_EN}, and 2–3 days from ordering elsewhere.`,
+              ar: `اطلبي قبل الفرح بأسبوعين على الأقل، عشان لو حبيتي تبدلي. التوصيل في ${FAST_AREA_AR} في نفس اليوم من تأكيد الطلب، وفي باقي المحافظات خلال يوم أو اتنين.`,
+              en: `Order at least two weeks before the wedding, in case you want to exchange. Delivery is the same day as confirmation in ${FAST_AREA_EN}, and 1–2 days elsewhere.`,
             },
             {
               ar: "افتحي الطقم أول ما يوصل: جربي العجل والإيد والسوستة والقفل لكل قطعة.",

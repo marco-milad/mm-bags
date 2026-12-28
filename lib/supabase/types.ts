@@ -323,7 +323,8 @@ export type Database = {
           payment_status: PaymentStatus;
           paymob_order_id: string | null;
           subtotal: number;
-          shipping_fee: number;
+          /** NULL = not set yet: agreed with the shopper on the confirmation call (since 2026-12-28); 0 = free. */
+          shipping_fee: number | null;
           discount_amount: number;
           loyalty_discount: number;
           total: number;
@@ -366,7 +367,7 @@ export type Database = {
           payment_status?: PaymentStatus;
           paymob_order_id?: string | null;
           subtotal: number;
-          shipping_fee?: number;
+          shipping_fee?: number | null;
           discount_amount?: number;
           loyalty_discount?: number;
           total: number;
@@ -397,7 +398,7 @@ export type Database = {
           payment_status?: PaymentStatus;
           paymob_order_id?: string | null;
           subtotal?: number;
-          shipping_fee?: number;
+          shipping_fee?: number | null;
           discount_amount?: number;
           loyalty_discount?: number;
           total?: number;

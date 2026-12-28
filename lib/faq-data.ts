@@ -16,13 +16,7 @@ import {
   COMMON_ALLOWANCE_KG,
   linearCm,
 } from "@/lib/product/size-specs";
-import {
-  DELIVERY_HOURS_MAX,
-  DELIVERY_HOURS_MIN,
-  FAST_AREA_AR,
-  FAST_AREA_EN,
-  FAST_DELIVERY_HOURS,
-} from "@/lib/shipping/shared";
+import { FAST_AREA_AR, FAST_AREA_EN, TYPICAL_SHIPPING_MAX } from "@/lib/shipping/shared";
 
 export type FAQCategoryId =
   | "shipping"
@@ -59,29 +53,36 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     category: "shipping",
     qAr: "كام يوم التوصيل؟",
     qEn: "How long does delivery take?",
-    aAr: `${FAST_AREA_AR}: في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، لأن لينا مكتب توزيع في القاهرة. باقي المحافظات: 2–3 أيام من الطلب، يعني ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من ما شركة الشحن تستلمه. وبنكلمك نأكد الطلب خلال 24 ساعة.`,
-    aEn: `${FAST_AREA_EN}: under ${FAST_DELIVERY_HOURS} hours from when we confirm the order, because we have a distribution office in Cairo. Everywhere else in Egypt: 2–3 days from ordering, which is ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} hours after the courier picks it up. We call to confirm every order within 24 hours.`,
+    aAr: `${FAST_AREA_AR}: في نفس اليوم، خلال ساعات من تأكيد الطلب، لأن لينا مركز توزيع في القاهرة. باقي المحافظات: خلال يوم أو اتنين. وبنكلمك نأكد الطلب خلال 24 ساعة.`,
+    aEn: `${FAST_AREA_EN}: the same day, within hours of confirming the order, because we have a distribution centre in Cairo. Everywhere else in Egypt: within 1–2 days. We call to confirm every order within 24 hours.`,
+  },
+  {
+    category: "shipping",
+    qAr: "فيه توصيل في نفس اليوم؟",
+    qEn: "Do you deliver the same day?",
+    aAr: `آه، في ${FAST_AREA_AR}. M.M Bags ليها مركز توزيع في القاهرة، فبنوصّل طلبات ${FAST_AREA_AR} في نفس اليوم، خلال ساعات من ما نأكد الطلب معاك. باقي المحافظات بتوصل خلال يوم أو اتنين.`,
+    aEn: `Yes, in ${FAST_AREA_EN}. M.M Bags has a distribution centre in Cairo, so orders to ${FAST_AREA_EN} arrive the same day, within hours of confirming the order with you. The rest of Egypt gets its order within 1–2 days.`,
   },
   {
     category: "shipping",
     qAr: "بتوصلوا لكل المحافظات؟",
     qEn: "Do you ship to every governorate?",
-    aAr: `آه، بنوصل لكل 27 محافظة في مصر. ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، وباقي المحافظات خلال 2–3 أيام من الطلب.`,
-    aEn: `Yes — we deliver to all 27 governorates: ${FAST_AREA_EN} in under ${FAST_DELIVERY_HOURS} hours from confirmation, and the rest of Egypt in 2–3 days from ordering.`,
+    aAr: `آه، بنوصل لكل 27 محافظة في مصر. ${FAST_AREA_AR} في نفس اليوم من تأكيد الطلب، وباقي المحافظات خلال يوم أو اتنين.`,
+    aEn: `Yes — we deliver to all 27 governorates: ${FAST_AREA_EN} the same day as confirmation, and the rest of Egypt in 1–2 days.`,
   },
   {
     category: "shipping",
     qAr: "الشحن بكام؟",
     qEn: "How much is shipping?",
-    aAr: `سعر الشحن حسب منطقتك، وبيظهرلك في صفحة الدفع أول ما تختار المحافظة، وكل الأسعار موجودة في صفحة سياسة الشحن. والشحن مجاني للطلبات من ${FREE_SHIPPING_FROM} ج.م.`,
-    aEn: `Shipping is priced by area: you see it at checkout as soon as you pick your governorate, and every price is on the shipping policy page. Orders from LE ${FREE_SHIPPING_FROM} ship free.`,
+    aAr: `أسعار الشحن مبتعديش ${TYPICAL_SHIPPING_MAX} ج لأغلب المحافظات، ومفيش رسوم تحصيل. سعر الشحن بنتفق عليه معاك لما نكلمك نأكد الطلب، علشان كده مش بيتحسب في صفحة الدفع. والشحن مجاني للطلبات من ${FREE_SHIPPING_FROM} ج.م.`,
+    aEn: `Shipping stays at or under LE ${TYPICAL_SHIPPING_MAX} for most governorates, with no cash-collection fee. We agree the shipping price with you when we call to confirm the order, so it isn't added at checkout. Orders from LE ${FREE_SHIPPING_FROM} ship free.`,
   },
   {
     category: "shipping",
     qAr: "M.M Bags مقرها فين؟",
     qEn: "Where is M.M Bags based?",
-    aAr: "M.M Bags متجر مصري من سوهاج من سنة 1998، ليه فرعين في مدينة طما (شارع الشهداء وشارع العزراء) مفتوحين يوميًا من 11 الصبح لـ 10 بالليل، وبيشحن أونلاين لكل محافظات مصر. ولينا مكتب توزيع في القاهرة بيسرّع الشحن، وده للتوصيل بس مش فرع للبيع.",
-    aEn: "M.M Bags is an Egyptian store from Sohag, founded in 1998, with two branches in Tama (Shohada Street and Al-Ozraa Street) open daily 11 AM – 10 PM, and it ships online to every governorate in Egypt. A distribution office in Cairo speeds up delivery; it handles shipping only and isn't a shop.",
+    aAr: "M.M Bags متجر مصري من سوهاج من سنة 1998، ليه فرعين في مدينة طما (شارع الشهداء وشارع العزراء) مفتوحين يوميًا من 11 الصبح لـ 10 بالليل، وبيشحن أونلاين لكل محافظات مصر. ولينا مركز توزيع في القاهرة بيوصّل القاهرة والجيزة في نفس اليوم، وده للتوصيل بس مش فرع للبيع.",
+    aEn: "M.M Bags is an Egyptian store from Sohag, founded in 1998, with two branches in Tama (Shohada Street and Al-Ozraa Street) open daily 11 AM – 10 PM, and it ships online to every governorate in Egypt. A distribution centre in Cairo delivers to Cairo and Giza the same day; it handles shipping only and isn't a shop.",
   },
 
   // ─── Payment ────────────────────────────────────────────────────────
@@ -96,15 +97,15 @@ export const FAQ_ITEMS: ReadonlyArray<FAQItem> = [
     category: "payment",
     qAr: "الدفع عند الاستلام بكام رسوم إضافية؟",
     qEn: "Are there extra fees for cash on delivery?",
-    aAr: "شركة الشحن بتاخد رسوم تحصيل على الدفع عند الاستلام: LE 30 لحد LE 1,000، و LE 5 لكل LE 1,000 بعدها (مثلًا طلب بـ LE 1,500 رسومه LE 35). الرسوم دي للشركة مش لينا، وتقدر توفّرها لو دفعت بـ InstaPay.",
-    aEn: "The courier charges a collection fee on cash on delivery: LE 30 up to LE 1,000, plus LE 5 for every LE 1,000 above that (an LE 1,500 order pays LE 35). It goes to the courier, not to us, and you save it by paying with InstaPay.",
+    aAr: "مفيش أي رسوم تحصيل على الدفع عند الاستلام. بتدفع للمندوب تمن الطلب والشحن اللي اتفقنا عليه بس.",
+    aEn: "There's no collection fee on cash on delivery. You pay the courier for the order and the shipping we agreed, nothing more.",
   },
   {
     category: "payment",
     qAr: "إزاي أدفع بـ InstaPay؟",
     qEn: "How do I pay with InstaPay?",
-    aAr: "اختار InstaPay في صفحة الدفع وأكّد الطلب، هيظهرلك حساب InstaPay والمبلغ، حوّل وابعت صورة الإيصال على واتساب. الطلب بيتحجز لك ساعتين عمل لحد ما التحويل يوصل.",
-    aEn: "Choose InstaPay at checkout and confirm the order; you'll see the InstaPay account and amount. Transfer, then send the receipt on WhatsApp. The order is held for two business hours while the transfer arrives.",
+    aAr: "اختار InstaPay في صفحة الدفع وأكّد الطلب، هيظهرلك حساب InstaPay والمبلغ، حوّل وابعت صورة الإيصال على واتساب. الطلب بيتحجز لك ساعتين عمل لحد ما التحويل يوصل. وسعر الشحن بنتفق عليه معاك لما نكلمك.",
+    aEn: "Choose InstaPay at checkout and confirm the order; you'll see the InstaPay account and amount. Transfer, then send the receipt on WhatsApp. The order is held for two business hours while the transfer arrives. We agree the shipping price with you when we call.",
   },
 
   // ─── Returns & Warranty ─────────────────────────────────────────────

@@ -123,10 +123,12 @@ export async function run(browser, base) {
       await sleep(5000);
       const after = (await db.from("orders").select("manual_discount, manual_discount_note, manual_discount_at, cod_fee, total").eq("id", orderId).single()).data;
       const off = Math.round(before.subtotal * 0.1);
-      const base10 = before.subtotal - off + before.shipping_fee;
-      const want = base10 + codFee(base10);
+      const base10 = before.subtotal - off + Number(before.shipping_fee ?? 0);
+      // Orders since 2026-12-28 carry no COD fee, so none is added back.
+      const hadFee = Number(before.cod_fee) > 0;
+      const want = hadFee ? base10 + codFee(base10) : base10;
       r.check("manual 10% saved with its reason", Number(after.manual_discount) === off && after.manual_discount_note === "QA: كتب الكود غلط" && !!after.manual_discount_at, JSON.stringify(after));
-      r.check("total and COD fee recalculated", Number(after.total) === want && Number(after.cod_fee) === codFee(base10), `total ${after.total} want ${want}`);
+      r.check("total and COD fee recalculated", Number(after.total) === want && Number(after.cod_fee) === (hadFee ? codFee(base10) : 0), `total ${after.total} want ${want}`);
 
       await page.reload({ waitUntil: "networkidle2" });
       const pageText = await page.evaluate(() => document.body.innerText);

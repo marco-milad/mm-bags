@@ -3,14 +3,7 @@ import { getAdminLocale } from "@/lib/admin/locale";
 import { addShippingZone, updateShippingZone } from "@/lib/admin/shipping-actions";
 import { EG_GOVERNORATES } from "@/lib/checkout/governorates";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/checkout/schema";
-import {
-  COD_FEE_BAND,
-  COD_FEE_BASE,
-  COD_FEE_STEP,
-  COURIER_NAME,
-  DELIVERY_HOURS_MAX,
-  DELIVERY_HOURS_MIN,
-} from "@/lib/shipping/shared";
+import { FAST_AREA_AR, FAST_AREA_EN } from "@/lib/shipping/shared";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { cn, formatPriceEGP } from "@/lib/utils";
 
@@ -45,8 +38,8 @@ export default async function ShippingZonesPage() {
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-[var(--color-text-secondary)]">
           {isAr
-            ? `شركة الشحن: ${COURIER_NAME}. السعر اللي هنا هو اللي العميل بيدفعه في صفحة الدفع حسب منطقته، والتعديل بيتطبق على الطلب الجاي على طول. الشحن مجاني للطلبات من ${FREE_SHIPPING_THRESHOLD.toLocaleString("en-US")} ج.م. التوصيل خلال ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} ساعة من التسليم للمندوب. رسوم التحصيل (الدفع عند الاستلام): ${COD_FEE_BASE} ج.م لحد ${COD_FEE_BAND.toLocaleString("en-US")} + ${COD_FEE_STEP} ج.م لكل ${COD_FEE_BAND.toLocaleString("en-US")} زيادة.`
-            : `Courier: ${COURIER_NAME}. The price here is what the shopper pays at checkout for their area; changes apply to the next order. Free shipping from LE ${FREE_SHIPPING_THRESHOLD.toLocaleString("en-US")}. Delivery ${DELIVERY_HOURS_MIN}–${DELIVERY_HOURS_MAX} h after courier pickup. COD collection fee: LE ${COD_FEE_BASE} up to ${COD_FEE_BAND.toLocaleString("en-US")} + LE ${COD_FEE_STEP} per extra ${COD_FEE_BAND.toLocaleString("en-US")}.`}
+            ? `الجدول ده مرجع ليك إنت بس: من 28 ديسمبر 2026 الأسعار دي مش بتظهر للعميل ومش بتتضاف على الطلب. بتتفق على سعر الشحن مع العميل في مكالمة التأكيد وتكتبه في صفحة الطلب (خانة «سعر الشحن»). العميل بيختار منطقته بس كجزء من العنوان. الشحن مجاني للطلبات من ${FREE_SHIPPING_THRESHOLD.toLocaleString("en-US")} ج.م، ومفيش رسوم تحصيل. التوصيل: ${FAST_AREA_AR} في نفس اليوم، وباقي المحافظات خلال يوم أو اتنين.`
+            : `This table is your own reference: since 28 December 2026 these prices aren't shown to shoppers or added to orders. You agree the shipping with the customer on the confirmation call and enter it on the order page ("Shipping price"). Shoppers only pick their area as part of the address. Free shipping from LE ${FREE_SHIPPING_THRESHOLD.toLocaleString("en-US")}, no collection fee. Delivery: same day in ${FAST_AREA_EN}, 1–2 days elsewhere.`}
         </p>
       </header>
 

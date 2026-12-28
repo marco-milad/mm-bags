@@ -180,8 +180,10 @@ export async function placeOrder(
   }
 
   // ─── Shipping area (0032) ─────────────────────────────────────────────
-  // The fee comes from the zone row, never from the browser. The zone must
-  // still be active and belong to the governorate on the address.
+  // The area is part of the address. Its price is no longer charged here:
+  // since 2026-12-28 the owner agrees the shipping with the shopper on the
+  // confirmation call and sets it on the order (shipping_fee NULL until
+  // then). The zone must still be active and belong to the governorate.
   const zone = await getActiveShippingZone(checkout.shippingZoneId);
   if (!zone || zone.governorate_code !== checkout.governorate) {
     return {
@@ -193,12 +195,7 @@ export async function placeOrder(
   }
 
   // Totals are computed from the authoritative DB prices, not the client's.
-  const totals = calcTotals(
-    validation.lines,
-    checkout.paymentMethod,
-    coupon?.percentOff ?? 0,
-    zone.fee,
-  );
+  const totals = calcTotals(validation.lines, coupon?.percentOff ?? 0);
   // Fast lookup of the authoritative unit price per variant for order_items.
   const authoritativePrice = new Map(
     validation.lines.map((l) => [l.variantId, l.unitPrice]),

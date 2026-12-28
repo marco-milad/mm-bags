@@ -1,6 +1,6 @@
 import type { CollectionSeo } from "@/lib/seo/collection-seo";
 import { FREE_SHIPPING_FROM } from "@/lib/checkout/schema";
-import { FAST_AREA_AR, FAST_DELIVERY_HOURS } from "@/lib/shipping/shared";
+import { FAST_AREA_AR } from "@/lib/shipping/shared";
 import { faqSchema } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { RelatedLinks } from "@/components/policy/PolicyComponents";
@@ -16,7 +16,7 @@ import { RelatedLinks } from "@/components/policy/PolicyComponents";
 const SHARED_FAQ_AR: readonly { q: string; a: string }[] = [
   {
     q: "التوصيل بياخد قد إيه والدفع إزاي؟",
-    a: `توصيل ${FAST_AREA_AR} في أقل من ${FAST_DELIVERY_HOURS} ساعة من تأكيد الطلب، وباقي المحافظات خلال 2–3 أيام. الدفع عند الاستلام أو InstaPay، والشحن مجاني لأي طلب من ${FREE_SHIPPING_FROM} ج.م.`,
+    a: `عندنا مركز توزيع في القاهرة، فبنوصّل ${FAST_AREA_AR} في نفس اليوم من تأكيد الطلب، وباقي المحافظات خلال يوم أو اتنين. أسعار الشحن بسيطة ومن غير رسوم تحصيل، والشحن مجاني لأي طلب من ${FREE_SHIPPING_FROM} ج.م. الدفع عند الاستلام أو InstaPay.`,
   },
   {
     q: "لو الشنطة فيها مشكلة أعمل إيه؟",

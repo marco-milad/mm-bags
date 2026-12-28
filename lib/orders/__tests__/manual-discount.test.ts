@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { calcTotals } from "@/lib/checkout/schema";
+import { calcTotals, FREE_SHIPPING_THRESHOLD } from "@/lib/checkout/schema";
+import { couponDiscount } from "@/lib/coupons/code";
+import { codFeeFor } from "@/lib/shipping/shared";
 import {
   canSetManualDiscount,
   manualDiscountAmount,
@@ -8,9 +10,22 @@ import {
   type ManualDiscountOrder,
 } from "@/lib/orders/manual-discount";
 
-/** An order as checkout would have saved it, without a code. */
+/**
+ * Checkout's money before 2026-12-28: area shipping and, on COD, the
+ * courier's collection fee in the total. Orders placed then are still open
+ * in admin, so the manual discount must keep handling them.
+ */
+function legacyTotals(subtotal: number, payment: "cod" | "instapay", percentOff = 0, zoneFee = 0) {
+  const discount = couponDiscount(subtotal, percentOff);
+  const shippingFee = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : zoneFee;
+  const beforeCod = subtotal - discount + shippingFee;
+  const codFee = payment === "cod" ? codFeeFor(beforeCod) : 0;
+  return { subtotal, discount, shippingFee, codFee, total: beforeCod + codFee };
+}
+
+/** An order as the old checkout would have saved it, without a code. */
 function placed(subtotal: number, payment: "cod" | "instapay", zoneFee = 0): ManualDiscountOrder {
-  const t = calcTotals([{ qty: 1, unitPrice: subtotal }], payment, 0, zoneFee);
+  const t = legacyTotals(subtotal, payment, 0, zoneFee);
   return {
     status: "pending",
     payment_method: payment,
@@ -64,7 +79,7 @@ describe("canSetManualDiscount", () => {
 describe("totalsWithManualDiscount", () => {
   it("a manual 10% on a COD order lands on the total the 10% code would have given", () => {
     const o = placed(5275, "cod");
-    const withCode = calcTotals([{ qty: 1, unitPrice: 5275 }], "cod", 10, 0);
+    const withCode = legacyTotals(5275, "cod", 10, 0);
     const t = totalsWithManualDiscount(o, manualDiscountAmount("percent", 10, o.subtotal)!);
     expect(t.total).toBe(withCode.total);
     expect(t.codFee).toBe(withCode.codFee);
@@ -108,6 +123,14 @@ describe("totalsWithManualDiscount", () => {
   it("an unpaid order owes nothing back", () => {
     const t = totalsWithManualDiscount(placed(5275, "instapay"), 500);
     expect(t.refund).toBe(0);
+  });
+
+  it("a new order (no COD fee since 2026-12-28) just loses the discount", () => {
+    const t0 = calcTotals([{ qty: 1, unitPrice: 2000 }]);
+    const o: ManualDiscountOrder = { ...placed(2000, "cod"), cod_fee: t0.codFee, total: t0.total };
+    const t = totalsWithManualDiscount(o, 200);
+    expect(t.codFee).toBe(0);
+    expect(t.total).toBe(1800);
   });
 
   it("leaves a COD order from before the fee existed without one", () => {

@@ -2,7 +2,6 @@ import { z } from "zod";
 import { GOVERNORATE_CODES } from "./governorates";
 import { effectiveWebPrice } from "@/lib/catalog-shared";
 import { COUPON_INPUT_MAX, couponDiscount } from "@/lib/coupons/code";
-import { codFeeFor } from "@/lib/shipping/shared";
 
 /** Orders with products worth this much or more ship free (owner: 4,000 on
  *  2026-11-11, 5,000 since 2026-12-14). Every page's copy reads it from here. */
@@ -93,28 +92,27 @@ export const placeOrderInputSchema = z.object({
 
 export type PlaceOrderInput = z.infer<typeof placeOrderInputSchema>;
 
+/**
+ * The order's money at checkout. Since 2026-12-28 (owner) the shipping price
+ * is agreed with the shopper on the confirmation call and set on the order
+ * in admin, so the total here is the products only: shippingFee is null
+ * ("to be agreed") unless the order ships free (0). No COD collection fee
+ * either, whatever the payment method.
+ */
 export function calcTotals(
   items: { qty: number; unitPrice: number }[],
-  paymentMethod: CheckoutPaymentMethod,
   /** Coupon percentage (0 = none). Applies to the products only. */
   percentOff = 0,
-  /** Courier price for the chosen area; null while no area is chosen yet. */
-  zoneFee: number | null = null,
 ) {
   const subtotal = items.reduce((sum, i) => sum + i.qty * i.unitPrice, 0);
   const discount = couponDiscount(subtotal, percentOff);
   // Free shipping is judged on the products before the coupon, so using a
   // code never costs the shopper their free delivery.
   const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
-  const shippingFee = freeShipping ? 0 : (zoneFee ?? 0);
-  /** True until an area is picked (and shipping isn't free anyway). */
-  const shippingPending = !freeShipping && zoneFee == null;
-  const beforeCod = subtotal - discount + shippingFee;
-  // Only COD carries the courier's collection fee (passed on as-is);
-  // InstaPay is a direct transfer with nothing to collect.
-  const codFee = paymentMethod === "cod" ? codFeeFor(beforeCod) : 0;
-  const total = beforeCod + codFee;
-  return { subtotal, discount, shippingFee, shippingPending, freeShipping, codFee, total };
+  const shippingFee: number | null = freeShipping ? 0 : null;
+  const codFee = 0;
+  const total = subtotal - discount;
+  return { subtotal, discount, shippingFee, freeShipping, codFee, total };
 }
 
 // ============================================================

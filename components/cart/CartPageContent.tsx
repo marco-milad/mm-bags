@@ -17,6 +17,7 @@ import { CartItem } from "./CartItem";
 import { CartSkeleton } from "./CartSkeleton";
 
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/checkout/schema";
+import { shippingFeeNote, shippingToConfirmLabel } from "@/lib/shipping/shared";
 
 /**
  * Full-page cart view. Mirrors what CartDrawer renders but as a
@@ -73,7 +74,7 @@ export function CartPageContent({ locale }: { locale: Locale }) {
     );
   }
 
-  // The shipping price depends on the area, picked at checkout.
+  // The shipping price is agreed on the confirmation call (since 2026-12-28).
   const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
@@ -106,9 +107,7 @@ export function CartPageContent({ locale }: { locale: Locale }) {
                 ? isRTL
                   ? "مجاني"
                   : "Free"
-                : isRTL
-                  ? "حسب منطقتك (في صفحة الدفع)"
-                  : "By area, at checkout"
+                : shippingToConfirmLabel(isRTL)
             }
           />
           {remaining > 0 && (
@@ -125,6 +124,9 @@ export function CartPageContent({ locale }: { locale: Locale }) {
               strong
             />
           </div>
+          {!freeShipping && (
+            <p className="text-[11px] leading-5 text-[var(--color-text-secondary)]">{shippingFeeNote(isRTL)}</p>
+          )}
         </dl>
 
         {/* A sold-out line would only fail at the server, so block checkout
