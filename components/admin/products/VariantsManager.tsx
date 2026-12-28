@@ -16,6 +16,7 @@ import {
 import type { AdminLocale } from "@/lib/admin/locale";
 import type { ProductVariant } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { colorOrder } from "@/lib/catalog-shared";
 import { isFormDirty, useVariantSave } from "./variant-save";
 
 /**
@@ -68,10 +69,13 @@ function useBulkSaveRow(
 export function VariantsManager({
   productId,
   variants,
+  images = [],
   locale,
 }: {
   productId: string;
   variants: ProductVariant[];
+  /** The product's photos, in their saved order (for the colour ↔ photo map). */
+  images?: string[];
   locale: AdminLocale;
 }) {
   const isAr = locale === "ar";
@@ -87,6 +91,8 @@ export function VariantsManager({
             : `${variants.length} variant${variants.length === 1 ? "" : "s"}`}
         </p>
       </header>
+
+      <ColorPhotoMap variants={variants} images={images} isAr={isAr} />
 
       <div className="overflow-x-auto rounded-lg border border-[var(--color-border)]">
         <table className="w-full text-sm">
@@ -119,6 +125,71 @@ export function VariantsManager({
         </table>
       </div>
     </section>
+  );
+}
+
+/**
+ * Which photo each colour opens on the product page (colour n ↔ photo n,
+ * lib/catalog-shared.ts), so a mismatch is visible here instead of only
+ * to a shopper who taps «أسود» and gets a navy suitcase.
+ */
+function ColorPhotoMap({
+  variants,
+  images,
+  isAr,
+}: {
+  variants: ProductVariant[];
+  images: string[];
+  isAr: boolean;
+}) {
+  const hexes = colorOrder(variants);
+  if (hexes.length < 2) return null;
+  const nameOf = (hex: string) => {
+    const v = variants.find((x) => x.color_hex === hex);
+    return (isAr ? v?.color_ar || v?.color_en : v?.color_en || v?.color_ar) || hex;
+  };
+  return (
+    <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+      <p className="text-xs font-semibold text-[var(--color-text)]">
+        {isAr ? "صورة كل لون في صفحة المنتج" : "The photo each colour opens"}
+      </p>
+      <p className="mt-0.5 text-[11px] text-[var(--color-text-secondary)]">
+        {isAr
+          ? "أول لون بيفتح أول صورة، والتاني التانية، وهكذا. لو لون بيفتح صورة لون تاني، رتّب الصور فوق بنفس ترتيب الألوان."
+          : "Colour 1 opens photo 1, colour 2 photo 2, and so on. If a colour opens another colour's photo, reorder the photos above to follow the colours."}
+      </p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {hexes.map((hex, i) => (
+          <li
+            key={hex}
+            className="flex items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] p-1.5 pe-2.5"
+          >
+            {images[i] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={images[i]}
+                alt=""
+                loading="lazy"
+                className="h-12 w-12 rounded object-contain"
+              />
+            ) : (
+              <span className="flex h-12 w-12 items-center justify-center rounded bg-[var(--color-surface-2)] text-center text-[9px] leading-tight text-[var(--color-text-secondary)]">
+                {isAr ? "مفيش صورة" : "No photo"}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5 text-[12px] text-[var(--color-text)]">
+              <span
+                aria-hidden
+                className="h-3.5 w-3.5 rounded-full border border-[var(--color-border)]"
+                style={{ backgroundColor: hex }}
+              />
+              <span className="font-mono text-[10px] text-[var(--color-text-secondary)]">{i + 1}</span>
+              {nameOf(hex)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

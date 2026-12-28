@@ -7,7 +7,12 @@ import { ArrowLeft, ArrowRight, ShoppingBag, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useBuyNowStore } from "@/store/buy-now";
 import type { Locale } from "@/lib/i18n-config";
-import type { CatalogCardProduct, CatalogCardVariant } from "@/lib/catalog-shared";
+import {
+  colorImageIndex,
+  variantImage,
+  type CatalogCardProduct,
+  type CatalogCardVariant,
+} from "@/lib/catalog-shared";
 import { cn, formatPriceEGP } from "@/lib/utils";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { useCartStore } from "@/store/cart";
@@ -85,7 +90,10 @@ export function QuickViewModal({
   );
   // Set when picking a colour moved the shopper off a sold-out option.
   const [switchNote, setSwitchNote] = useState<string | null>(null);
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  // Open on the photo of the colour that starts selected (colour n ↔ photo n).
+  const [activeImageIdx, setActiveImageIdx] = useState(() =>
+    Math.max(0, colorImageIndex(variants, product.images?.length ?? 0, initial?.color_hex)),
+  );
 
   const addItem = useCartStore((s) => s.addItem);
   const openDrawer = useCartStore((s) => s.openDrawer);
@@ -151,7 +159,7 @@ export function QuickViewModal({
       productSlug: product.slug,
       name_ar: product.name_ar,
       name_en: product.name_en,
-      image: product.images?.[0] ?? null,
+      image: variantImage(product.images, variants, variant),
       color_hex: variant.color_hex,
       color_ar: variant.color_ar,
       color_en: variant.color_en,
@@ -329,6 +337,9 @@ export function QuickViewModal({
                               ? prev
                               : optionSwitchNote(variants, c.hex, selectedOption, next, isRTL),
                           );
+                          // Show this colour's photo (colour n ↔ photo n), as the PDP does.
+                          const photo = colorImageIndex(variants, product.images?.length ?? 0, c.hex);
+                          if (photo >= 0) setActiveImageIdx(photo);
                         }}
                         aria-label={colorLabel(c)}
                         aria-pressed={isActive ? "true" : "false"}

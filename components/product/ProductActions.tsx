@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, MessageCircle, ShoppingBag, Zap } from "lucide-react";
 import { useBuyNowStore } from "@/store/buy-now";
 import type { Locale } from "@/lib/i18n-config";
-import type { ProductWithVariants } from "@/lib/catalog-shared";
+import { variantImage, type ProductWithVariants } from "@/lib/catalog-shared";
 import type { ProductVariant } from "@/lib/supabase/types";
 import { cn, formatPriceEGP } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
@@ -27,7 +27,7 @@ import { Ruler } from "lucide-react";
 
 type Color = { hex: string; ar: string; en: string };
 
-function pickInitialVariant(
+export function pickInitialVariant(
   variants: ProductVariant[],
   requestedId: string | null,
 ): ProductVariant | null {
@@ -157,7 +157,7 @@ export function ProductActions({
     productSlug: product.slug,
     name_ar: product.name_ar,
     name_en: product.name_en,
-    image: product.images?.[0] ?? null,
+    image: variantImage(product.images, variants, variant),
     color_hex: variant.color_hex,
     color_ar: variant.color_ar,
     color_en: variant.color_en,

@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import type { Locale } from "@/lib/i18n-config";
-import type { ProductWithVariants } from "@/lib/catalog-shared";
+import { colorImageIndex, type ProductWithVariants } from "@/lib/catalog-shared";
 import type { LuggageFacts } from "@/lib/product/luggage";
 import { ProductGallery } from "./ProductGallery";
-import { ProductActions } from "./ProductActions";
+import { ProductActions, pickInitialVariant } from "./ProductActions";
 import { ProductAccordion } from "./ProductAccordion";
 
 /**
@@ -78,32 +78,19 @@ export function ProductDetailLayout({
   const useCompactLayout =
     collectionSlug !== null && COMPACT_COLLECTION_SLUGS.has(collectionSlug);
 
-  const [hoveredColor, setHoveredColor] = useState<string | null>(null);
+  // The gallery starts on the photo of the colour the buy box opens on
+  // (a ?variant= link from search or JSON-LD, or the first colour in
+  // stock), not always the cover.
+  const [hoveredColor, setHoveredColor] = useState<string | null>(
+    () => pickInitialVariant(product.product_variants, initialVariantId)?.color_hex ?? null,
+  );
 
-  // Distinct color hexes in the order they first appear on the variant
-  // list. Memoised because variants don't change for the lifetime of
-  // this PDP render.
-  const colorOrder = useMemo(() => {
-    const seen = new Set<string>();
-    const list: string[] = [];
-    for (const v of product.product_variants) {
-      if (v.color_hex && !seen.has(v.color_hex)) {
-        seen.add(v.color_hex);
-        list.push(v.color_hex);
-      }
-    }
-    return list;
-  }, [product.product_variants]);
-
+  // colour n ↔ photo n (lib/catalog-shared.ts). A colour without its own
+  // photo keeps the current one rather than jumping to a wrong colour.
   const previewImageIndex = useMemo(() => {
-    if (!hoveredColor) return null;
-    const idx = colorOrder.indexOf(hoveredColor);
-    if (idx < 0) return null;
-    // Guard against admins with fewer images than colors — pinning to
-    // the current selection beats jumping to a wrong-color image.
-    if (idx >= product.images.length) return null;
-    return idx;
-  }, [hoveredColor, colorOrder, product.images.length]);
+    const idx = colorImageIndex(product.product_variants, product.images.length, hoveredColor);
+    return idx >= 0 ? idx : null;
+  }, [hoveredColor, product.product_variants, product.images.length]);
 
   return (
     // `[&>*]:min-w-0` overrides the CSS Grid default of `min-width:

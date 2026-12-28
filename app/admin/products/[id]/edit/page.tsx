@@ -73,6 +73,7 @@ export default async function EditProductPage({
           <VariantsManager
             productId={product.id}
             variants={product.variants}
+            images={product.images ?? []}
             locale={locale}
           />
         </div>

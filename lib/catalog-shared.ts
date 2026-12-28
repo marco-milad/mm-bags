@@ -33,6 +33,51 @@ export function inVariantOrder<
 }
 
 /**
+ * Distinct colours in the order they first appear in variant order. The
+ * n-th colour owns the n-th product photo: the product page shows it when
+ * the colour is picked, and the cart shows it for that line. So photos are
+ * uploaded in colour order, and the admin variants table shows which photo
+ * each colour opens.
+ */
+export function colorOrder(variants: readonly { color_hex?: string | null }[]): string[] {
+  const seen = new Set<string>();
+  const list: string[] = [];
+  for (const v of variants) {
+    if (v.color_hex && !seen.has(v.color_hex)) {
+      seen.add(v.color_hex);
+      list.push(v.color_hex);
+    }
+  }
+  return list;
+}
+
+/**
+ * Index of the photo that belongs to colour `hex`, or -1 when it has none
+ * (more colours than photos, or an unknown colour). -1 means "keep the
+ * current photo" rather than showing another colour's.
+ */
+export function colorImageIndex(
+  variants: readonly { color_hex?: string | null }[],
+  imageCount: number,
+  hex: string | null | undefined,
+): number {
+  if (!hex) return -1;
+  const idx = colorOrder(variants).indexOf(hex);
+  return idx >= 0 && idx < imageCount ? idx : -1;
+}
+
+/** The photo for one variant (its colour's photo), else the cover photo. */
+export function variantImage(
+  images: readonly string[] | null | undefined,
+  variants: readonly { color_hex?: string | null }[],
+  variant: { color_hex?: string | null } | null | undefined,
+): string | null {
+  const list = images ?? [];
+  const idx = colorImageIndex(variants, list.length, variant?.color_hex);
+  return list[idx >= 0 ? idx : 0] ?? null;
+}
+
+/**
  * The subset of product data a catalog card actually renders. This is
  * what the paginated catalog query selects (instead of `*`), and it is
  * the prop type of ProductCard / QuickView so TypeScript enforces the
