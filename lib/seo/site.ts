@@ -56,9 +56,18 @@ export const SITE_DESCRIPTION_AR =
 export const SITE_DESCRIPTION_EN =
   `M.M Bags is an Egyptian travel-bag and backpack store from Sohag, founded in 1998, with a distribution centre in Cairo. Delivery to all 27 governorates: ${FAST_AREA_EN} the same day as confirmation, the rest in 1–2 days, at low shipping rates with no cash-collection fee. Cash on delivery or InstaPay, 14-day returns and a one-year warranty.`;
 
-/** Brand social profiles (used by Organization sameAs). */
-export const SOCIAL_LINKS = [
-  "https://facebook.com/mmbags.eg",
-  "https://instagram.com/mmbags.eg",
-  "https://tiktok.com/@mmbags.eg",
-] as const;
+export type SocialNetwork = "instagram" | "facebook" | "tiktok";
+
+/**
+ * The brand's own social accounts. EMPTY on purpose (owner, 2026-12-28): the
+ * store has no accounts yet, and the old @mmbags.eg links sent shoppers (and
+ * told Google and ChatGPT, via sameAs) to an Instagram account that is not
+ * ours. Add each real account here once it exists, e.g.
+ *   { network: "instagram", url: "https://instagram.com/<handle>", handle: "@<handle>" }
+ * The footer, the desktop side bar, the contact page, Organization sameAs and
+ * llms.txt all read this list and show nothing while it is empty.
+ */
+export const SOCIAL_PROFILES: ReadonlyArray<{ network: SocialNetwork; url: string; handle: string }> = [];
+
+/** Organization sameAs: the profile URLs. */
+export const SOCIAL_LINKS: readonly string[] = SOCIAL_PROFILES.map((p) => p.url);

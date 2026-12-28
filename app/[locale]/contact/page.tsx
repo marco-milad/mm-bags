@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MessageCircle, Share2 } from "lucide-react";
+import { Clock, Mail, MessageCircle, Phone, Share2 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n-config";
 import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { localeAlternates } from "@/lib/seo/site";
+import { localeAlternates, SOCIAL_PROFILES } from "@/lib/seo/site";
 
 // Static with hourly ISR. These pages fetch nothing of their own; the only
 // per-request data in the tree is the [locale] layout's navigation, which is
@@ -75,16 +75,25 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
           value="miladmarco68@gmail.com"
           href="mailto:miladmarco68@gmail.com"
         />
-        <MethodCard
-          Icon={Share2}
-          title={isRTL ? "السوشيال ميديا" : "Social"}
-          value="Instagram · Facebook · TikTok"
-          social={[
-            { href: "https://instagram.com/mmbags.eg", label: "Instagram" },
-            { href: "https://facebook.com/mmbags.eg", label: "Facebook" },
-            { href: "https://tiktok.com/@mmbags.eg", label: "TikTok" },
-          ]}
-        />
+        {SOCIAL_PROFILES.length > 0 ? (
+          <MethodCard
+            Icon={Share2}
+            title={isRTL ? "السوشيال ميديا" : "Social"}
+            value={SOCIAL_PROFILES.map((p) => p.handle).join(" · ")}
+            social={SOCIAL_PROFILES.map((p) => ({
+              href: p.url,
+              label: p.network === "tiktok" ? "TikTok" : p.network === "facebook" ? "Facebook" : "Instagram",
+            }))}
+          />
+        ) : (
+          // No social accounts yet (lib/seo/site.ts): a phone call instead.
+          <MethodCard
+            Icon={Phone}
+            title={isRTL ? "اتصل بينا" : "Call us"}
+            value={`+${waNumber}`}
+            href={`tel:+${waNumber}`}
+          />
+        )}
       </section>
 
       {/* Form + business hours */}

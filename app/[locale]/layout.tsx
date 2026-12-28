@@ -117,10 +117,9 @@ export const metadata: Metadata = {
     type: "website",
     images: ["/api/og"],
   },
+  // No site/creator handle: the store has no X account (owner, 2026-12-28).
   twitter: {
     card: "summary_large_image",
-    site: "@mmbags_eg",
-    creator: "@mmbags_eg",
   },
   // Search Console / Bing Webmaster ownership tags (HTML-tag method — the
   // only one available on the vercel.app host, which has no DNS to edit).

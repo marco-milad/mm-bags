@@ -1,5 +1,5 @@
 import { getTopLevelCategoriesWithCounts } from "@/lib/queries/categories";
-import { SITE_DESCRIPTION_EN, SITE_URL } from "@/lib/seo/site";
+import { SITE_DESCRIPTION_EN, SITE_URL, SOCIAL_PROFILES } from "@/lib/seo/site";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/checkout/schema";
 import { FAST_AREA_EN } from "@/lib/shipping/shared";
 import { GUIDES } from "@/lib/guides";
@@ -47,7 +47,7 @@ export async function GET() {
 - Returns: 14 days from delivery, unused with invoice; the customer pays return shipping (the same as the shipping price for their area) on a change of mind, the store pays for manufacturing defects.
 - Warranty: one year against manufacturing defects (wheels, handles, zippers, shell).
 - Every suitcase has a combination lock, an expansion zipper and double 360° spinner wheels. Shells are PP silicone (polypropylene) or ABS; each product page says which.
-- Contact: WhatsApp ${phone}. Instagram/Facebook/TikTok: @mmbags.eg.
+- Contact: WhatsApp ${phone}.${SOCIAL_PROFILES.length > 0 ? ` Social: ${SOCIAL_PROFILES.map((p) => `${p.network} ${p.handle}`).join(", ")}.` : " No social media accounts yet."}
 - Website languages: Arabic (default) and English.
 
 ## Suitcase sizes (مقاسات شنط السفر)

@@ -78,7 +78,8 @@ export function organizationSchema(): Record<string, unknown> {
     })),
     paymentAccepted: "Cash on delivery, InstaPay",
     currenciesAccepted: "EGP",
-    sameAs: SOCIAL_LINKS,
+    // Omitted while the store has no social accounts (lib/seo/site.ts).
+    ...(SOCIAL_LINKS.length > 0 ? { sameAs: SOCIAL_LINKS } : {}),
   };
 }
 

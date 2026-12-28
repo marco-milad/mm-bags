@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SOCIAL_PROFILES } from "@/lib/seo/site";
 import Link from "next/link";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { WhatsAppLink } from "@/components/analytics/WhatsAppLink";
@@ -56,12 +57,15 @@ export function Footer({
     : "Hi, I'm reaching out from M.M Bags.";
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`;
 
+  // Only the store's real accounts (SOCIAL_PROFILES, empty until they
+  // exist), then WhatsApp.
+  const GLYPH = { instagram: SOCIAL_INSTAGRAM_PATH, facebook: SOCIAL_FACEBOOK_PATH, tiktok: SOCIAL_TIKTOK_PATH };
+  const LABEL = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };
   const socialLinks = [
-    { href: "https://instagram.com/mmbags.eg", label: "Instagram", path: SOCIAL_INSTAGRAM_PATH },
-    { href: "https://facebook.com/mmbags.eg", label: "Facebook", path: SOCIAL_FACEBOOK_PATH },
-    { href: "https://tiktok.com/@mmbags.eg", label: "TikTok", path: SOCIAL_TIKTOK_PATH },
+    ...SOCIAL_PROFILES.map((p) => ({ href: p.url, label: LABEL[p.network], path: GLYPH[p.network] })),
     { href: waHref, label: "WhatsApp", path: SOCIAL_WHATSAPP_PATH },
   ];
+  const hasSocial = SOCIAL_PROFILES.length > 0;
 
   return (
     <footer className="bg-navy-900 text-paper">
@@ -88,7 +92,7 @@ export function Footer({
               channel (its floating FAB stays for cross-page reach). */}
           <div className="mt-6">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-brass-300">
-              {isRTL ? "تابعنا" : "Follow us"}
+              {hasSocial ? (isRTL ? "تابعنا" : "Follow us") : isRTL ? "كلمنا على واتساب" : "Chat with us"}
             </p>
             <ul className="flex gap-2">
               {socialLinks.map(({ href, label, path }) => (
