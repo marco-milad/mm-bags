@@ -33,7 +33,13 @@ export type GuideBlock =
    * Current prices from the catalogue (all luggage, or one collection). A
    * guide using it needs a route that renders per request, or it goes stale.
    */
-  | { kind: "livePrices"; collectionSlug?: string };
+  | { kind: "livePrices"; collectionSlug?: string }
+  /**
+   * Suitcase sizes drawn to scale in cm, with the picked size in 3-D
+   * (components/product/SizeVisual). Numbers from lib/product/size-specs.ts.
+   * Defaults to the shelf sizes 20–30".
+   */
+  | { kind: "sizeVisual"; inches?: readonly number[]; initialInches?: number };
 
 export type GuideSection = {
   /** Anchor id — stable, used for the table of contents. */

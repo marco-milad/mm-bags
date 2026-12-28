@@ -9,6 +9,7 @@ import {
   linearCm,
 } from "@/lib/product/size-specs";
 import { cn } from "@/lib/utils";
+import { SizeVisual } from "@/components/product/SizeVisual";
 
 /**
  * Sizes and weights of a suitcase as plain text under the buy box: shoppers
@@ -18,20 +19,25 @@ import { cn } from "@/lib/utils";
  * Prices are not repeated here (owner, 2026-12-16): the buy box shows the
  * price of whatever size and colour is picked, and every price is still in
  * the Product JSON-LD offers.
+ *
+ * Since 2026-12-28 the sizes are drawn to scale first (SizeVisual); the table
+ * stays below, folded, with every number for comparing and for crawlers.
  */
 export function ProductSizes({
   luggage,
   name,
   locale,
+  initialInches,
 }: {
   luggage: LuggageFacts | null;
   name: string;
   locale: Locale;
+  initialInches?: number | null;
 }) {
   if (!luggage || luggage.sizes.length === 0) return null;
   return (
     <div className="mt-12 max-w-3xl">
-      <SizesTable luggage={luggage} name={name} locale={locale} />
+      <SizesTable luggage={luggage} name={name} locale={locale} initialInches={initialInches} />
     </div>
   );
 }
@@ -86,10 +92,12 @@ function SizesTable({
   luggage,
   name,
   locale,
+  initialInches,
 }: {
   luggage: LuggageFacts;
   name: string;
   locale: Locale;
+  initialInches?: number | null;
 }) {
   const isAr = locale === "ar";
   const intro = sizesIntro(luggage, isAr);
@@ -101,7 +109,15 @@ function SizesTable({
         {isAr ? "المقاسات والوزن" : "Sizes and weight"}
       </h2>
       {intro && <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{intro}</p>}
-      <div className="mt-4 space-y-3">
+      <div className="mt-4">
+        <SizeVisual sizes={luggage.sizes} locale={locale} initialInches={initialInches} />
+      </div>
+      <details className="group mt-4 space-y-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[var(--color-primary)] [&::-webkit-details-marker]:hidden">
+          <span aria-hidden className="transition group-open:rotate-90">{isAr ? "‹" : "›"}</span>
+          {isAr ? "كل المقاسات في جدول" : "All sizes in a table"}
+        </summary>
+        <div className="space-y-3">
         <TableFrame caption={isAr ? `مقاسات ووزن ${name}` : `${name}: sizes and weight`}>
           <thead className="bg-[var(--color-surface)]">
             <tr>
@@ -155,7 +171,8 @@ function SizesTable({
             </Link>
           </p>
         </div>
-      </div>
+        </div>
+      </details>
     </section>
   );
 }

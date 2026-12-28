@@ -94,6 +94,19 @@ export default async function CatalogPage({
 
   const bucketLabel = bucket && (locale === "ar" ? bucket.ar : bucket.en);
 
+  // The size read from the query ("ميلانو 308 26 بوصه"): say how it was read,
+  // and open each product on that size.
+  const ss = page.searchSize;
+  const searchNote = !ss
+    ? undefined
+    : ss.shown === ss.asked
+      ? locale === "ar"
+        ? `بنعرضلك الموديلات اللي ليها مقاس ${ss.asked} بوصة`
+        : `Showing models that come in ${ss.asked}"`
+      : locale === "ar"
+        ? `مفيش مقاس ${ss.asked} بوصة، ودي أقرب مقاس عندنا: ${ss.shown} بوصة`
+        : `We don't carry ${ss.asked}"; here is the nearest size we have: ${ss.shown}"`;
+
   const crumbs = [
     { href: `/${locale}`, label: locale === "ar" ? "الرئيسية" : "Home" },
     {
@@ -150,6 +163,8 @@ export default async function CatalogPage({
       // Lets an empty result render "no results for …" instead of the
       // empty-catalog copy, which read as "this shop sells nothing".
       q={q}
+      searchNote={searchNote}
+      preferSize={ss?.shown}
     />
   );
 }

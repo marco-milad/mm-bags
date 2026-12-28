@@ -29,6 +29,7 @@ export function ProductCard({
   priority = false,
   prefetch,
   select,
+  preferSize,
 }: {
   /** Only the columns a card renders — a full ProductWithVariants
       satisfies this too, so carousels/related lists pass full rows. */
@@ -55,6 +56,10 @@ export function ProductCard({
       attribution (search funnel). Passed only by the search-results grid;
       omitted elsewhere so those cards stay plain links. */
   select?: { searchId?: string; listId: string; position?: number };
+  /** Search results only: the size (inches) the shopper typed. The card
+      links to the PDP with that size preselected (?variant=, the same param
+      as VARIANT_PARAM in lib/seo/jsonld.ts), so its price shows first. */
+  preferSize?: number;
 }) {
   const name = locale === "ar" ? product.name_ar : product.name_en;
   // A set also sold as single suitcases shows its cheapest piece, "from".
@@ -94,7 +99,12 @@ export function ProductCard({
   const primaryImage = product.images?.[0];
   const secondaryImage = product.images?.[1];
 
-  const href = `/${locale}/products/${product.slug}`;
+  const sizeVariant =
+    preferSize === undefined
+      ? undefined
+      : product.product_variants.find((v) => v.size_inches === preferSize && v.stock_qty > 0) ??
+        product.product_variants.find((v) => v.size_inches === preferSize);
+  const href = `/${locale}/products/${product.slug}${sizeVariant ? `?variant=${sizeVariant.id}` : ""}`;
   const cardClass =
     "group relative flex h-full flex-col overflow-hidden rounded-xl bg-[var(--color-surface)] ring-1 ring-[var(--color-border)] transition hover:shadow-lg hover:ring-[var(--color-accent)]";
   const inner = (

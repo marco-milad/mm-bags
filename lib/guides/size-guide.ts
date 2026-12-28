@@ -78,6 +78,8 @@ export const sizeGuide: Guide = {
       id: "chart",
       title: { ar: "جدول مقاسات شنط السفر", en: "The size chart" },
       blocks: [
+        // Every size to scale first: tap a size for its height, width, depth.
+        { kind: "sizeVisual", initialInches: 24 },
         {
           kind: "table",
           caption: { ar: "مقاسات شنط السفر", en: "Suitcase sizes" },

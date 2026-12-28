@@ -20,6 +20,7 @@ export function CatalogCards({
   locale,
   startIndex = 0,
   select,
+  preferSize,
 }: {
   products: CatalogCardProduct[];
   locale: Locale;
@@ -27,6 +28,8 @@ export function CatalogCards({
   /** When set, each card fires a `select_item` event with this attribution
       plus its absolute grid position. Passed by the search-results grid. */
   select?: { searchId?: string; listId: string };
+  /** Search results: open each product on this size (inches). */
+  preferSize?: number;
 }) {
   return (
     <>
@@ -40,6 +43,7 @@ export function CatalogCards({
             select={
               select ? { ...select, position: startIndex + i } : undefined
             }
+            preferSize={preferSize}
           />
         </li>
       ))}

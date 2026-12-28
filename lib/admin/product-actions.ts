@@ -6,6 +6,7 @@ import {
   revalidateProduct,
 } from "@/lib/cache/revalidate-public";
 import { buildSearchBlob } from "@/lib/analytics/text";
+import { refreshSearchBlob } from "@/lib/search/refresh-blob";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -395,6 +396,8 @@ export async function saveProduct(
         return { ok: false, error: "Slug already in use" };
       return { ok: false, error: error.message };
     }
+    // Adds the collection, material, colour and size words (lib/search/refresh-blob.ts).
+    await refreshSearchBlob(id);
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${id}/edit`);
     // base_price/sale_price drive the per-category minPrice and images
@@ -431,6 +434,7 @@ export async function saveProduct(
       return { ok: false, error: "Slug already in use" };
     return { ok: false, error: error?.message ?? "Insert failed" };
   }
+  await refreshSearchBlob(created.id);
   revalidatePath("/admin/products");
   revalidateCatalogSet();
   // redirect() throws NEXT_REDIRECT which a useActionState client
@@ -675,6 +679,8 @@ export async function saveVariant(
       return { ok: false, error: error.message };
     }
   }
+  // Colours and size labels are part of the search text.
+  await refreshSearchBlob(rest.product_id);
   revalidatePath(`/admin/products/${rest.product_id}/edit`);
   revalidatePath("/admin/products");
   // stock_qty and price_override are both public. Only product_id is in
@@ -693,6 +699,7 @@ export async function deleteVariant(formData: FormData): Promise<void> {
   const admin = getSupabaseAdminClient();
   await admin.from("product_variants").delete().eq("id", id);
   if (typeof product_id === "string") {
+    await refreshSearchBlob(product_id);
     revalidatePath(`/admin/products/${product_id}/edit`);
   }
   revalidatePath("/admin/products");

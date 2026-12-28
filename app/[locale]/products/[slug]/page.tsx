@@ -258,7 +258,16 @@ export default async function ProductDetailPage({
         }
       />
 
-      <ProductSizes luggage={luggage} name={name} locale={locale} />
+      <ProductSizes
+        luggage={luggage}
+        name={name}
+        locale={locale}
+        // A search for "ميلانو 308 26 بوصه" links here with the 26" variant
+        // picked; the size drawing opens on the same size.
+        initialInches={
+          (product.product_variants ?? []).find((v) => v.id === initialVariantId)?.size_inches ?? null
+        }
+      />
 
       {/* Reviews */}
       <ReviewsSection

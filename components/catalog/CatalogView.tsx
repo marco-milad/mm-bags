@@ -56,6 +56,8 @@ export function CatalogView({
   pagination,
   select,
   q,
+  searchNote,
+  preferSize,
 }: {
   locale: Locale;
   collections: Collection[];
@@ -81,6 +83,11 @@ export function CatalogView({
   /** The shopper's search query (main catalog only). When set and nothing
       matched, a "no results for …" state replaces the empty-catalog one. */
   q?: string;
+  /** Search results: one line saying how the query was read
+      ("showing size 26" / "no 32, nearest is 30"). */
+  searchNote?: string;
+  /** Search results: the size the shopper typed; cards open on it. */
+  preferSize?: number;
 }) {
   // Every card image comes from Supabase's render endpoint on a
   // different origin than the HTML. Warming that connection from <head>
@@ -185,8 +192,16 @@ export function CatalogView({
         )
       ) : (
         <>
+          {searchNote && (
+            <p
+              role="status"
+              className="mt-4 rounded-lg bg-[var(--color-accent)]/10 px-4 py-2.5 text-sm text-[var(--color-primary)]"
+            >
+              {searchNote}
+            </p>
+          )}
           <ul className={GRID_CLASS}>
-            <CatalogCards products={products} locale={locale} select={select} />
+            <CatalogCards products={products} locale={locale} select={select} preferSize={preferSize} />
           </ul>
           {pagination && (
             <LoadMoreProducts

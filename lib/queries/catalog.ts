@@ -4,6 +4,7 @@ import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
 import { buildSearchOrFilter } from "@/lib/search/expand";
+import { nearestSize, parseSearchQuery, relevanceScore, tokenAndClause } from "@/lib/search/parse";
 import { getSearchSynonyms } from "@/lib/search/synonyms";
 import type { Collection } from "@/lib/supabase/types";
 import type {
@@ -221,6 +222,8 @@ type CatalogIndexRow = {
   created_at: string;
   tags: string[] | null;
   product_variants: { size_inches: number | null }[];
+  /** Selected only for a search, to rank the results. */
+  search_blob?: string | null;
 };
 
 export type CatalogPageOptions = {
@@ -253,25 +256,44 @@ export type CatalogPage = {
    * problem) from "people see it and skip it" (a merchandising one).
    */
   rankedIds: string[];
+  /**
+   * Search only: the size (inches) read from the query, and the size shown.
+   * They differ when nobody stocks the asked size ("32 inch") and the nearest
+   * one is shown instead. Null when the query named no size.
+   */
+  searchSize: { asked: number; shown: number } | null;
 };
 
 export async function getCatalogPage(opts: CatalogPageOptions): Promise<CatalogPage> {
   const supabase = await createSupabaseServerClient();
 
   // ── 1. index query: DB-side filters (same predicates as getProducts) ──
-  let indexQuery = supabase
-    .from("products")
-    .select(
-      "id, base_price, sale_price, sort_order, created_at, tags, product_variants(size_inches)",
-    )
-    .eq("is_active", true);
+  const baseIndexQuery = () => {
+    let q = supabase
+      .from("products")
+      .select(
+        "id, base_price, sale_price, sort_order, created_at, tags, product_variants(size_inches)" +
+          (opts.q ? ", search_blob" : ""),
+      )
+      .eq("is_active", true);
+    if (opts.materials && opts.materials.length > 0) {
+      q = q.in("material_type", opts.materials);
+    } else if (opts.material) {
+      q = q.eq("material_type", opts.material);
+    }
+    return q;
+  };
+  let indexQuery = baseIndexQuery();
 
-  if (opts.materials && opts.materials.length > 0) {
-    indexQuery = indexQuery.in("material_type", opts.materials);
-  } else if (opts.material) {
-    indexQuery = indexQuery.eq("material_type", opts.material);
-  }
-  if (opts.q) {
+  // The query is read as "which product" + "which size" (lib/search/parse.ts):
+  // "ميلانو 308 26 بوصه" = ميلانو 308 in 26". A size typed in the query acts
+  // like the size filter, unless the URL already sets one.
+  const parsed = opts.q ? parseSearchQuery(opts.q) : null;
+  const querySize = opts.sizeInches === undefined ? parsed?.sizeInches ?? null : null;
+  // Only filler words left ("شنط سفر 26"): the text names no product, so if
+  // it matches nothing as a phrase the size alone decides (see below).
+  const fillerOnly = !!parsed && parsed.text !== "" && parsed.tokens.length === 0;
+  if (opts.q && parsed && parsed.text !== "") {
     // Both sides of the comparison go through the same normalizer. Folding
     // only the query would match nothing at all, because the stored text still
     // carries the forms the fold removes.
@@ -283,15 +305,50 @@ export async function getCatalogPage(opts: CatalogPageOptions): Promise<CatalogP
     // Admin-curated synonyms (search_synonyms) are OR'd in as extra terms, so
     // `total` / `rankedIds` — and therefore the logged search result_count —
     // describe what the shopper actually sees. See lib/search/expand.ts.
-    const filter = buildSearchOrFilter(opts.q, await getSearchSynonyms());
-    if (filter) indexQuery = indexQuery.or(filter);
+    //
+    // Three branches are OR'd: the whole query as typed (plus synonyms, which
+    // the owner maps to exact queries), the query without its size, and every
+    // remaining word on its own (and(...)), so word order and filler words
+    // ("شنطه سفر ميلانو 308") stop deciding whether a product is found.
+    const synonyms = await getSearchSynonyms();
+    const clauses = [
+      buildSearchOrFilter(opts.q, synonyms),
+      parsed.text !== opts.q ? buildSearchOrFilter(parsed.text, synonyms) : null,
+      tokenAndClause(parsed),
+    ].filter((c): c is string => !!c);
+    if (clauses.length) indexQuery = indexQuery.or([...new Set(clauses)].join(","));
   }
 
   const { data: indexData, error: indexError } = await indexQuery;
   if (indexError) {
     throw new Error(`getCatalogPage(index) failed: ${indexError.message}`);
   }
-  let index = (indexData ?? []) as CatalogIndexRow[];
+  // The select string is built at runtime (search_blob only for a search), so
+  // supabase-js cannot type the rows; CatalogIndexRow is the contract.
+  let index = (indexData ?? []) as unknown as CatalogIndexRow[];
+
+  if (index.length === 0 && fillerOnly && querySize !== null) {
+    // "شنطه سفر 26": no product text says "شنطه سفر", so let the size decide.
+    const { data, error } = await baseIndexQuery();
+    if (error) throw new Error(`getCatalogPage(index) failed: ${error.message}`);
+    index = (data ?? []) as unknown as CatalogIndexRow[];
+  }
+
+  let searchSize: CatalogPage["searchSize"] = null;
+  if (querySize !== null && index.length > 0) {
+    // Nobody stocks the asked size ("32 inch"): show the nearest one the
+    // matching products come in, and say so, rather than an empty page.
+    const sizes = new Set(
+      index.flatMap((p) => p.product_variants.map((v) => v.size_inches)).filter(
+        (s): s is number => typeof s === "number",
+      ),
+    );
+    const shown = sizes.has(querySize) ? querySize : nearestSize(querySize, sizes);
+    if (shown !== null) {
+      searchSize = { asked: querySize, shown };
+      index = index.filter((p) => p.product_variants.some((v) => v.size_inches === shown));
+    }
+  }
 
   // ── 2. in-JS filters + sort — identical rules to getProducts() ──
   if (opts.sizeInches !== undefined) {
@@ -319,6 +376,11 @@ export async function getCatalogPage(opts: CatalogPageOptions): Promise<CatalogP
     index.sort((a, b) => effectivePrice(a) - effectivePrice(b) || featured(a, b));
   } else if (sort === "price-desc") {
     index.sort((a, b) => effectivePrice(b) - effectivePrice(a) || featured(a, b));
+  } else if (parsed && parsed.words.length > 0) {
+    // A search on the default order: best match first ("شنطه سفر بيج" puts
+    // beige luggage above a beige school bag), then the usual order.
+    const score = new Map(index.map((p) => [p.id, relevanceScore(parsed, p.search_blob)]));
+    index.sort((a, b) => (score.get(b.id) ?? 0) - (score.get(a.id) ?? 0) || featured(a, b));
   } else {
     index.sort(featured);
   }
@@ -333,7 +395,7 @@ export async function getCatalogPage(opts: CatalogPageOptions): Promise<CatalogP
   const hasMore = opts.offset + opts.limit < total;
 
   if (pageIds.length === 0) {
-    return { products: [], total, minPrice, hasMore, rankedIds: [] };
+    return { products: [], total, minPrice, hasMore, rankedIds: [], searchSize };
   }
 
   // ── 3. card data for just this page ──
@@ -365,7 +427,7 @@ export async function getCatalogPage(opts: CatalogPageOptions): Promise<CatalogP
     .map((id) => byIdMap.get(id))
     .filter((p): p is CatalogCardProduct => p !== undefined);
 
-  return { products, total, minPrice, hasMore, rankedIds: pageIds.slice(0, 20) };
+  return { products, total, minPrice, hasMore, rankedIds: pageIds.slice(0, 20), searchSize };
 }
 
 // generateMetadata and the page component both resolve the same slug in one

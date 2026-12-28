@@ -5,6 +5,8 @@ import type { Bi, Cell, GuideBlock } from "@/lib/guides/types";
 import { LuggagePriceTable } from "@/components/catalog/LuggagePriceTable";
 import { Body, Bullet, RelatedLinks, Section } from "@/components/policy/PolicyComponents";
 import { LivePriceLine } from "./LivePriceLine";
+import { SizeVisual } from "@/components/product/SizeVisual";
+import { LUGGAGE_INCHES, sizeSpec, type SizeSpec } from "@/lib/product/size-specs";
 
 /**
  * Renders a buying guide from data (lib/guides). Server component: every
@@ -178,6 +180,14 @@ function GuideBlockView({ block, locale }: { block: GuideBlock; locale: "ar" | "
       );
     case "livePrices":
       return <LuggagePriceTable locale={locale} collectionSlug={block.collectionSlug} />;
+    case "sizeVisual":
+      return (
+        <SizeVisual
+          sizes={(block.inches ?? LUGGAGE_INCHES).map(sizeSpec).filter((s): s is SizeSpec => s !== null)}
+          locale={locale}
+          initialInches={block.initialInches}
+        />
+      );
     case "table":
       return (
         <figure className="space-y-2">

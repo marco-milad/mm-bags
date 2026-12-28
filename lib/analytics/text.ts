@@ -175,6 +175,8 @@ export function buildSearchBlob(product: {
   slug?: string | null;
   tags?: string[] | null;
   search_keywords?: string[] | null;
+  /** Words from outside the product row: see searchBlobExtras(). */
+  extra_words?: readonly (string | null | undefined)[] | null;
 }): string {
   return normalizeSearchTerm(
     [
@@ -183,8 +185,49 @@ export function buildSearchBlob(product: {
       product.slug,
       ...(product.tags ?? []),
       ...(product.search_keywords ?? []),
+      ...(product.extra_words ?? []),
     ]
       .filter(Boolean)
       .join(" "),
   );
+}
+
+/**
+ * The words a shopper uses that live outside the product's name (2026-12-28):
+ * the collection and its parent category ("شنط السفر", so "شنطه سفر ميلانو 308"
+ * finds ميلانو 308), the material ("سيليكون", "فايبر"), each colour ("بيج",
+ * "silver") and each size label ("الشنطه الكبيره", "طقم 3 قطع").
+ *
+ * Deduped case-insensitively, order kept. Renaming a collection does not
+ * reach the blobs until the product is saved again or the backfill re-runs.
+ */
+export function searchBlobExtras(input: {
+  collection?: { name_ar?: string | null; name_en?: string | null } | null;
+  parent?: { name_ar?: string | null; name_en?: string | null } | null;
+  material?: readonly (string | null | undefined)[];
+  variants?: readonly {
+    color_ar?: string | null;
+    color_en?: string | null;
+    size_label_ar?: string | null;
+  }[];
+}): string[] {
+  const words = [
+    input.collection?.name_ar,
+    input.collection?.name_en,
+    input.parent?.name_ar,
+    input.parent?.name_en,
+    ...(input.material ?? []),
+    ...(input.variants ?? []).flatMap((v) => [v.color_ar, v.color_en, v.size_label_ar]),
+  ];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const w of words) {
+    const t = w?.trim();
+    if (!t) continue;
+    const k = t.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+  }
+  return out;
 }
